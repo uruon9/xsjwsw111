@@ -371,6 +371,8 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .cal-cell{position:relative;flex-direction:column;gap:1px}
 .cal-cell .cal-d{line-height:1.1}
 .cal-cell .cal-f{font-size:8px;line-height:1.1;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--accent);font-weight:700}
+.cal-cell .cal-l{font-size:7px;line-height:1.1;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--sub);opacity:.8}
+.cal-cell.today .cal-l{color:#fff;opacity:.9}
 .cal-cell.fest{background:rgba(255,214,229,.5)}
 .cal-cell.holiday{background:rgba(214,240,222,.62)}
 .cal-cell.birthday{background:#ffe0ec;box-shadow:inset 0 0 0 2px var(--accent)}
@@ -475,7 +477,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 #recTime{text-align:center;font-size:13px;color:var(--sub);margin-top:6px;font-weight:700}
 .bubble.voice{min-width:110px;cursor:pointer;display:flex;align-items:center;gap:8px;background:#fff}
 .bubble.voice .vwave{font-size:18px}
-.bubble.voice .vdur{font-size:11px;color:var(--sub)}
+.bubble.voice .vdur{font-size:11px;color:var(--sub);line-height:1.5}
 /* ========== 锁屏屏幕手电 ========== */
 #torchView{display:none;position:absolute;inset:0;z-index:80;background:#fffdf7;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 30px 60px;cursor:pointer}
 #torchView.on{display:flex}
@@ -720,7 +722,8 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
           <div id="mySongList" style="margin-top:10px"></div>
           <div class="hint">
             · <b>选本机歌曲不需要联网、不需要连电脑、不需要上传服务器</b>，点一下直接弹系统文件选择器，文件只在浏览器本地读取。<br>
-            · 音乐软件下载的通常是加密缓存（.ncm/.qmc/.kgm 等），浏览器解不了，请先在软件里导出或另存为 <b>mp3 / m4a / wav / flac</b>；选到不支持的格式会在上面红字提示。<br>
+            · <b>能传的格式（可一次选多首）</b>：mp3 / m4a / aac / wav / flac / ogg / oga / opus / webm / mp4 / aiff / aif / wma / caf / m4b / 3gp。<br>
+            · 音乐软件下载的通常是加密缓存（.ncm/.qmc/.kgm/.mflac 等），浏览器解不了，请先在软件里导出或另存为 <b>mp3 / m4a / wav / flac</b>；选到不支持的格式会在上面红字提示。<b>.docx/.pdf、zip、歌单都传不了</b>。<br>
             · 歌曲本体存进浏览器 IndexedDB（不是 localStorage，能放很多首），换电脑/换浏览器/挪动本文件路径会读不到。<br>
             · 直链若被防盗链拦住会播不出，换可直连的地址即可。
           </div>
@@ -927,10 +930,26 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
           </div>
           <div class="img-status" id="imgStatus">图片存在本机浏览器，刷新或关掉重开都还在</div>
           <div class="hint">
-            · 点「选择图片」直接弹系统文件选择器，<b>不用联网、不用上传服务器</b>。<br>
+            · 点「选择图片」直接弹系统文件选择器，<b>不用联网、不用上传服务器</b>；图片支持 <b>png / jpg / jpeg / webp / gif 等</b>，选到非图片会红字提示。<br>
             · 壁纸会盖住原来的渐变与装饰，叠一层薄白纱保证时间文字可读；切换下方配色会自动恢复渐变壁纸。<br>
             · 壁纸全局共用；<b>聊天背景是默认兜底</b>——在下面「角色管理」编辑角色时上传「专属聊天背景」，就会只对这个男主生效，切角色自动换。<br>
             · 每个角色自己的头像、立绘、专属背景都在角色表单里，角色再多也不用反复切来切去；立绘是右下角浮层，≠ 聊天背景。
+          </div>
+        </div>
+        <!-- ★ 所有上传入口的类型速查，免得每次翻设置找 -->
+        <div class="card">
+          <h3>📎 能上传哪些文件（速查）</h3>
+          <div class="hint" style="margin:0 0 8px">全部<b>只在本机读，不上传服务器</b>；取消选择不会动数据。选错文件会红字提示。</div>
+          <div class="hint" style="line-height:1.75">
+            <b>🖼 图片</b>（png / jpg / jpeg / webp / gif 等，头像与图标建议正方形）<br>
+            壁纸、全局聊天背景、角色头像/立绘/专属背景、桌面图标小图片、相册、聊天发图、朋友圈配图、礼物图片。<br>
+            <b>📄 文本与设定</b>（.txt / .md / .text / .yaml / .yml / .json / .jsonl，单文件 ≤ 1MB）<br>
+            角色卡（名字/人设/开场白/财力/口癖）、世界书正文与批量导入；按内容识别，不强制看扩展名；支持 SillyTavern <code style="font-size:10px">{"entries":{...}}</code>。<b>.docx / .pdf 不支持</b>（需解析库）。<br>
+            <b>💾 存档</b>（.json）<br>
+            「存读档」导入：导出时生成的 <code style="font-size:10px">马卡龙小手机存档_日期_时间.json</code>，含全量聊天、图片、歌曲，勾了还带明文 API Key。<br>
+            <b>🎵 音频</b>（可多选）<br>
+            mp3 / m4a / aac / wav / flac / ogg / oga / opus / webm / mp4 / aiff / aif / wma / caf / m4b / 3gp；<b>.ncm / .qmc / .kgm 等加密缓存不行</b>，也不支持歌单导入。<br>
+            <b>不行</b>：zip（Pages 不会解压）、.docx / .pdf、加密音频缓存、音乐软件歌单。
           </div>
         </div>
         <div class="card">
@@ -959,6 +978,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
             <input type="file" id="worldsJsonFile" accept=".txt,.md,.json,.jsonl,.text,.yaml,.yml,text/plain,application/json" class="hidden-file" onchange="importWorldsFile(this)" oncancel="onFileCancel()">
             <button class="btn ghost mini" onclick="exportWorldsFile()">⬇ 导出全部</button>
           </div>
+          <div class="hint" style="margin:6px 0 2px">每套世界观在「角色管理」里绑给男主；<b>绑定的那套常驻每轮注入</b>，其余只在聊到关键词时补一段背景，互不串味。</div>
           <div class="img-status" id="worldFileStatus" style="margin-top:6px">任意纯文本（.txt/.md/.text/.yaml 等）直接当设定；.json/.jsonl 支持数组、{"worlds":[...]}、SillyTavern 的 {"entries":{...}}</div>
           <div id="worldForm" style="display:none;margin-top:12px;border-top:1px dashed rgba(160,130,145,.3);padding-top:10px">
             <h3 id="worldFormTitle">新建世界观</h3>
@@ -971,7 +991,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
             </div>
             <span class="label">关键词（逗号分隔，中文直接匹配，选填）</span>
             <input class="inp" id="wfKeys" placeholder="雨,夜,公交,唱片">
-            <label class="save-check"><input type="checkbox" id="wfAlways" checked> 常驻（推荐：每轮都注入；取消则只在关键词命中时注入）</label>
+            <label class="save-check"><input type="checkbox" id="wfAlways" checked> 常驻（推荐：<b>绑定给某个角色后每轮都注入</b>；没绑定或取消时，只在聊天关键词命中时补一段背景，避免几个世界观串味）</label>
             <div class="row" style="margin-top:10px">
               <button class="btn" onclick="saveWorldForm()">保存世界观</button>
               <button class="btn ghost" onclick="$('worldForm').style.display='none'">取消</button>
@@ -989,7 +1009,15 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
             <button class="btn ghost mini" onclick="clearMemory()">清空</button></div>
           <div class="hint" id="memoryHint"></div>
           <div class="hint" id="myNameHint"></div>
-          <div class="hint">★ 这些写的是<b>你</b>，不是「角色管理 → 人设」里那个写男主的框；名字和偏好会<b>每轮都拼进 API 提示词</b>，所以他能"一直记得你的样子和我们的事"，刷新、换角色、发朋友圈都带着。不接 API 时它是纯设定展示；想让他认出「这是自拍/合照/吃火锅」，在相册里给照片打标签。<br>· 你在<b>朋友圈发的文字</b>（美甲、火锅、心情不好、出去玩）最近三条会一起进每轮提示词，他会针对性评论；说心情不好还会主动来私聊安慰，甚至塞个小红包。</div>
+          <div class="hint">★ 这些写的是<b>你</b>，不是「角色管理 → 人设」里那个写男主的框；名字和偏好会<b>每轮都拼进 API 提示词</b>，所以他能"一直记得你的样子和我们的事"，刷新、换角色、发朋友圈都带着。不接 API 时它是纯设定展示；想让他认出「这是自拍/合照/吃火锅」，在相册里给照片打标签。<br>· 你在<b>朋友圈发的文字</b>最近三条会一起进每轮提示词：他会针对性评论，还常看完就<b>主动来私聊接话</b>；说心情不好会主动安慰，甚至塞个小红包。</div>
+        </div>
+        <div class="card">
+          <h3>🎤 语音 · 他能不能听懂</h3>
+          <label class="save-check"><input type="checkbox" id="optVoiceASR" onchange="saveOpts()"> ★ 接了 API 后，<b>把语音转成文字再给他</b>（每条语音额外一次转写请求，他会按你**说的内容**回复，不是只看到「[语音]」）</label>
+          <span class="label" style="margin-top:8px">转写模型名（服务商要支持 /audio/transcriptions）</span>
+          <div class="row"><input class="inp" id="setAsrModel" placeholder="whisper-1"><button class="btn mini" onclick="saveAsrModel()">保存</button></div>
+          <div class="img-status" id="asrStatus" style="margin:6px 0 4px"></div>
+          <div class="hint">· 录音本身<b>只存在本机</b>，点语音气泡可回放；开了转写才会把这段音频发给你<b>自己填的 API 服务商</b>（OpenAI 兼容的 <code style="font-size:10px">/audio/transcriptions</code>，Bearer 用你的 Key）。<br>· 不是所有服务商都有转写接口、浏览器跨域也可能被拦；<b>失败或没接 API 时不假装听懂</b>，只回一句按他说话风格写的「收到语音」话术，原音照样能播。<br>· 转写成功会把文字显示在小气泡下方，并写进聊天记录，所以之后的上下文和记忆沉淀也能带上。<br>· 纯前端不做本地语音识别（浏览器自带识别在国内多数不可用且要另授权），没接 API 就<b>不会</b>语音转文字。</div>
         </div>
         <div class="card">
           <h3>聊天记忆 · 接 API 后能记多少</h3>
@@ -1009,15 +1037,18 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
           <textarea class="inp" id="userDaysText" rows="3" placeholder="02-14 我们的纪念日&#10;2026-12-31 跨年约定"></textarea>
           <div class="row" style="margin-top:6px"><button class="btn mini" onclick="saveUserDays()">保存日子</button></div>
           <div class="hint" id="dayInfoHint"></div>
-          <div class="hint">日期可写 <b>MM-DD</b>（每年重复）或 <b>YYYY-MM-DD</b>（只那一年）。内置节日与 2026/2027 法定假期已写进代码；之后年份自己在这儿加就行。日历格子上会标出节日、休/班和生日，今天的小记也会一起给男主读。</div>
+          <div class="hint">日期可写 <b>MM-DD</b>（每年重复）或 <b>YYYY-MM-DD</b>（只那一年）。<b>农历节日（春节/元宵/端午/七夕/中秋/重阳…）和清明由内嵌数据表自动换算到 2099 年</b>，不用自己加；这里只放你自己的纪念日。<br>· 法定放假 / 调休上班只内置了 2026 年通知（含 2027 春节那一段），所以「休 / 班」角标到那儿为止，之后年份不会自动有。<br>· <b>今日小记</b>是写给你和男主看的日记（会进提示词），不会变成日历格子上的节日标签；想让格子显示名字用上面的「自定义节日」。<br>· 日历格子上会标出节日名、休/班和生日，今天的小记也会一起给男主读。</div>
         </div>
         <div class="card">
           <h3>聊天小开关</h3>
+          <label class="save-check"><input type="checkbox" id="optCalLunar" onchange="saveOpts();renderCalendar()"> 日历格子上显示<b>农历小字</b>（如「正月初一」「腊月廿九」，1900–2099 自动换算，节日名照样显示）</label>
           <label class="save-check"><input type="checkbox" id="optRolePhoto" onchange="saveOpts()"> 允许男主按语境发图片（相册渐变照 + 你上传的本机照片，<b>不是 AI 生成</b>）</label>
           <label class="save-check"><input type="checkbox" id="optRoleMoney" onchange="saveOpts()"> 允许男主按语境主动发红包/转账</label>
           <label class="save-check"><input type="checkbox" id="optVision" onchange="saveOpts()"> 识图：我发本机图片时让男主「看到」并回应</label>
           <label class="save-check"><input type="checkbox" id="optProactive" onchange="saveOpts()"> ★ 允许男主主动给我发消息（打开手机 / 进聊天时按日期触发，每天每角色最多一条）</label>
           <label class="save-check"><input type="checkbox" id="optMomentPost" onchange="saveOpts()"> ★ 允许男主主动发朋友圈、认出我的自拍并「官宣」（每天最多两条，发了自拍还会来私聊找我）</label>
+          <label class="save-check"><input type="checkbox" id="optMomentAI" onchange="saveOpts()"> ★ 接了 API 后，<b>我发的每条朋友圈都由模型按原文写个性化评论</b>（每条额外一次 API 请求，带配图时更贵；关掉就只对话题类内容给本地话术）</label>
+          <label class="save-check"><input type="checkbox" id="optMomentDM" onchange="saveOpts()"> ★ 看完朋友圈<b>偶尔主动来私聊找我</b>（按原文接话，不是只留评论；概率触发、每天最多 2 条，命中时接了 API 会再多用一次请求）</label>
           <div class="hint" id="visionDesc" style="margin:0 0 6px"></div>
           <div class="hint">男主的朋友圈：打开「聊天 → 发现 → 朋友圈」或解锁后，他可能自己发一条动态；你发带「🫶 我的自拍」的动态，他会认出你、来评论，还可能用这张图发一条<b>官宣</b>，再来私聊找你。你给他的动态点赞/评论，他也会接话。<br>不用你明说"发红包"：聊到生日、缺钱、加班累了、想要礼物，或说想看照片，他会自己判断；<b>给多少钱由「角色管理 → 编辑角色 → 财力 / 消费观」和人设决定</b>，接了 API 就交给模型按人设现场定，不设固定档位。刚给过钱会有冷静期，不会刷屏。领取后记进「小金库」。</div>
         </div>
@@ -1099,6 +1130,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
             <input type="file" id="saveFile" accept=".json,application/json" class="hidden-file" onchange="importSave(this)" oncancel="onFileCancel()">
           </div>
           <label class="save-check"><input type="checkbox" id="saveApi" checked> 一起带上 API 配置（Key 会明文写进存档文件）</label>
+          <div class="hint">导入只收 <b>.json</b> 存档文件（就是「导出」生成的那个）；坏文件或版本不对会红字拒收，不会弄坏现有存档。</div>
           <div class="hint" style="color:#c2728c;font-weight:600">🔒 存档文件里是全量聊天、图片和（勾选时）API Key，只自己保管：<b>别提交进 GitHub 仓库、别发群里</b>。部署时仓库里只需要 index.html 这一个文件。</div>
           <div class="img-status" id="saveStatus">教程：老设备点「导出」→ 把文件传到新设备 → 新设备打开同一个 html → 这里点「导入」</div>
           <div class="hint">
@@ -1483,6 +1515,10 @@ const COMFORT_LINES = [
   '刚看到你发的那条…不太放心，过来看看你。','今天不用勉强自己，我在这儿。',
   '不想说也没关系，陪你待一会儿就好。','先把手机放下歇一歇？我等你。'
 ];
+/* ★ 这条动态会不会由模型按原文写一条个性化评论 */
+function willAIComment(m){
+  return !!(state.api.key && state.opts.momentAI && m && (m.text||'').trim());
+}
 function topicOfMoment(m){ return topicsOfMoment(m)[0] || null; }
 /* ★ 一条动态可能同时说了好几件事（"做了美甲，吃了火锅"），全部识别 */
 function topicsOfMoment(m){
@@ -1542,7 +1578,7 @@ const CONTEXT_RULES = {
   photo:/图|照片|看看|拍|长什么样|发我|风景|好看|云|樱花|猫|海边|夕阳|截图/
 };
 const OPTS_DEFAULT = {roleSendPhoto:true, roleSendMoney:true, vision:true, proactive:true, momentPost:true,
-  ctxN:40, autoDistill:false};
+  ctxN:40, autoDistill:false, momentAI:true, momentDM:true, voiceASR:true, asrModel:'whisper-1', calLunar:true};
 /* ★ 每轮带上多少条聊天历史（条数越多越记得住，但每次请求的 input token 也越多） */
 const CTX_CHOICES = [
   {n:10,  d:'10 条（最省钱，原来的默认）'},
@@ -2357,7 +2393,7 @@ function renderChat(){
 function bubbleHTML(m,i,r){
   const body = m.type==='image' ? imageBubbleHTML(m,i)
              : m.type==='gift'  ? giftBubbleHTML(m,i)
-             : m.type==='voice' ? `<div class="bubble voice" onclick="playVoice('${m.voiceKey}')"><span class="vwave">🎤</span><span class="vdur">${m.dur||1}″ 语音</span></div>`
+             : m.type==='voice' ? `<div class="bubble voice" onclick="playVoice('${m.voiceKey}')"><span class="vwave">🎤</span><span class="vdur">${m.dur||1}″ 语音${m.asrText?`<br><span style="font-size:10px">「${esc(m.asrText.slice(0,40))}」</span>`:''}</span></div>`
              : (m.type==='redpacket'||m.type==='transfer') ? moneyBubbleHTML(m,i)
              : `<div class="bubble">${esc(m.text||'')}</div>`;
   const cls = (m.type==='redpacket'||m.type==='transfer') ? ' money-row'
@@ -2461,7 +2497,7 @@ function msgDigest(m){
     const t=tagInfo(tagOf(m.imgKey||''));
     return t ? '[图片：'+t.hint+']' : '[图片]';
   }
-  if(m.type==='voice') return '[语音]';
+  if(m.type==='voice') return m.asrText ? '[语音] 她说：'+m.asrText : '[语音]';
   if(m.type==='gift') return '[礼物] '+(m.giftName||'一份礼物');
   if(m.type==='redpacket') return '[红包] '+(m.note||'');
   if(m.type==='transfer') return '[转账] ¥'+fmtMoney(+m.amt||0);
@@ -2571,7 +2607,7 @@ function voiceOf(r){
    标记本身不会显示给用户；不写标记就只是普通一句话。 */
 function actionHint(){
   return `你还可以主动发图片、红包或转账：当语境自然合适时（她缺钱、过生日节日、累了委屈、想要礼物、想看照片风景等），在回复最末尾另起一行附一个标记，格式严格如下：
-[[photo]] 发一张图片；[[photo:3]] 发指定编号图片（0-11）；
+[[photo]] 发一张图片（会按聊天语境从相册、你传过的照片里挑，合照/自拍都可能翻出来）；[[photo:0~11]] 发指定编号的内置图片；
 [[gift:金额|留言]] 发红包；[[transfer:金额|留言]] 转账（| 后面是留言）。
 ★ 金额完全由你根据「这个角色的人设、财力与消费观、你们的关系、当前语境」自行决定，没有固定档位也没有固定区间：他是学生党就克制些，是总裁/财阀继承人/不差钱就随手几万几十万，生日节日可以更郑重，别每轮都发、也别小气到不合人设。
 今天是她的生日或特殊节日时，可以主动送出祝福或礼物，但别把日期信息念一遍。只在真的合适时偶尔用，一轮最多一个，不要向用户解释这些标记，也不要把标记写进句子里。`;
@@ -2581,8 +2617,13 @@ function parseApiActions(raw){
   const text=(raw||'').replace(/\[\[(photo|gift|transfer)(?::([^\]]*))?\]\]\s*/g,(_,kind,arg)=>{
     arg=arg||'';
     if(kind==='photo'){
-      const n=parseInt(arg,10);
-      out.push({kind:'photo', idx:(isFinite(n)&&n>=0&&n<PHOTOS.length)?n:null});
+      if(!arg){ out.push({kind:'photo', idx:null, key:null}); }  // 走语境挑图（含本机标签照片）
+      else if(/^(photo_|chatimg_|momentimg_|giftimg_)/.test(arg) && state.images[arg]){
+        out.push({kind:'photo', idx:null, key:arg});           // 指定某张本机图
+      }else{
+        const n=parseInt(arg,10);
+        out.push({kind:'photo', idx:(isFinite(n)&&n>=0&&n<PHOTOS.length)?n:null, key:null});
+      }
     }else{
       const parts=arg.split('|');
       let amt=parseFloat(parts[0]);
@@ -3102,9 +3143,9 @@ function clearMySongs(){
 
 /* ============================================================
    11a. ★ 节日 / 假期 / 特殊日子（纯前端内置表 + 用户自定义）
-   公历固定节日每年通用；农历节日按年内置（覆盖 2026 / 2027）；
-   法定放假日与调休上班日按国务院办公厅 2026 年通知内置。
-   之后年份的农历/假期可自行在「特殊日子」里加，不需要改代码。
+   公历固定节日每年通用；农历节日与清明由内嵌数据表自动换算（1900–2099）；
+   法定放假日与调休上班日仍按国务院办公厅 2026 年通知内置（只到 2027 春节）。
+   之后年份的「特殊日子」可自行在设置里加；休/班角标只认那张放假区间表。
    ============================================================ */
 const FEST_FIXED = {
   '01-01':['元旦'], '02-14':['情人节'], '03-08':['妇女节'], '03-12':['植树节'],
@@ -3112,17 +3153,86 @@ const FEST_FIXED = {
   '06-01':['儿童节'], '08-01':['建军节'], '09-10':['教师节'], '10-01':['国庆节'],
   '10-31':['万圣夜'], '11-11':['双十一'], '12-24':['平安夜'], '12-25':['圣诞节'], '12-31':['跨年夜']
 };
-/* 农历节日 / 节气型节日，按年写公历日期（来源见文末说明） */
-const FEST_YEAR = {
-  2026:{
-    '02-16':['除夕'], '02-17':['春节'], '03-03':['元宵节'], '04-05':['清明节'],
-    '06-19':['端午节'], '08-19':['七夕'], '08-27':['中元节'], '09-25':['中秋节'], '10-18':['重阳节']
-  },
-  2027:{
-    '02-05':['除夕'], '02-06':['春节'], '02-20':['元宵节'], '04-05':['清明节'],
-    '06-09':['端午节'], '08-08':['七夕']
+/* ============================================================
+   ★ 农历节日自动换算（不用每年手写日期，覆盖公历 1900–2099）
+   LUNAR_INFOS：每年一个整数，低 4 位是闰月月份（0=无闰），
+                 bit4~15 是正月至十二月的大小月（1=30天 / 0=29天），
+                 bit16 是闰月天数。基准：1900-01-31 = 农历 1900 年正月初一。
+   QINGMING：1900–2099 每年清明（节气，非农历）的公历 MMDD，每 4 位一年。
+   两张表都是纯数据内嵌，不引外部库、不联网、不破坏单文件。
+   ============================================================ */
+const LUNAR_INFOS=[19416,19168,42352,21717,53856,55632,91476,22176,39632,21970,19168,42422,42192,53840,119381,46400,54944,44450,38320,84343,18800,42160,46261,27216,27968,109396,11104,38256,21234,18800,25958,54432,59984,92821,23248,11104,100067,37600,116951,51536,54432,120998,46416,22176,107956,9680,37584,53938,43344,46423,27808,46416,86869,19872,42416,83315,21168,43432,59728,27296,44710,43856,19296,43748,42352,21088,62051,55632,23383,22176,38608,19925,19152,42192,54484,53840,54616,46400,46752,103846,38320,18864,43380,42160,45690,27216,27968,44870,43872,38256,19189,18800,25776,29859,59984,27480,23232,43872,38613,37600,51552,55636,54432,55888,30034,22176,43959,9680,37584,51893,43344,46240,47780,44368,21977,19360,42416,86390,21168,43312,31060,27296,44368,23378,19296,42726,42208,53856,60005,54576,23200,30371,38608,19195,19152,42192,118966,53840,54560,56645,46496,22224,21938,18864,42359,42160,43600,111189,27936,44448,84835,37744,18936,18800,25776,92326,59984,27296,108228,43744,37600,53987,51552,54615,54432,55888,23893,22176,42704,21972,21200,43448,43344,46240,46758,44368,21920,43940,42416,21168,45683,26928,29495,27296,44368,84821,19296,42352,21732,53600,59752,54560,55968,92838,22224,19168,43476,41680,53584,62034];
+const QINGMING='04050405040604060405040504060406040504050406040604050405040504060405040504050406040504050405040604050405040504060405040504050406040504050405040604050405040504060405040504050406040504050405040504050405040504050405040504050405040504050405040504050405040504050405040504050405040504050405040504050405040504050404040504050405040404050405040504040405040504050404040504050405040404050405040504040405040504050404040504050405040404050405040504040404040504050404040404050405040404040405040504040404040504050404040404050405040404040405040504040404040504050404040404050405040404040404040504040404040404050404040404040405040404040404040504040404040404050404040404040405040404040404040504040404040404050404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404040404';
+function lunarMonths(info){
+  const leap=info%16, out=[];
+  for(let m=1;m<=12;m++){
+    out.push([m, ((info>>(16-m))%2)+29, 0]);
+    if(leap===m) out.push([m, ((info>>16)%2)+29, 1]);
   }
-};
+  return out;
+}
+function lunarYearDays(info){ return lunarMonths(info).reduce((a,x)=>a+x[1],0); }
+/* 农历 y 年 m 月 d 日（非闰月）→ 公历 Date；超出表范围或日期不合法返回 null */
+function lunarToSolar(y,m,d){
+  const i=y-1900;
+  if(i<0 || i>=LUNAR_INFOS.length) return null;
+  let off=0;
+  for(let k=0;k<i;k++) off+=lunarYearDays(LUNAR_INFOS[k]);
+  for(const [mm,days,isLeap] of lunarMonths(LUNAR_INFOS[i])){
+    if(mm===m && !isLeap){
+      if(d<1 || d>days) return null;
+      off+=d-1; break;
+    }
+    off+=days;
+  }
+  return new Date(1900,0,31+off);
+}
+const LUNAR_MONTH_NAMES=['正月','二月','三月','四月','五月','六月','七月','八月','九月','十月','冬月','腊月'];
+const LUNAR_DAY_NAMES=['初一','初二','初三','初四','初五','初六','初七','初八','初九','初十',
+  '十一','十二','十三','十四','十五','十六','十七','十八','十九','二十',
+  '廿一','廿二','廿三','廿四','廿五','廿六','廿七','廿八','廿九','三十'];
+/* 公历 Date → 农历 {y,m,d,leap,label}；超出 1900–2099 返回 null */
+function solarToLunar(dt){
+  const base=new Date(1900,0,31);
+  let off=Math.round((new Date(dt.getFullYear(),dt.getMonth(),dt.getDate())-base)/86400000);
+  if(off<0) return null;
+  for(let i=0;i<LUNAR_INFOS.length;i++){
+    const yd=lunarYearDays(LUNAR_INFOS[i]);
+    if(off>=yd){ off-=yd; continue; }
+    for(const [m,days,isLeap] of lunarMonths(LUNAR_INFOS[i])){
+      if(off<days){
+        const day=off+1;
+        const label=(isLeap?'闰':'')+(day===1?LUNAR_MONTH_NAMES[m-1]:LUNAR_DAY_NAMES[day-1]);
+        return {y:1900+i, m, d:day, leap:!!isLeap, label};
+      }
+      off-=days;
+    }
+    return null;
+  }
+  return null;
+}
+
+const LUNAR_FESTS = [[1,1,'春节'],[1,15,'元宵节'],[5,5,'端午节'],
+                     [7,7,'七夕'],[7,15,'中元节'],[8,15,'中秋节'],[9,9,'重阳节']];
+const FEST_CACHE = {};
+function yearFest(y){
+  if(FEST_CACHE[y]) return FEST_CACHE[y];
+  const out={};
+  const add=(dt,name)=>{
+    if(!dt) return;
+    const yy=dt.getFullYear(), k=two(dt.getMonth()+1)+'-'+two(dt.getDate());
+    if(yy===y || name==='除夕'){ (out[k]=out[k]||[]).push(name); }
+  };
+  const spring=lunarToSolar(y,1,1);
+  if(spring){ add(new Date(spring.getTime()-86400000),'除夕'); }   // 腊月最后一天 = 春节前一天
+  LUNAR_FESTS.forEach(([m,d,n])=>add(lunarToSolar(y,m,d),n));
+  if(y>=1900 && y<2100){
+    const q=QINGMING.substr((y-1900)*4,4);
+    if(q.length===4) (out[q.substr(0,2)+'-'+q.substr(2,2)]=out[q.substr(0,2)+'-'+q.substr(2,2)]||[]).push('清明节');
+  }
+  FEST_CACHE[y]=out;
+  return out;
+}
 /* 2026 国务院办公厅节假日安排：放假区间（含端点）与调休上班日 */
 const HOLIDAY_RANGES_2026 = [
   ['2026-01-01','2026-01-03'], ['2026-02-15','2026-02-23'], ['2026-04-04','2026-04-06'],
@@ -3147,7 +3257,7 @@ function computedFest(y){
 /* 返回某天的所有标签：{names:[], holiday:bool, work:bool, birthday:bool, mine:[]} */
 function dayInfo(dt){
   const y=dt.getFullYear(), md=two(dt.getMonth()+1)+'-'+two(dt.getDate()), k=dateKey(dt);
-  const names=[].concat(FEST_FIXED[md]||[], (FEST_YEAR[y]||{})[md]||[], (computedFest(y)[md]||[]));
+  const names=[].concat(FEST_FIXED[md]||[], (yearFest(y)[md]||[]), (computedFest(y)[md]||[]));
   const mine=[];
   (state.userDays||[]).forEach(u=>{
     const d=String(u.d||'').trim();
@@ -3203,8 +3313,9 @@ function renderCalendar(){
     const tags = inf.names.concat(inf.mine);
     const cls = ['cal-cell', dt.toDateString()===today.toDateString()?'today':'', dt.toDateString()===state.calSel.toDateString()?'sel':'',
       tags.length?'fest':'', inf.holiday?'holiday':'', inf.work?'work':'', inf.birthday?'birthday':''].join(' ');
+    const lun = state.opts.calLunar===false ? null : solarToLunar(dt);
     html += `<div class="${cls}" onclick="selectDay(${state.calY},${state.calM},${d})">
-      <div class="cal-d">${d}</div>${tags.length?`<div class="cal-f">${esc(tags[0])}</div>`:''}</div>`;
+      <div class="cal-d">${d}</div>${tags.length?`<div class="cal-f">${esc(tags[0])}</div>`:''}${lun?`<div class="cal-l">${lun.label}</div>`:''}</div>`;
   }
   $('calGrid').innerHTML = html; renderDiary();
 }
@@ -4101,7 +4212,7 @@ async function exportSave(){
       [LS.iconpreset]:state.iconPreset, [LS.birthday]:state.birthday,
       [LS.userdays]:state.userDays, [LS.proactive]:state.proLog, [LS.momentlog]:state.momentLog,
       [LS.memory]:state.memory, [LS.phototags]:state.photoTags, [LS.giftlog]:state.giftLog,
-      [LS.distill]:state.distill
+      [LS.distill]:state.distill, [LS.myname]:state.myName
     };
     Object.keys(snap).forEach(k=>{ if(!(k in pack.ls)) pack.ls[k]=JSON.stringify(snap[k]); });
     if(!includeApi) delete pack.ls[LS.api];   // 不勾就完全不带 Key，也不删新设备已有配置
@@ -4242,6 +4353,11 @@ function renderOpts(){
   $('optVision').checked = !!state.opts.vision;
   $('optProactive').checked = !!state.opts.proactive;
   $('optMomentPost').checked = !!state.opts.momentPost;
+  $('optMomentAI').checked = !!state.opts.momentAI;
+  $('optMomentDM').checked = !!state.opts.momentDM;
+  $('optVoiceASR').checked = !!state.opts.voiceASR;
+  $('optCalLunar').checked = state.opts.calLunar!==false;
+  if(document.activeElement!==$('setAsrModel')) $('setAsrModel').value=state.opts.asrModel||'whisper-1';
   $('optAutoDistill').checked = !!state.opts.autoDistill;
   const sel=$('ctxSel');
   if(sel){ sel.innerHTML=CTX_CHOICES.map(c=>`<option value="${c.n}">${c.d}</option>`).join(''); sel.value=String(ctxN()); }
@@ -4259,13 +4375,21 @@ function renderOpts(){
 function saveOpts(){
   state.opts={roleSendPhoto:$('optRolePhoto').checked, roleSendMoney:$('optRoleMoney').checked,
               vision:$('optVision').checked, proactive:$('optProactive').checked,
-              momentPost:$('optMomentPost').checked,
+              momentPost:$('optMomentPost').checked, momentAI:$('optMomentAI').checked,
+              momentDM:$('optMomentDM').checked,
+              voiceASR:$('optVoiceASR').checked, asrModel:(state.opts.asrModel||'whisper-1'),
+              calLunar:$('optCalLunar').checked,
               ctxN:ctxN(), autoDistill:$('optAutoDistill').checked};
   save(LS.opts,state.opts);
 }
 function saveCtx(){
   state.opts.ctxN=parseInt($('ctxSel').value,10)||40;
   save(LS.opts,state.opts); renderCtxStatus();
+}
+function saveAsrModel(){
+  state.opts.asrModel=($('setAsrModel').value||'').trim()||'whisper-1';
+  save(LS.opts,state.opts);
+  $('asrStatus').textContent='已保存：转写用 '+state.opts.asrModel;
 }
 function saveMyName(){
   state.myName=($('setMyName').value||'').trim().slice(0,12);
@@ -4343,7 +4467,7 @@ function renderMomentList(){
     const nm = isMe ? '我' : (r?r.name:'某位朋友');
     const av = isMe ? '<div class="contact-av" style="background:#ffe1ea;display:flex;align-items:center;justify-content:center;font-size:18px">🌷</div>' : `<div class="contact-av">${avatarHTML(r,40)}</div>`;
     return `<div class="moment-card">
-      <div class="moment-head">${av}<div><div class="moment-nm">${esc(nm)}${!isMe?worldBadge(r):''}${m.selfie?'<span class="moment-badge selfie">🫶 我的自拍</span>':''}${m.official?'<span class="moment-badge official">官宣</span>':''}${m.gift?'<span class="moment-badge gift">🎁 收到礼物'+(m.giftName?' · '+esc(m.giftName):'')+'</span>':''}</div><div class="moment-time">${fmtMomentTime(m.t)}</div></div></div>
+      <div class="moment-head">${av}<div><div class="moment-nm">${esc(nm)}${!isMe?worldBadge(r):''}${m.selfie?'<span class="moment-badge selfie">📷 我的自拍</span>':''}${m.official?'<span class="moment-badge official">官宣</span>':''}${m.gift?'<span class="moment-badge gift">🎁 收到礼物'+(m.giftName?' · '+esc(m.giftName):'')+'</span>':''}</div><div class="moment-time">${fmtMomentTime(m.t)}</div></div></div>
       <div class="moment-text">${esc(m.text||'')}</div>
       ${momentPhotoHTML(m)}
       <div class="moment-acts">
@@ -4368,8 +4492,9 @@ function renderMoments(){
 function momentLogToday(){
   const d=dateKey(new Date());
   if(!state.momentLog || state.momentLog.date!==d)
-    state.momentLog={date:d,posts:[],likes:[],reacts:[],official:''};
+    state.momentLog={date:d,posts:[],likes:[],reacts:[],dms:[],official:''};
   if(!state.momentLog.reacts) state.momentLog.reacts=[];
+  if(!state.momentLog.dms) state.momentLog.dms=[];
   return state.momentLog;
 }
 function saveMomentLog(){ save(LS.momentlog, state.momentLog); }
@@ -4445,17 +4570,7 @@ function checkMomentPosts(forceOfficial, selfieKey, selfieMid){
 async function selfieReaction(m){
   const role=state.roles.find(r=>r.id===state.cur)||state.roles[0];
   const log=momentLogToday();
-  let comment=null;
-  if(m.imgKey && state.images[m.imgKey] && state.api.key && state.opts.vision){
-    comment=await apiText('你正在看她刚发在朋友圈的一张自拍，请按你的人设和说话风格写一两句中文评论，像一眼认出她、被她好看得有点愣住那样，含蓄或直白都随你的性格；不要像图库说明一样描述照片，不要解释任务，不要提AI。',
-      '（评论她的这张自拍，一两句）', role, state.images[m.imgKey]);
-  }
-  if(m.imgKey && comment){
-    const cm=m.comments||(m.comments=[]);
-    cm.push({rid:role.id, text:String(comment).slice(0,100)});
-    save(LS.moments,state.moments);
-    if(!$('momentsView').classList.contains('off')) renderMomentList();
-  }
+  // 评论已统一交给 momentTextReaction（带图 + 按原文），这里只管官宣和私聊，不重复留言
   // 官宣 + 私聊联动（每角色每天最多一次，避免刷屏）
   setTimeout(()=>checkMomentPosts(true, m.imgKey||null, m.id), 1600+Math.random()*900);
   if(!log.reacts.includes('selfie_'+m.id)){
@@ -4507,30 +4622,86 @@ function pickMomentImage(input){
 function clearMomentImage(){
   state.momentImg=null; $('momentImgStatus').textContent='不传图就选上面的渐变照片';
 }
-/* ★ 她发了一条有内容的朋友圈 → 男主按话题回应（接 API 真读原文和配图） */
+/* ★ 她发了一条朋友圈 → 评论（接 API 真读原文和配图）+ 偶尔主动私聊接话 */
+/* ============================================================
+   12e. ★ 看完朋友圈不止留评论，还会忍不住来私聊找她
+   接 API：按动态原文 + 人设 + 长期记忆现场写一句私聊；
+   没接/关掉/失败：按话题和说话风格给本地话术，不冷场。
+   防刷：概率触发、每天最多 2 条、同一条动态只私聊一次；
+   自拍 / 心情不好已有各自的私聊链路，这里不重复。
+   ============================================================ */
+const MOMENT_DM_LOCAL = {
+  nail:['刚刷到你那条…新做的吧，挺好看的。','朋友圈那张我点开看了好几遍。'],
+  food:['看到你发的吃的了…下次带我一个？','那家看起来不错，改天一起去？'],
+  fun:['看你玩得挺开心，我也跟着心情好了一点。','朋友圈那条，下次能不能也算我一个。'],
+  gift:['看到你发的礼物了。…是谁送的呀，我就问问。'],
+  any:['刚刷到你发的那条，忽然想跟你说句话。','朋友圈我看到了，想了想，还是来找你。','那条动态我看了两遍，有点在意。']
+};
+function dmLocalLine(role, topics){
+  const id=(topics[0]&&MOMENT_DM_LOCAL[topics[0].id]) ? topics[0].id : 'any';
+  const base=pick(MOMENT_DM_LOCAL[id]||MOMENT_DM_LOCAL.any);
+  const vv=voiceOf(role), ticks=role&&role.catchphrase?[role.catchphrase]:(vv.tails||[]);
+  return ticks.length && Math.random()<0.4 ? base+' '+pick(ticks) : base;
+}
+async function momentDMLine(role, m, topics){
+  if(state.api.key){
+    const about=topics.length?('内容涉及：'+topics.map(t=>t.name).join('、')):'是她随手记的日常';
+    const txt=await apiText(
+      '你刚在朋友圈看到她发的这条动态，现在忍不住主动发一条私聊消息找她。请按你的人设、说话风格、关于她的长期设定和你们的感情，'
+      +'自然地接住她写的**具体内容**（'+about+'），像刚刷到、心里一动就来找她说话那样，一两句口语化中文，别复述整条动态，别解释任务，别提AI。',
+      '（她刚发朋友圈说：「'+(m.text||'（只发了张照片）').slice(0,120)+'」。写一条主动发给她的私聊，一两句）',
+      role, null);
+    if(txt) return String(txt).replace(/\[\[[\s\S]*?\]\]/g,'').trim().slice(0,90);
+  }
+  return dmLocalLine(role, topics);
+}
+/* force=true 直接触发（测试或以后点按钮用）；正常由概率决定，不刷屏 */
+async function maybeMomentDM(role, m, force){
+  if(!state.opts.momentDM || !role || !m || m.rid!=='me') return;
+  if(m.selfie) return;                          // 自拍由 selfieReaction 私聊
+  const topics=topicsOfMoment(m);
+  if(topics.some(t=>t.comfort)) return;         // 心情不好由安慰链路私聊
+  const log=momentLogToday();
+  if(log.dms.includes(m.id) || log.dms.length>=2) return;
+  if(!force){
+    const p=state.api.key ? 0.55 : 0.4;
+    if(Math.random()>p) return;
+  }
+  log.dms.push(m.id); saveMomentLog();
+  const line=await momentDMLine(role,m,topics);
+  pushPrivateLine(role.id, line);
+}
+
 async function momentTextReaction(m){
   const role=state.roles.find(r=>r.id===state.cur)||state.roles[0];
   if(!role) return;
   const log=momentLogToday();
   if(log.reacts.includes('text_'+m.id)) return;
   log.reacts.push('text_'+m.id); saveMomentLog();
-  const topics=topicsOfMoment(m), topic=topics[0];
+  const topics=topicsOfMoment(m), ai=willAIComment(m);
   let comment=null;
-  if(state.api.key){
+  if(ai){
     const img=(m.imgKey && state.images[m.imgKey] && state.opts.vision) ? state.images[m.imgKey] : null;
-    comment=await apiText(
-      '你正在看她刚发的这条朋友圈并写一条评论。请按你的人设、说话风格、关于她的长期设定和你们的感情，自然地回应她写的具体内容（'+(topic?topic.name:'日常')+'），一两句口语化中文，别描述得像图库说明，别解释任务，别提AI。',
-      '（她发朋友圈说：「'+(m.text||'（只发了张照片）').slice(0,120)+'」'+(img?'，还配了张图':'')+'。写一条评论，一两句）',
+    const about = topics.length ? '内容涉及：'+topics.map(t=>t.name).join('、') : '是她随手记的日常';
+    const extra = (m.selfie ? '这是她的自拍，请像一眼认出她、被她好看得有点愣住那样，' : '')
+      + '你正在看她刚发的这条朋友圈并写一条评论。请按你的人设、说话风格、关于她的长期设定和你们的感情，'
+      + '自然地回应她写的**具体内容**（'+about+'），别答非所问，一两句口语化中文，'
+      + (img?'可以顺带提一句图里的东西，':'')+'别描述得像图库说明，别解释任务，别提AI。';
+    comment=await apiText(extra,
+      '（她发朋友圈说：「'+(m.text||'（只发了张照片）').slice(0,120)+'」'+(img?'，还配了张图':'')+'。写一条贴着这句内容的评论，一两句）',
       role, img);
   }
+  // API 没接/失败/关掉：有话题用话题话术，自拍用认出话术，纯日常给风格通用句（不冷场）
   if(!comment && topics.length) comment=pick(topicLines(role,pick(topics)));
+  else if(!comment && m.selfie) comment=pick(SELFIE_COMMENTS[role.voice]||SELFIE_COMMENTS.shy);
+  else if(!comment) comment=pick(MOMENT_COMMENTS[role.voice]||MOMENT_COMMENTS.shy);  // 不冷场
   if(comment){
     (m.comments=m.comments||[]).push({rid:role.id, text:String(comment).replace(/\[\[[\s\S]*?\]\]/g,'').trim().slice(0,100)});
     save(LS.moments,state.moments);
     if(!$('momentsView').classList.contains('off')) renderMomentList();
   }
   // ★ 心情不好：他主动来私聊安慰，还会塞个小红包/转账哄你（一天一次）
-  if(topics.some(t=>t.comfort) && !log.reacts.includes('comfort_'+m.id)){
+  if(state.opts.momentPost && topics.some(t=>t.comfort) && !log.reacts.includes('comfort_'+m.id)){
     log.reacts.push('comfort_'+m.id); saveMomentLog();
     const line=state.api.key
       ? await apiText('她刚在朋友圈说心情不好，你现在主动发一条私聊安慰她。请按你的人设写一两句，轻轻的、不要说教、别解释任务，别提AI。',
@@ -4543,6 +4714,7 @@ async function momentTextReaction(m){
       }
     }, 1800+Math.random()*900);
   }
+  setTimeout(()=>maybeMomentDM(role, m, false), 2600+Math.random()*1200);
 }
 /* 解锁/进聊天时：若她最近发过心情不好，主动消息也变成安慰 */
 function recentMoodMoment(){
@@ -4564,7 +4736,8 @@ function postMoment(){
   setTimeout(()=>roleReactMoment(m.id), 900+Math.random()*900);   // 角色们来点赞评论
   if(selfie && state.opts.momentPost) setTimeout(()=>selfieReaction(m), 1800+Math.random()*800);
   else if(state.opts.momentPost) setTimeout(()=>checkMomentPosts(false), 2600);
-  if(topicOfMoment(m)) setTimeout(()=>momentTextReaction(m), 1400+Math.random()*700);  // ★ 读得懂内容
+  // ★ 每条动态都有一条"当前男主"的评论：接 API 由模型按原文写，没接/关闭/失败自动回退本地话术
+  setTimeout(()=>momentTextReaction(m), 1400+Math.random()*700);
 }
 // 角色反应：所有人点赞，约一半按自己说话风格留一句评论
 function roleReactMoment(mid, fromRole){
@@ -4572,7 +4745,7 @@ function roleReactMoment(mid, fromRole){
   const owner=m.rid;
   (state.roles||[]).forEach(r=>{
     if(r.id===owner) return;                    // 自己不给自己的动态点赞
-    if(m.rid==='me' && topicOfMoment(m) && r.id===state.cur) return;  // 留给针对性评论
+    if(m.rid==='me' && r.id===state.cur) return;  // 当前男主的评论统一由 momentTextReaction 给，避免重复
     if(!(m.likes||[]).includes(r.id)) (m.likes=m.likes||[]).push(r.id);
     if(Math.random()<0.55){
       const pool=(m.selfie?SELFIE_COMMENTS[r.voice]:null) || MOMENT_COMMENTS[r.voice] || MOMENT_COMMENTS.shy;
@@ -4699,21 +4872,22 @@ function sendGiftMsg(){
   closeChatPanel(); giftPicked={e:'🎁',n:''}; giftImgKey=null;
   // 走统一回复：礼物名 + 图片说明一起给模型；没接 API 用收礼话术
   askRole('（我送给你一份礼物：'+name+'）', imgKey||null, '她送给你的一份礼物：'+name, name);
-  setTimeout(()=>giftAfter(rid, name), 2600+Math.random()*1000);
+  setTimeout(()=>giftAfter(rid, name, imgKey), 2600+Math.random()*1000);
 }
 /* 送礼后：他把礼物发上朋友圈晒，偶尔回赠一份 */
-async function giftAfter(roleId, name){
+async function giftAfter(roleId, name, giftImg){
   if(!state.opts.momentPost) return;
   const log=giftLogToday(), role=state.roles.find(r=>r.id===roleId); if(!role) return;
   if(!log.posts.length){
     let text=null;
     if(state.api.key){
       text=await apiText('你刚收到她送的「'+name+'」，正在发一条朋友圈晒这份礼物。请按你的人设和说话风格写一两句自然中文，含蓄或直白都随你，别解释任务，别提AI。',
-        '（写一条收到礼物的朋友圈，一两句）', role, null);
+        '（写一条收到礼物的朋友圈，一两句）', role,
+        (giftImg && state.images[giftImg] && state.opts.vision) ? state.images[giftImg] : null);
     }
     if(!text) text=pick(GIFT_POSTS[role.voice]||GIFT_POSTS.shy);
     const m={id:'m_'+Date.now()+'_gift', rid:roleId, text:String(text).slice(0,140), photo:-1,
-             imgKey:null, t:Date.now(), likes:[], comments:[], gift:!!true, giftName:name};
+             imgKey:giftImg||null, t:Date.now(), likes:[], comments:[], gift:!!true, giftName:name};
     state.moments.push(m); save(LS.moments,state.moments);
     log.posts.push(roleId); saveGiftLog();
     if(!$('momentsView').classList.contains('off')) renderMomentList();
@@ -4856,7 +5030,8 @@ function applyAction(roleId, a){
   setTimeout(()=>{
     if(a.kind==='photo'){
       if(!state.opts.roleSendPhoto) return;
-      roleSendPhoto(roleId, a.idx);
+      if(a.key && state.images[a.key]){ pushSpecial(roleId,{who:'role', type:'image', imgKey:a.key}); return; }
+      roleSendPhoto(roleId, a.idx);   // idx=null 时按语境从相册 / 本机标签照片里挑
     }else if(state.opts.roleSendMoney){
       roleGiftMoney(roleId, giftTierFor(lastUserScan(roleId)),
         a.kind==='transfer'?'transfer':'redpacket', a.note, a.amt);
@@ -5014,6 +5189,59 @@ function mediaMain(){
     },100);
   }
 }
+/* ============================================================
+   13d. ★ 语音听懂：接了 API 就把录音转成文字，男主按"说的内容"回复
+   路径：MediaRecorder 录音 → 存 IndexedDB 气泡 → POST /audio/transcriptions
+        （OpenAI 兼容 multipart，Bearer 用用户自己的 Key）→ 拿回 text
+        → 写回消息 asrText → 用这段文字走正常 askRole（人设/记忆/上下文全在）
+   失败 / 没接 API / 关开关：只回一句按说话风格的「收到语音」，绝不假装听懂。
+   ============================================================ */
+const VOICE_REPLIES = {
+  shy:['…听到你的声音了。','（把那段听了两遍）嗯，我在。'],
+  cool:['嗯，听到了。','收到。'], sun:['哇！听到你声音啦～'],
+  tsun:['哼…发语音也不提前说一声。…听了。'],
+  gentle:['听到了，慢慢说，我在。'], playful:['哦？语音，我点开听了。']
+};
+async function asrTranscribe(blob){
+  if(!state.api.key) return null;
+  try{
+    const base=(state.api.base||API_DEFAULT.base).replace(/\/+$/,'');
+    const fd=new FormData();
+    const ext=(blob.type||'').includes('mp4')?'m4a':((blob.type||'').includes('ogg')?'ogg':'webm');
+    fd.append('file', blob, 'voice.'+ext);
+    fd.append('model', state.opts.asrModel||'whisper-1');
+    fd.append('language','zh');
+    const res=await fetch(base+'/audio/transcriptions',{method:'POST',
+      headers:{'Authorization':'Bearer '+state.api.key}, body:fd});
+    const d=await res.json();
+    return (d && (d.text||d.result)) ? String(d.text||d.result).trim().slice(0,300) : null;
+  }catch(e){ return null; }
+}
+async function handleVoiceASR(rid, blob, key){
+  const msg=(state.chats[rid]||[]).slice(-1)[0];
+  if(!msg || msg.type!=='voice') return;
+  if(!state.opts.voiceASR || !state.api.key){
+    // 不假装听懂：只按风格回一句，原音仍可播
+    setTimeout(()=>{
+      const role=state.roles.find(r=>r.id===rid)||curRole();
+      pushPrivateLine(rid, pick(VOICE_REPLIES[(role&&role.voice)]||VOICE_REPLIES.shy));
+    }, 900+Math.random()*700);
+    return;
+  }
+  $('asrStatus') && ($('asrStatus').textContent='正在把语音转成文字…（额外一次 API 请求）');
+  const txt=await asrTranscribe(blob);
+  if(!txt){
+    if($('asrStatus')) $('asrStatus').textContent='没转写出来（服务商可能不支持 /audio/transcriptions 或被跨域拦），原音仍可点开播放';
+    const role=state.roles.find(r=>r.id===rid)||curRole();
+    setTimeout(()=>pushPrivateLine(rid, pick(VOICE_REPLIES[(role&&role.voice)]||VOICE_REPLIES.shy)), 700);
+    return;
+  }
+  msg.asrText=txt; saveChats(); if(state.cur===rid) renderChat();
+  if($('asrStatus')) $('asrStatus').textContent='转写好了：「'+txt.slice(0,40)+'」，他按内容回你';
+  // 用转写文字走正常回复链路：人设、长期记忆、最近上下文、动作标记全都在
+  askRole(txt, null, null, null);
+}
+
 function saveVoice(){
   if(!mediaChunks.length){ closeMedia(); return; }
   const dur=Math.max(1,Math.round((Date.now()-recStart)/1000));
@@ -5024,6 +5252,7 @@ function saveVoice(){
     pushSpecial(rid,{who:'me', type:'voice', voiceKey:key, dur});
     closeMedia(); closeChatPanel();
     if(warn) setImgStatus('语音已发出，'+warn, true);
+    handleVoiceASR(rid, blob, key);
   };
   imgPut({key,blob}).then(()=>done()).catch(()=>done('仅本次有效（隐私模式或空间不足）'));
 }
