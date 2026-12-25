@@ -30,7 +30,7 @@
     9. 备忘录 App
    10. 音乐 App（★ 内置合成 + 我的音乐：本机文件 / 直链，IndexedDB 持久保存）
    11. 日历 App
-   12. 自定义图片（★ 全局壁纸 / 聊天背景；角色头像与立绘在角色表单里）
+   12. 自定义图片（★ 全局壁纸 / 聊天背景兜底；角色头像、立绘、专属聊天背景在角色表单里）
    A. 新增 6 个 App（天气 / 待办 / 计算器 / 抽签 / 番茄钟 / 小金库）
    13. 设置 App 与角色管理（★ 立绘主题 / 说话风格 / API 服务商预设）
    B. 存读档（★ 导出 / 导入单个存档文件，含 IndexedDB 里的图片与歌曲）
@@ -797,7 +797,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
         <!-- ★ 自定义图片：壁纸 / 聊天背景（全局）；角色头像与立绘移到角色表单里 -->
         <div class="card">
           <h3>图片与背景</h3>
-          <div class="hint" id="imgCardWho" style="margin:0 0 6px">全局设置 · 壁纸与聊天背景对所有角色生效</div>
+          <div class="hint" id="imgCardWho" style="margin:0 0 6px">全局设置 · 壁纸全局；聊天背景是默认兜底，角色有专属背景时优先用角色的</div>
           <span class="label">手机壁纸（桌面 + 锁屏，全局生效）</span>
           <div class="img-pick">
             <img class="img-thumb" id="wallThumb" alt="">
@@ -816,7 +816,8 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
           <div class="hint">
             · 点「选择图片」直接弹系统文件选择器，<b>不用联网、不用上传服务器</b>。<br>
             · 壁纸会盖住原来的渐变与装饰，叠一层薄白纱保证时间文字可读；切换下方配色会自动恢复渐变壁纸。<br>
-            · 这两项是<b>全局</b>的（所有角色共用）；<b>每个角色自己的头像和立绘，请到下面「角色管理」里编辑该角色时上传</b>，角色再多也不用反复切来切去。
+            · 壁纸全局共用；<b>聊天背景是默认兜底</b>——在下面「角色管理」编辑角色时上传「专属聊天背景」，就会只对这个男主生效，切角色自动换。<br>
+            · 每个角色自己的头像、立绘、专属背景都在角色表单里，角色再多也不用反复切来切去；立绘是右下角浮层，≠ 聊天背景。
           </div>
         </div>
         <div class="card">
@@ -897,7 +898,15 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
               <input type="file" id="rfPtFile" accept="image/*" class="hidden-file" onchange="pickRoleImage(this,'portrait')" oncancel="onFileCancel()">
               <button class="btn ghost mini" onclick="removeRoleImage('portrait')">恢复 SVG</button>
             </div>
-            <div class="img-status" id="rfImgStatus" style="margin:6px 0 10px">不传图就自动用该角色的 SVG 主题立绘</div>
+            <span class="label">★ 这个角色专属的聊天背景（每个男主可以不一样）</span>
+            <div class="img-pick">
+              <img class="img-thumb" id="rfBgThumb" alt="">
+              <label class="btn mini" for="rfBgFile">选择图片</label>
+              <input type="file" id="rfBgFile" accept="image/*" class="hidden-file" onchange="pickRoleImage(this,'rolebg')" oncancel="onFileCancel()">
+              <button class="btn ghost mini" onclick="removeRoleImage('rolebg')">用全局背景</button>
+              <button class="btn ghost mini" onclick="usePortraitAsBg()">⬆ 用立绘当背景</button>
+            </div>
+            <div class="img-status" id="rfImgStatus" style="margin:6px 0 10px">不传就用设置里的全局聊天背景；立绘仍是右下角浮层，和背景是两回事</div>
             <span class="label">人设文本（越具体越好）</span><textarea class="inp" id="rfPersona" rows="4" placeholder="性格、说话方式、和我的关系…"></textarea>
             <div class="row" style="margin-top:6px;flex-wrap:wrap">
               <label class="btn ghost mini" for="rfPersonaFile">📄 上传文件填人设</label>
@@ -1705,6 +1714,7 @@ function renderChatHead(){
    type: 不填=文字 | 'image'(photo 内置照片索引 / imgKey 本机图) |
          'redpacket'|'transfer' (amt 金额, note 留言, status: sent|opened)   */
 function renderChat(){
+  applyChatBackground();   // 背景跟着当前角色走
   renderChatHead();
   const r = curRole();
   $('worldTag').textContent = worldOf(r) ? '🌍 '+worldOf(r).name : '🌍 无世界观';
@@ -2697,7 +2707,7 @@ function addBill(){
 function delBill(i){ state.bills.splice(i,1); save(LS.bills,state.bills); renderBills(); }
 
 /* ============================================================
-   12. 自定义图片（聊天背景 / 角色头像 / 角色立绘）
+   12. 自定义图片（全局聊天背景兜底 / 角色头像 / 角色立绘 / 角色专属聊天背景）
    ★ 用一个独立的 IndexedDB 库存图片 Blob，不动音乐库，也不往 HTML 里塞 base64
      key 规则：'chatbg'（全局）/ 'avatar_'+角色id / 'portrait_'+角色id
      取到后生成 blob URL 放进 state.images，渲染时优先用图片，没有就回退 SVG
@@ -2729,7 +2739,7 @@ const imgPut = rec => imgTx('readwrite', st=>st.put(rec));
 const imgDel = key => imgTx('readwrite', st=>st.delete(key));
 const imgAll = ()  => imgTx('readonly',  st=>st.getAll());
 
-// kind: 'wallpaper' | 'chatbg' | 'avatar' | 'portrait'
+// kind: 'wallpaper' | 'chatbg'（全局） | 'avatar' | 'portrait' | 'rolebg'（按角色 id）
 function imgKey(kind, roleId){
   return (kind==='chatbg'||kind==='wallpaper') ? kind : kind+'_'+(roleId||curRole().id);
 }
@@ -2754,7 +2764,9 @@ function portraitHTML(r, px){
 /* ---- 聊天背景：CSS 多层背景（立绘 / 白纱 / 背景图），气泡永远在最上层 ---- */
 function applyChatBackground(){
   const el=$('chatMsgs'); if(!el) return;
-  const bg=imgUrl('chatbg'), pt=imgUrl('portrait',curRole());
+  // ★ 角色专属背景优先 → 全局背景兜底 → 都没有就只用渐变
+  const bg=imgUrl('rolebg',curRole()) || imgUrl('chatbg');
+  const pt=imgUrl('portrait',curRole());
   const layers=[], sizes=[], positions=[];
   if(pt){ layers.push(`url("${pt}")`); sizes.push('auto 52%'); positions.push('right 2px bottom 10px'); }
   const veil = bg ? '.62' : '.48';       // 有背景图时白纱稍厚，保证气泡可读
@@ -2774,7 +2786,7 @@ function setThumb(id, u){
 }
 function updateImageCard(){
   const r=curRole();
-  $('imgCardWho').textContent='全局设置 · 壁纸与聊天背景对所有角色生效';
+  $('imgCardWho').textContent='全局设置 · 壁纸全局；聊天背景是默认兜底，角色有专属背景时优先用角色的';
   setThumb('wallThumb', imgUrl('wallpaper'));
   setThumb('bgThumb', imgUrl('chatbg'));
 }
@@ -2851,6 +2863,7 @@ function renderRfThumbs(){
   const r=rfRole();
   setThumb('rfAvThumb', imgUrl('avatar',r));
   setThumb('rfPtThumb', imgUrl('portrait',r));
+  setThumb('rfBgThumb', imgUrl('rolebg',r));
 }
 function setPendingUrl(kind, f){
   const key=imgKey(kind,'__new__');
@@ -2886,11 +2899,11 @@ function pickRoleImage(input, kind){
 function removeRoleImage(kind){
   if(state.roleEdit){
     const key=imgKey(kind,state.roleEdit);
-    if(!state.images[key]){ setRfImgStatus('这个角色还没有自定义'+({avatar:'头像',portrait:'立绘'}[kind])); return; }
+    if(!state.images[key]){ setRfImgStatus('这个角色还没有自定义'+({avatar:'头像',portrait:'立绘',rolebg:'聊天背景'}[kind])); return; }
     URL.revokeObjectURL(state.images[key]); delete state.images[key];
     imgDel(key).catch(()=>{});
     refreshImagesUI(); renderRfThumbs();
-    setRfImgStatus('已恢复 SVG 立绘');
+    setRfImgStatus(kind==='rolebg' ? '已改回全局聊天背景' : '已恢复 SVG 立绘');
   }else{
     const key=imgKey(kind,'__new__');
     if(state.images[key]){ URL.revokeObjectURL(state.images[key]); delete state.images[key]; }
@@ -2899,10 +2912,23 @@ function removeRoleImage(kind){
     setRfImgStatus('已取消选图，保留 SVG 立绘');
   }
 }
+/* 把当前角色的立绘复制一份当专属聊天背景（立绘本身仍是右下角浮层） */
+async function usePortraitAsBg(){
+  const r=rfRole(), u=imgUrl('portrait',r);
+  if(!u){ setRfImgStatus('这个角色还没上传立绘，先传一张立绘吧',true); return; }
+  setRfImgStatus('正在把立绘铺成聊天背景…');
+  try{
+    const blob=await fetch(u).then(res=>res.blob());
+    const f=new File([blob],'portrait-bg.png',{type:blob.type||'image/png'});
+    pickRoleImage({files:[f],value:''},'rolebg');
+    setRfImgStatus('已用立绘铺成这个角色的聊天背景（透明图会透出壁纸） ✔');
+  }catch(e){ setRfImgStatus('立绘转换失败，直接选一张图片当背景吧',true); }
+}
+
 // 保存角色后把新建时暂存的图片正式写入 IndexedDB，并迁移临时 blob URL
 function commitPendingImgs(id){
   const jobs=[];
-  ['avatar','portrait'].forEach(kind=>{
+  ['avatar','portrait','rolebg'].forEach(kind=>{
     const f=state.pendingImgs[kind];
     if(!f) return;
     const tmp=imgKey(kind,'__new__'), real=imgKey(kind,id);
@@ -3039,7 +3065,7 @@ function renderVoiceDesc(){
 function openRoleForm(id){
   state.roleEdit = id||null;
   // 清掉上次新建时没保存的暂存图片，避免串到下一个角色
-  ['avatar','portrait'].forEach(k=>{
+  ['avatar','portrait','rolebg'].forEach(k=>{
     const key=imgKey(k,'__new__');
     if(state.images[key]){ URL.revokeObjectURL(state.images[key]); delete state.images[key]; }
   });
@@ -3069,7 +3095,7 @@ function openRoleForm(id){
   $('roleForm').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function cancelRoleForm(){
-  ['avatar','portrait'].forEach(k=>{
+  ['avatar','portrait','rolebg'].forEach(k=>{
     const key=imgKey(k,'__new__');
     if(state.images[key]){ URL.revokeObjectURL(state.images[key]); delete state.images[key]; }
   });
@@ -3103,7 +3129,7 @@ function deleteRole(id){
   if(state.roles.length<=1){ alert('至少保留一个角色哦'); return; }
   if(!confirm('确定删除这个角色？该角色的聊天记录也会一起删除。')) return;
   state.roles = state.roles.filter(r=>r.id!==id); delete state.chats[id];
-  ['avatar','portrait'].forEach(k=>{          // 顺手删掉该角色的自定义图片
+  ['avatar','portrait','rolebg'].forEach(k=>{          // 顺手删掉该角色的自定义图片
     const key=k+'_'+id;
     if(state.images[key]){ URL.revokeObjectURL(state.images[key]); delete state.images[key]; }
     imgDel(key).catch(()=>{});
