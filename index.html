@@ -31,6 +31,8 @@
    10. 音乐 App（★ 内置合成 + 我的音乐：本机文件 / 直链，IndexedDB 持久保存）
    11. 日历 App
    12. 自定义图片（★ 全局壁纸 / 聊天背景兜底；角色头像、立绘、专属聊天背景在角色表单里）
+  13. 安卓式底部三键（返回栈 / Home / 最近任务）+ 桌面图标预设/自定义/本地小图片 + 桌面小组件
+  14. 节日/假期/生日标注；男主读日期与小记；按日期主动发消息
    A. 新增 6 个 App（天气 / 待办 / 计算器 / 抽签 / 番茄钟 / 小金库）
    13. 设置 App 与角色管理（★ 立绘主题 / 说话风格 / API 服务商预设）
    B. 存读档（★ 导出 / 导入单个存档文件，含 IndexedDB 里的图片与歌曲）
@@ -99,8 +101,47 @@ body{
 .battery{display:inline-block;width:22px;height:11px;border:1.5px solid currentColor;border-radius:3px;position:relative;padding:1.5px;opacity:.85}
 .battery::after{content:"";position:absolute;right:-4px;top:3px;width:2px;height:4px;border-radius:1px;background:currentColor}
 .battery-fill{display:block;height:100%;width:78%;background:currentColor;border-radius:1px}
-.homebar{position:absolute;bottom:0;left:0;right:0;height:26px;z-index:30;display:flex;align-items:center;justify-content:center;cursor:pointer}
-.home-pill{width:120px;height:5px;border-radius:5px;background:rgba(91,75,82,.42)}
+/* ---- ★ 安卓式底部三键导航：◁ 返回 / ○ Home / □ 最近任务 ---- */
+.homebar{position:absolute;bottom:0;left:0;right:0;height:32px;z-index:30;display:flex;align-items:center;justify-content:space-around;
+  background:linear-gradient(to top,rgba(255,255,255,.42),rgba(255,255,255,0));backdrop-filter:blur(2px)}
+.nav-btn{width:64px;height:28px;border:none;background:transparent;color:rgba(91,75,82,.62);font-size:15px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;border-radius:10px;transition:all .15s;line-height:1}
+.nav-btn:active{background:rgba(255,255,255,.55);transform:scale(.9);color:var(--accent)}
+.nav-btn .nav-home{width:13px;height:13px;border:2px solid currentColor;border-radius:50%;display:block}
+.nav-btn .nav-rec{width:12px;height:12px;border:2px solid currentColor;border-radius:3px;display:block}
+.nav-btn .nav-back{font-size:20px;line-height:1;transform:translateY(-1px)}
+/* ---- ★ 最近任务（多任务卡片） ---- */
+#recentsView{position:absolute;inset:0;z-index:29;display:none;flex-direction:column;padding:52px 18px 48px;
+  background:rgba(90,70,82,.42);backdrop-filter:blur(10px)}
+#recentsView.on{display:flex}
+.rec-title{color:#fff;font-size:13px;font-weight:700;text-align:center;margin-bottom:12px;text-shadow:0 2px 8px rgba(0,0,0,.2)}
+.rec-list{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:4px 6px}
+.rec-card{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.94);border-radius:22px;padding:12px 14px;
+  box-shadow:0 8px 24px rgba(90,60,80,.22);cursor:pointer;transition:transform .15s;position:relative}
+.rec-card:active{transform:scale(.97)}
+.rec-card .app-icon{width:46px;height:46px;border-radius:15px;font-size:22px;flex:none;margin:0;box-shadow:none}
+.rec-meta{flex:1;min-width:0}
+.rec-name{font-size:13px;font-weight:700;color:var(--ink)}
+.rec-time{font-size:10px;color:var(--sub);margin-top:3px}
+.rec-x{border:none;background:#ffe9f0;color:#c4566f;width:24px;height:24px;border-radius:50%;font-size:13px;cursor:pointer;flex:none}
+.rec-empty{color:#fff;text-align:center;font-size:12px;margin-top:40px;opacity:.9;line-height:2}
+/* ---- ★ 桌面小组件 ---- */
+.desk-widgets{display:flex;flex-direction:column;gap:9px;margin:14px 0 0}
+.wdg{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.75);
+  border-radius:20px;padding:10px 13px;box-shadow:0 6px 18px rgba(160,120,140,.13);cursor:pointer;transition:transform .15s}
+.wdg:active{transform:scale(.97)}
+.wdg-e{font-size:24px;flex:none;width:30px;text-align:center}
+.wdg-body{flex:1;min-width:0}
+.wdg-t{font-size:10px;color:var(--sub);font-weight:600}
+.wdg-v{font-size:12px;color:var(--ink);font-weight:700;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wdg-go{font-size:11px;color:var(--accent);flex:none}
+/* ---- ★ 图标自定义卡 ---- */
+.icon-cfg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px dashed rgba(160,130,145,.25)}
+.icon-cfg-row .app-icon{width:42px;height:42px;border-radius:14px;font-size:20px;flex:none;margin:0;box-shadow:none}
+.icon-cfg-row .inp{width:auto;flex:1;min-width:70px;padding:6px 8px;font-size:11px}
+.icon-cfg-row .inp.emo{flex:0 0 56px;text-align:center}
+.icon-cfg-row input[type=color]{width:34px;height:30px;border:none;background:none;padding:0;cursor:pointer}
+.icon-cfg-row.hl{background:#fff2f6;border-radius:12px}
 /* ---- 层 ---- */
 .layer{position:absolute;inset:0;z-index:10;padding:44px 0 26px;display:none;flex-direction:column}
 .layer.active{display:flex}
@@ -117,6 +158,9 @@ body{
   box-shadow:0 6px 16px rgba(160,120,140,.18),inset 0 1px 2px rgba(255,255,255,.8);
 }
 .icon-name{font-size:11px;margin-top:7px;color:var(--ink);font-weight:600}
+/* ★ 桌面图标上传的本地小图片：居中裁方，盖住 emoji，仍保留预设圆角 */
+.app-icon.hasimg{background-size:cover;background-position:center;background-repeat:no-repeat}
+.icon-cfg-row .app-icon.hasimg,.rec-card .app-icon.hasimg{box-shadow:0 3px 10px rgba(160,120,140,.18)}
 /* ---- App 通用 ---- */
 .app-head{
   height:50px;flex:none;display:flex;align-items:center;gap:8px;padding:0 13px;
@@ -319,6 +363,19 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .cal-cell.today{background:var(--accent);color:#fff;font-weight:700}
 .cal-cell.sel{box-shadow:inset 0 0 0 2px var(--accent);font-weight:700}
 .cal-cell.empty{cursor:default}
+/* ★ 节日/假期/生日标注 */
+.cal-cell{position:relative;flex-direction:column;gap:1px}
+.cal-cell .cal-d{line-height:1.1}
+.cal-cell .cal-f{font-size:8px;line-height:1.1;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--accent);font-weight:700}
+.cal-cell.fest{background:rgba(255,214,229,.5)}
+.cal-cell.holiday{background:rgba(214,240,222,.62)}
+.cal-cell.birthday{background:#ffe0ec;box-shadow:inset 0 0 0 2px var(--accent)}
+.cal-cell.work::after{content:'班';position:absolute;top:2px;right:3px;font-size:7px;color:#c4566f;opacity:.85}
+.cal-cell.holiday::after{content:'休';position:absolute;top:2px;right:3px;font-size:7px;color:#5a9a76;opacity:.9}
+.cal-cell.today .cal-f{color:#fff}
+.day-tags{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 2px}
+.day-tag{font-size:10px;padding:3px 8px;border-radius:9px;background:#ffe9f0;color:#b4587a;font-weight:600}
+.day-tag.hol{background:#dcf3e5;color:#4b8a6a}.day-tag.bd{background:var(--accent);color:#fff}
 /* ---- 12. 设置 ---- */
 .swatches{display:flex;gap:10px;flex-wrap:wrap}
 .swatch{width:46px;height:46px;border-radius:16px;border:3px solid transparent;cursor:pointer;box-shadow:0 3px 10px rgba(160,120,140,.16)}
@@ -436,6 +493,8 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
     <div class="layer active" id="desk">
       <div class="big-clock" id="deskClock">12:25</div>
       <div class="big-date" id="deskDate">12月25日 星期五</div>
+      <!-- ★ 桌面小组件：设置里勾选，点一下进对应 App -->
+      <div class="desk-widgets" id="deskWdg"></div>
       <!-- ★ 分页桌面：每页 2 行 × 4 列，左右滑 / 点圆点换页，留白更多 -->
       <div class="desk-pages" id="deskPages">
         <div class="icon-grid" id="iconGrid"></div>
@@ -448,7 +507,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
       <!-- 视图 A：对话 -->
       <div class="chat-view" id="chatView">
         <div class="app-head">
-          <div class="head-box"><button class="back-btn" onclick="goHome()">‹ 桌面</button></div>
+          <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
           <div class="chat-head-role" onclick="toggleRolePicker()">
             <div class="head-avatar" id="chatAvatar"></div><span id="chatName"></span><span class="caret">▾</span>
           </div>
@@ -491,7 +550,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
       <!-- 视图 B：联系人 -->
       <div class="contacts-view off" id="contactsView">
         <div class="app-head">
-          <div class="head-box"><button class="back-btn" onclick="goHome()">‹ 桌面</button></div>
+          <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
           <div class="app-title">联系人</div>
           <div class="head-box right"><button class="back-btn" onclick="showMoments()">朋友圈</button></div>
         </div>
@@ -500,7 +559,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
       <!-- 视图 C：朋友圈（收进聊天里，不再占桌面一个图标） -->
       <div class="contacts-view off" id="momentsView">
         <div class="app-head">
-          <div class="head-box"><button class="back-btn" onclick="goHome()">‹ 桌面</button></div>
+          <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
           <div class="app-title">朋友圈</div>
           <div class="head-box right"><button class="back-btn" onclick="showContacts()">联系人</button></div>
         </div>
@@ -527,7 +586,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
     <!-- ============ 8. 相册 ============ -->
     <div class="layer" id="app-photos">
       <div class="app-head">
-        <div class="head-box"><button class="back-btn" onclick="goHome()">‹ 桌面</button></div>
+        <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
         <div class="app-title">相册</div>
         <div class="head-box right">
           <button class="btn ghost mini" onclick="openCamera()">📷 拍照</button>
@@ -568,7 +627,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
     <!-- ============ 9. 备忘录 ============ -->
     <div class="layer" id="app-notes">
       <div class="app-head">
-        <div class="head-box"><button class="back-btn" onclick="goHome()">‹ 桌面</button></div>
+        <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
         <div class="app-title">备忘录</div>
         <div class="head-box right"><button class="btn mini" onclick="newNote()">＋ 新建</button></div>
       </div>
@@ -589,7 +648,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
     <!-- ============ 10. 音乐 ============ -->
     <div class="layer" id="app-music">
       <div class="app-head">
-        <div class="head-box"><button class="back-btn" onclick="goHome()">‹ 桌面</button></div>
+        <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
         <div class="app-title">音乐</div><div class="head-box right"></div>
       </div>
       <div class="app-body">
@@ -633,7 +692,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
     <!-- ============ 11. 日历 ============ -->
     <div class="layer" id="app-calendar">
       <div class="app-head">
-        <div class="head-box"><button class="back-btn" onclick="goHome()">‹ 桌面</button></div>
+        <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
         <div class="app-title">日历</div><div class="head-box right"></div>
       </div>
       <div class="app-body">
@@ -656,7 +715,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
     <!-- ============ 新增 App 1：天气 ============ -->
     <div class="layer" id="app-weather">
       <div class="app-head">
-        <div class="head-box"><button class="back-btn" onclick="goHome()">‹ 桌面</button></div>
+        <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
         <div class="app-title">天气</div>
         <div class="head-box right"><button class="head-icon-btn" onclick="fetchWeather(true)" title="刷新">⟳</button></div>
       </div>
@@ -695,7 +754,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
     <!-- ============ 新增 App 2：待办 ============ -->
     <div class="layer" id="app-todo">
       <div class="app-head">
-        <div class="head-box"><button class="back-btn" onclick="goHome()">‹ 桌面</button></div>
+        <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
         <div class="app-title">待办</div><div class="head-box right"></div>
       </div>
       <div class="app-body">
@@ -711,7 +770,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
     <!-- ============ 新增 App 3：计算器 ============ -->
     <div class="layer" id="app-calc">
       <div class="app-head">
-        <div class="head-box"><button class="back-btn" onclick="goHome()">‹ 桌面</button></div>
+        <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
         <div class="app-title">计算器</div><div class="head-box right"></div>
       </div>
       <div class="app-body">
@@ -723,7 +782,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
     <!-- ============ 新增 App 4：今日抽签 ============ -->
     <div class="layer" id="app-fortune">
       <div class="app-head">
-        <div class="head-box"><button class="back-btn" onclick="goHome()">‹ 桌面</button></div>
+        <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
         <div class="app-title">今日抽签</div><div class="head-box right"></div>
       </div>
       <div class="app-body">
@@ -738,7 +797,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
     <!-- ============ 新增 App 5：番茄钟 ============ -->
     <div class="layer" id="app-timer">
       <div class="app-head">
-        <div class="head-box"><button class="back-btn" onclick="goHome()">‹ 桌面</button></div>
+        <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
         <div class="app-title">番茄钟</div><div class="head-box right"></div>
       </div>
       <div class="app-body">
@@ -760,7 +819,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
     <!-- ============ 新增 App 6：小金库 ============ -->
     <div class="layer" id="app-bills">
       <div class="app-head">
-        <div class="head-box"><button class="back-btn" onclick="goHome()">‹ 桌面</button></div>
+        <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
         <div class="app-title">小金库</div><div class="head-box right"></div>
       </div>
       <div class="app-body">
@@ -780,7 +839,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
     <!-- ============ 12. 设置 ============ -->
     <div class="layer" id="app-settings">
       <div class="app-head">
-        <div class="head-box"><button class="back-btn" onclick="goHome()">‹ 桌面</button></div>
+        <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
         <div class="app-title">设置</div><div class="head-box right"></div>
       </div>
       <div class="app-body">
@@ -793,6 +852,21 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
           <h3>壁纸配色与风格</h3>
           <div class="swatches" id="swatches"></div>
           <div class="hint">奶油粉 / 薄荷绿 / 香芋紫 / 晴空蓝 = 马卡龙风；波点草莓 = 可爱风；燕麦与灰粉 = ins 风。装饰全部由 CSS 生成。</div>
+        </div>
+        <!-- ★ 桌面外观：图标自定义 + 小组件 -->
+        <div class="card" id="deskCard">
+          <h3>桌面图标 · 可以换</h3>
+          <span class="label">整套图标风格预设（选完再逐格自定义，自定义优先）</span>
+          <select class="inp" id="iconPresetSel" onchange="setIconPreset(this.value)"></select>
+          <div class="hint">5 套预设：马卡龙 / 果冻圆 / 可爱小物 / 极简灰 / 夜色。改 emoji、名字、底色，桌面立刻变；也可以<b>长按桌面图标</b>直接跳到这里。每行下面还有各套的图案候选；<b>「🖼 换小图片」可以上传自己的小图当图标</b>（自动裁方压缩、存本机、随存档走，GIF 只取第一帧）。</div>
+          <div id="iconCfgList" style="margin-top:8px"></div>
+          <div class="img-status" id="iconCfgStatus"></div>
+          <div class="row" style="margin-top:10px"><button class="btn ghost mini" onclick="resetIconCfg()">全部恢复默认</button></div>
+        </div>
+        <div class="card">
+          <h3>桌面小组件</h3>
+          <div class="hint">勾几个放到大时钟下面，点小组件会直接打开对应 App；最多 3 个，免得挤到图标。</div>
+          <div id="wdgCfg" style="margin:8px 0 4px"></div>
         </div>
         <!-- ★ 自定义图片：壁纸 / 聊天背景（全局）；角色头像与立绘移到角色表单里 -->
         <div class="card">
@@ -867,10 +941,21 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
           <div class="hint">绑定角色的那套世界观默认常驻、每轮都发给 API；关键词只用来决定「别的世界被提及时要不要补一段背景」，以及给想省字数的条目做按需触发。在下面「角色管理」里给每个角色选一套，聊天顶部显示小标签，切换角色 = 切换世界观。</div>
         </div>
         <div class="card">
+          <h3>我的生日 & 特殊日子</h3>
+          <span class="label">我的生日（MM-DD，男主这天会祝我生日快乐）</span>
+          <div class="row"><input class="inp" id="setBirthday" placeholder="例：03-15" maxlength="5"><button class="btn mini" onclick="saveBirthday()">保存</button></div>
+          <span class="label" style="margin-top:8px">自定义节日 / 纪念日（每行一条：日期 名称）</span>
+          <textarea class="inp" id="userDaysText" rows="3" placeholder="02-14 我们的纪念日&#10;2026-12-31 跨年约定"></textarea>
+          <div class="row" style="margin-top:6px"><button class="btn mini" onclick="saveUserDays()">保存日子</button></div>
+          <div class="hint" id="dayInfoHint"></div>
+          <div class="hint">日期可写 <b>MM-DD</b>（每年重复）或 <b>YYYY-MM-DD</b>（只那一年）。内置节日与 2026/2027 法定假期已写进代码；之后年份自己在这儿加就行。日历格子上会标出节日、休/班和生日，今天的小记也会一起给男主读。</div>
+        </div>
+        <div class="card">
           <h3>聊天小开关</h3>
           <label class="save-check"><input type="checkbox" id="optRolePhoto" onchange="saveOpts()"> 允许男主按语境发图片（相册渐变照 + 你上传的本机照片，<b>不是 AI 生成</b>）</label>
           <label class="save-check"><input type="checkbox" id="optRoleMoney" onchange="saveOpts()"> 允许男主按语境主动发红包/转账</label>
           <label class="save-check"><input type="checkbox" id="optVision" onchange="saveOpts()"> 识图：我发本机图片时让男主「看到」并回应</label>
+          <label class="save-check"><input type="checkbox" id="optProactive" onchange="saveOpts()"> ★ 允许男主主动给我发消息（打开手机 / 进聊天时按日期触发，每天每角色最多一条）</label>
           <div class="hint" id="visionDesc" style="margin:0 0 6px"></div>
           <div class="hint">不用你明说"发红包"：聊到生日、缺钱、加班累了、想要礼物，或说想看照片，他会自己判断；<b>给多少钱由「角色管理 → 编辑角色 → 财力 / 消费观」和人设决定</b>，接了 API 就交给模型按人设现场定，不设固定档位。刚给过钱会有冷静期，不会刷屏。领取后记进「小金库」。</div>
         </div>
@@ -996,7 +1081,21 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
       <div class="torch-tip">这是「屏幕手电」：浏览器不给纯前端打开手机闪光灯，只能把屏幕点亮当照明。</div>
     </div>
 
-    <div class="homebar" onclick="goHome()" title="回到桌面"><div class="home-pill"></div></div>
+    <div class="homebar">
+      <button class="nav-btn" onclick="navBack()" title="返回上一层"><span class="nav-back">◁</span></button>
+      <button class="nav-btn" onclick="goHome()" title="回到桌面"><span class="nav-home"></span></button>
+      <button class="nav-btn" onclick="toggleRecents()" title="最近使用的应用"><span class="nav-rec"></span></button>
+    </div>
+
+    <!-- ★ 最近任务：底部 □ 打开，点卡片切回，× 单独移除 -->
+    <div id="recentsView" onclick="if(event.target===this)toggleRecents()">
+      <div class="rec-title">最近使用的应用 · 点卡片切回去</div>
+      <div class="rec-list" id="recList"></div>
+      <div class="row" style="justify-content:center;margin-top:10px">
+        <button class="btn ghost mini" onclick="clearRecents()">清空全部</button>
+        <button class="btn ghost mini" onclick="toggleRecents()">关闭</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -1042,6 +1141,32 @@ const ICONS = [
   {app:'bills',    emoji:'🐷', name:'小金库', bg:'#fff0cf'},
   {app:'settings', emoji:'⚙️', name:'设置',   bg:'#ececef'}
 ];
+/* ★ 桌面图标风格预设：一键换整套图案/底色/圆角，再叠加单格自定义 */
+const ICON_PRESETS = [
+  {id:'macaron', name:'马卡龙（默认）', radius:20, emoji:{}, bg:{}},
+  {id:'jelly',   name:'果冻圆', radius:31,
+   emoji:{chat:'🫧',photos:'🪞',notes:'✏️',music:'🎧',calendar:'🗓️',weather:'🌤️',todo:'🌱',calc:'➗',fortune:'🍀',timer:'⏳',bills:'🐷',settings:'🛠️'},
+   bg:{chat:'#ffc9dc',photos:'#bfe3ff',notes:'#ffe6a8',music:'#dcc9ff',calendar:'#c6f0d3',weather:'#ffdcb4',
+       todo:'#cdf0c9',calc:'#ffd4c9',fortune:'#ffcfe8',timer:'#ffcdc4',bills:'#ffe6ad',settings:'#dedee4'}},
+  {id:'kawaii',  name:'可爱小物', radius:22,
+   emoji:{chat:'🧸',photos:'🌷',notes:'🍮',music:'🎠',calendar:'🎀',weather:'☁️',todo:'🍒',calc:'🧁',fortune:'🌟',timer:'🍓',bills:'💰',settings:'🔮'},
+   bg:{chat:'#ffe0ea',photos:'#e6f0ff',notes:'#fff0d0',music:'#f0e2ff',calendar:'#e2f7e6',weather:'#fff0e0',
+       todo:'#e6f7dd',calc:'#ffeae4',fortune:'#ffe2f2',timer:'#ffe4e0',bills:'#fff2d6',settings:'#eeecf5'}},
+  {id:'minimal', name:'极简灰', radius:16,
+   emoji:{chat:'💬',photos:'▣',notes:'✎',music:'♪',calendar:'▦',weather:'☼',todo:'✓',calc:'×',fortune:'✧',timer:'◔',bills:'¥',settings:'⚙'},
+   bg:{}},  // bg 留空 = 统一低饱和底色，下面 bgOf 生成
+  {id:'night',   name:'夜色', radius:20,
+   emoji:{chat:'🌙',photos:'✨',notes:'🖋️',music:'🌌',calendar:'🗓️',weather:'🌤️',todo:'✅',calc:'🧮',fortune:'🔮',timer:'🍅',bills:'🐷',settings:'⚙️'},
+   bg:{chat:'#4a3b58',photos:'#3c4c68',notes:'#5a4a42',music:'#453b68',calendar:'#3d5a50',weather:'#6b5040',
+       todo:'#405a48',calc:'#64434a',fortune:'#584166',timer:'#664544',bills:'#5c5240',settings:'#464450'}}
+];
+function presetOf(){ return ICON_PRESETS.find(x=>x.id===state.iconPreset)||ICON_PRESETS[0]; }
+function presetBg(p, app){
+  if(p.bg && p.bg[app]) return p.bg[app];
+  if(p.id==='minimal') return '#ececf0';
+  return (ICONS.find(i=>i.app===app)||{}).bg || '#ffe1ea';
+}
+
 const PHOTOS = [
   {emoji:'☁️', cap:'云朵散步', g:'linear-gradient(160deg,#cfe9ff,#eaf7ff)'},
   {emoji:'🌸', cap:'樱花季',   g:'linear-gradient(160deg,#ffdce9,#fff1f6)'},
@@ -1215,7 +1340,7 @@ const CONTEXT_RULES = {
   care:/累|加班|难过|委屈|生病|感冒|不舒服|压力|emo|被骂|不开心|熬夜|哭/,
   photo:/图|照片|看看|拍|长什么样|发我|风景|好看|云|樱花|猫|海边|夕阳|截图/
 };
-const OPTS_DEFAULT = {roleSendPhoto:true, roleSendMoney:true, vision:true};
+const OPTS_DEFAULT = {roleSendPhoto:true, roleSendMoney:true, vision:true, proactive:true};
 // 预设角色：暗恋我的帅哥，内向但很温柔
 const DEFAULT_ROLES = [{
   id:'r_shenyu', name:'沈屿', avatar:'🌙', theme:'shy', voice:'shy', bubble:'#ffffff', world:'w_campus',
@@ -1371,7 +1496,10 @@ const LS = {
   diary:'macaron_diary', wall:'macaron_wall', api:'macaron_api', cur:'macaron_cur_role',
   todos:'macaron_todos', bills:'macaron_bills', fortune:'macaron_fortune', wxcache:'macaron_wxcache',
   worlds:'macaron_worlds', moments:'macaron_moments', opts:'macaron_opts', page:'macaron_desk_page',
-  wxplaces:'macaron_wx_places', wxcity:'macaron_wx_city'
+  wxplaces:'macaron_wx_places', wxcity:'macaron_wx_city',
+  iconcfg:'macaron_icon_cfg', widgets:'macaron_widgets', recents:'macaron_recents',
+  iconpreset:'macaron_icon_preset', birthday:'macaron_birthday', userdays:'macaron_user_days',
+  proactive:'macaron_proactive_log'
 };
 function load(k, fallback){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):fallback; }catch(e){ return fallback; } }
 function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -1396,6 +1524,15 @@ const state = {
   bills: load(LS.bills, []),
   city: Math.max(0,parseInt(load(LS.wxcity,0),10)||0), wxDay: 0, wxPlaces: load(LS.wxplaces, []),   // ★ 定位 / 搜索出来的城市，跟内置 4 个合并使用
   wx:{cache:load(LS.wxcache,{}), loading:false, failed:false, hidden:false},
+  iconCfg: load(LS.iconcfg, {}),        // ★ 桌面图标自定义：app → {emoji,name,bg}
+  widgets: load(LS.widgets, ['weather','todo']),  // ★ 桌面显示的小组件 id
+  recents: load(LS.recents, []),        // ★ 最近任务：{app, t}
+  iconPreset: load(LS.iconpreset,'macaron'),  // ★ 桌面图标风格预设
+  birthday: load(LS.birthday,''),             // ★ 我的生日 MM-DD
+  userDays: load(LS.userdays,[]),             // ★ 自定义节日/纪念日
+  proLog: load(LS.proactive,{date:'',done:[]}), // ★ 男主主动消息防刷屏
+  appStack: [],                         // App 间返回历史（运行时，不落盘）
+  chatStack: [],                        // 聊天子视图返回历史（运行时）
   pendingImgs:{},                   // 新建角色时暂存的头像/立绘文件（保存后写进 IndexedDB）
   calc: {expr:'', out:'0'},
   fortune: load(LS.fortune, null),
@@ -1499,13 +1636,21 @@ function goHome(){
   document.querySelectorAll('.layer').forEach(l=>l.classList.remove('active'));
   $('desk').classList.add('active');
   $('rolePicker').classList.remove('on'); $('lightbox').classList.remove('on'); $('portraitView').classList.remove('on');
-  renderDeskClock();
+  $('recentsView').classList.remove('on'); closeChatPanel();
+  state.appStack=[]; state.chatStack=[];
+  renderDeskClock(); renderDeskWidgets();
 }
-function openApp(name){
+/* 打开 App（record=true 时记入返回历史与最近任务；返回时复用，不再重复入栈） */
+function openApp(name, record){
   document.querySelectorAll('.layer').forEach(l=>l.classList.remove('active'));
-  $('portraitView').classList.remove('on');
+  $('portraitView').classList.remove('on'); $('recentsView').classList.remove('on');
   $('app-'+name).classList.add('active');
-  if(name==='chat'){ showChatView(); renderChat(); }  // 从桌面/设置进入总是回到对话视图
+  if(record!==false){
+    if(state.appStack[state.appStack.length-1]!==name) state.appStack.push(name);
+    if(state.appStack.length>12) state.appStack.shift();
+    pushRecent(name);
+  }
+  if(name==='chat'){ showChatView(); renderChat(); setTimeout(checkProactive,900); }  // 从桌面/设置进入总是回到对话视图
   if(name==='photos') renderPhotos();
   if(name==='notes') renderNotes();
   if(name==='music') renderMusic();
@@ -1518,6 +1663,83 @@ function openApp(name){
   if(name==='bills') renderBills();
   if(name==='settings') renderSettings();
 }
+/* ============================================================
+   4b. ★ 安卓式底部三键导航：返回 / Home / 最近任务
+   返回键是「一层一层回」，不是直接退出整个手机：
+   浮层 → 聊天子视图 → 上一个 App → 桌面
+   ============================================================ */
+function activeApp(){
+  const l=document.querySelector('.layer.active:not(#desk)');
+  return l ? l.id.replace('app-','') : null;
+}
+function closeOneOverlay(){
+  // 一次返回只关最上面的一层，顺序 = 视觉层级从高到低
+  const ov=[
+    ['recentsView','on'], ['lightbox','on'], ['portraitView','on'],
+    ['mediaView','on'], ['torchView','on'], ['chatPanel','on'], ['rolePicker','on']
+  ];
+  for(const [id,cls] of ov){
+    const el=$(id);
+    if(el && el.classList.contains(cls)){
+      if(id==='chatPanel') closeChatPanel(); else if(id==='recentsView') toggleRecents();
+      else el.classList.remove(cls);
+      return true;
+    }
+  }
+  return false;
+}
+function navBack(){
+  if(closeOneOverlay()) return;
+  const app=activeApp();
+  // 聊天有子视图：先按子视图栈一层层退，退到底才回对话，再退才离开 App
+  if(app==='chat' && $('chatView').classList.contains('off')){
+    const prev=state.chatStack.pop();
+    if(prev==='moments') { showMoments(false); return; }
+    if(prev==='contacts'){ showContacts(false); return; }
+    showChatView(); return;
+  }
+  // App 间历史：从 A 跳到 B 后返回，会回到 A 而不是桌面
+  if(app){
+    const top=state.appStack[state.appStack.length-1];
+    if(top===app) state.appStack.pop();
+    const prev=state.appStack[state.appStack.length-1];
+    if(prev && prev!==app){ openApp(prev,false); return; }
+  }
+  goHome();
+}
+/* ---- 最近任务（□）---- */
+function pushRecent(app){
+  state.recents=(state.recents||[]).filter(x=>x.app!==app);
+  state.recents.unshift({app, t:Date.now()});
+  if(state.recents.length>12) state.recents.length=12;
+  save(LS.recents,state.recents);
+}
+function renderRecents(){
+  const list=state.recents||[];
+  if(!list.length){ $('recList').innerHTML='<div class="rec-empty">还没有打开过应用<br>去桌面点一个图标吧 ☁️</div>'; return; }
+  $('recList').innerHTML=list.map((x,i)=>{
+    const cfg=iconCfg().find(c=>c.app===x.app) || ICONS[0];
+    const t=new Date(x.t);
+    return `<div class="rec-card" onclick="resumeRecent('${x.app}')">
+      ${iconFace(cfg)}
+      <div class="rec-meta"><div class="rec-name">${esc(cfg.name)}</div>
+        <div class="rec-time">${two(t.getHours())}:${two(t.getMinutes())} 打开过</div></div>
+      <button class="rec-x" onclick="event.stopPropagation();removeRecent(${i})">×</button>
+    </div>`;
+  }).join('');
+}
+function toggleRecents(){
+  const el=$('recentsView'), on=el.classList.toggle('on');
+  if(on){ renderRecents(); closeChatPanel(); }
+}
+function resumeRecent(app){ openApp(app); }
+function removeRecent(i){
+  state.recents.splice(i,1); save(LS.recents,state.recents); renderRecents();
+}
+function clearRecents(){
+  state.recents=[]; save(LS.recents,state.recents); renderRecents();
+}
+
 function two(n){ return n<10 ? '0'+n : ''+n; }
 function clockStrings(){
   const d = new Date();
@@ -1528,23 +1750,42 @@ function renderDeskClock(){
   $('sbTime').textContent = c.hm; $('deskClock').textContent = c.hm; $('deskDate').textContent = c.md;
   $('lockSbTime').textContent = c.hm; $('lockTime').textContent = c.hm; $('lockDate').textContent = c.md;
 }
-setInterval(()=>{ renderDeskClock(); tickTimer(); }, 1000);
+setInterval(()=>{ renderDeskClock(); tickTimer(); if(++_wdgTick%15===0) renderDeskWidgets(); }, 1000);
 
 /* ============================================================
    5. 壁纸（★ 三种风格的装饰全部由 CSS/字符生成）
    ============================================================ */
 /* ★ 分页桌面：每页 8 个（2×4），左右滑或点圆点换页；页码存 localStorage */
 const DESK_PER_PAGE = 8;
-function deskPageCount(){ return Math.max(1, Math.ceil(ICONS.filter(i=>!(i.app==='weather'&&state.wx.hidden)).length/DESK_PER_PAGE)); }
+/* ★ 图标配置 = 内置 ICONS + 用户覆盖的 {emoji,name,bg}，按 app 名合并 */
+function iconCfg(){
+  const p=presetOf();
+  return ICONS.map(i=>Object.assign({}, i,
+    {emoji:(p.emoji||{})[i.app]||i.emoji, bg:presetBg(p,i.app), radius:p.radius},
+    (state.iconCfg||{})[i.app]||{}));
+}
+/* ★ 图标外观：有上传的小图片就用图（居中裁方），否则用预设/自定义 emoji + 底色 */
+function iconImgKey(app){ return 'icon_'+app; }
+function iconImgUrl(app){ return state.images[iconImgKey(app)] || ''; }
+function iconFace(cfg, extra){
+  const u=iconImgUrl(cfg.app), r=cfg.radius||20;
+  const bg=u ? `url('${esc(u)}') center/cover no-repeat` : cfg.bg;
+  return `<div class="app-icon${u?' hasimg':''}" ${extra||''} style="background:${bg};border-radius:${r}px">${u?'':esc(cfg.emoji)}</div>`;
+}
+function setIconImgStatus(msg, warn){
+  const el=$('iconCfgStatus'); if(!el) return;
+  el.textContent=msg; el.classList.toggle('warn',!!warn);
+}
+function deskPageCount(){ return Math.max(1, Math.ceil(iconCfg().filter(i=>!(i.app==='weather'&&state.wx.hidden)).length/DESK_PER_PAGE)); }
 function renderIcons(){
-  const list = ICONS.filter(i=>!(i.app==='weather' && state.wx.hidden));
+  const list = iconCfg().filter(i=>!(i.app==='weather' && state.wx.hidden));
   const n = deskPageCount();
   if(state.deskPage>=n) state.deskPage=n-1;
   const slice = list.slice(state.deskPage*DESK_PER_PAGE, state.deskPage*DESK_PER_PAGE+DESK_PER_PAGE);
   $('iconGrid').innerHTML = slice.map(i=>`
-    <div class="icon-item" onclick="openApp('${i.app}')">
-      <div class="app-icon" style="background:${i.bg}">${i.emoji}</div>
-      <div class="icon-name">${i.name}</div>
+    <div class="icon-item" data-app="${i.app}" onclick="openApp('${i.app}')">
+      ${iconFace(i)}
+      <div class="icon-name">${esc(i.name)}</div>
     </div>`).join('');
   $('deskDots').innerHTML = Array.from({length:n},(_,k)=>
     `<div class="desk-dot ${k===state.deskPage?'on':''}" onclick="setDeskPage(${k})"></div>`).join('');
@@ -1554,27 +1795,197 @@ function setDeskPage(k){
   state.deskPage=(k+n)%n; save(LS.page,state.deskPage);
   renderIcons();
 }
+/* ---- ★ 换图标：设置里改，或长按桌面图标直接跳过来 ---- */
+function renderIconCfg(hl){
+  const box=$('iconCfgList'); if(!box) return;
+  box.innerHTML = iconCfg().map(c=>`
+    <div class="icon-cfg-row ${hl===c.app?'hl':''}" id="cfg_${c.app}">
+      ${iconFace(c,`id="cfgIcon_${c.app}"`)}
+      <input class="inp emo" value="${esc(c.emoji)}" maxlength="6" title="图案/emoji" oninput="setIconField('${c.app}','emoji',this.value)">
+      <input class="inp" value="${esc(c.name)}" maxlength="8" title="名字" oninput="setIconField('${c.app}','name',this.value)">
+      <input type="color" value="${/^#[0-9a-fA-F]{6}$/.test(c.bg)?c.bg:'#ffe1ea'}" title="底色" onchange="setIconField('${c.app}','bg',this.value)">
+      <div style="flex:0 0 100%;display:flex;gap:4px;flex-wrap:wrap;padding:0 0 2px 50px">
+        ${emojiChoices(c.app).map(e=>`<button class="btn ghost mini" style="padding:2px 7px;font-size:14px" onclick="setIconField('${c.app}','emoji','${esc(e)}')">${esc(e)}</button>`).join('')}
+        <span style="font-size:9px;color:var(--sub);align-self:center">↑ 预设图案，也能自己打</span>
+      </div>
+      <div style="flex:0 0 100%;display:flex;gap:5px;align-items:center;flex-wrap:wrap;padding:3px 0 2px 50px">
+        <label class="btn ghost mini" for="icf_${c.app}">🖼 换小图片</label>
+        <input type="file" id="icf_${c.app}" accept="image/*" class="hidden-file" onchange="pickIconImage(this,'${c.app}')" oncancel="onFileCancel()">
+        <button class="btn ghost mini" onclick="removeIconImage('${c.app}')">恢复图案</button>
+        <span style="font-size:9px;color:var(--sub)">${iconImgUrl(c.app)?'✔ 已用小图片':'正方形小图最佳，会自动裁方压到 192px'}</span>
+      </div>
+    </div>`).join('');
+}
+/* 某个 App 在所有预设里的图案候选（去重） */
+function emojiChoices(app){
+  const base=ICONS.find(i=>i.app===app);
+  const arr=[base?base.emoji:''].concat(ICON_PRESETS.map(p=>(p.emoji||{})[app]||''));
+  return arr.filter((x,i,a)=>x && a.indexOf(x)===i).slice(0,8);
+}
+/* ---- ★ 桌面图标上传小图片（每个 App 一张，存 IndexedDB，随存读档走） ---- */
+function shrinkIcon(f){
+  return new Promise((res,rej)=>{
+    const u=URL.createObjectURL(f), im=new Image();
+    im.onload=()=>{
+      const S=192, c=document.createElement('canvas'); c.width=S; c.height=S;
+      const ctx=c.getContext('2d'), side=Math.min(im.width,im.height);
+      ctx.drawImage(im,(im.width-side)/2,(im.height-side)/2,side,side,0,0,S,S);
+      URL.revokeObjectURL(u);
+      if(c.toBlob) c.toBlob(b=>b?res(b):rej(new Error('toBlob')),'image/png');
+      else rej(new Error('no toBlob'));
+    };
+    im.onerror=()=>{ URL.revokeObjectURL(u); rej(new Error('decode')); };
+    im.src=u;
+  });
+}
+function refreshIconImages(){ renderIcons(); renderIconCfg(); renderRecents(); }
+async function pickIconImage(input, app){
+  const f=(input.files||[])[0]; input.value='';
+  if(!f){ setIconImgStatus('已取消，没有改动'); return; }
+  if(!/^image\//.test(f.type)){ setIconImgStatus('请选图片文件（png/jpg/webp/gif 等）',true); return; }
+  setIconImgStatus('正在保存小图片…');
+  let blob=f;
+  try{ blob=await shrinkIcon(f); }catch(e){ /* 不支持 canvas 时直接用原图 */ }
+  const key=iconImgKey(app);
+  const apply=()=>{
+    if(state.images[key]) URL.revokeObjectURL(state.images[key]);
+    state.images[key]=URL.createObjectURL(blob);
+    refreshIconImages(); setIconImgStatus('已换成小图片，刷新或关掉重开都还在 🖼️');
+  };
+  try{ await imgPut({key, blob}); apply(); }
+  catch(e){ apply(); setIconImgStatus('保存失败，仅本次有效（隐私模式或空间不足）',true); }
+}
+function removeIconImage(app){
+  const key=iconImgKey(app);
+  if(!state.images[key]){ setIconImgStatus('这个图标用的是预设图案，没有小图片'); return; }
+  URL.revokeObjectURL(state.images[key]); delete state.images[key];
+  imgDel(key).catch(()=>{});
+  refreshIconImages(); setIconImgStatus('已恢复成预设/自定义图案');
+}
+function setIconPreset(id){
+  state.iconPreset=id; save(LS.iconpreset,id);
+  renderIconPresetUI(); renderIconCfg(); renderIcons(); renderRecents();
+}
+function renderIconPresetUI(){
+  const sel=$('iconPresetSel'); if(!sel) return;
+  sel.innerHTML=ICON_PRESETS.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+  sel.value=state.iconPreset;
+}
+function setIconField(app, field, v){
+  state.iconCfg[app] = Object.assign({}, state.iconCfg[app]||{}, {[field]:v});
+  save(LS.iconcfg, state.iconCfg);
+  const cfg=iconCfg().find(c=>c.app===app);
+  const ic=$('cfgIcon_'+app);
+  if(ic) ic.outerHTML=iconFace(cfg,`id="cfgIcon_${app}"`);
+  renderIcons(); renderRecents();
+}
+function resetIconCfg(){
+  if(!confirm('把所有桌面图标恢复成默认图案、名字、底色，并清除上传的小图片？')) return;
+  state.iconCfg={}; save(LS.iconcfg,{});
+  state.iconPreset='macaron'; save(LS.iconpreset,'macaron');
+  Object.keys(state.images).filter(k=>k.startsWith('icon_')).forEach(k=>{
+    URL.revokeObjectURL(state.images[k]); delete state.images[k]; imgDel(k).catch(()=>{});
+  });
+  renderIconPresetUI(); renderIconCfg(); renderIcons(); renderRecents();
+  setIconImgStatus('已全部恢复默认，小图片也清掉了');
+}
+function editIconFromDesk(app){
+  openApp('settings');
+  renderIconCfg(app);
+  const card=$('deskCard'); if(card) card.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+/* ============================================================
+   5b. ★ 桌面小组件（纯 CSS 卡片 + 读取现有 App 的数据）
+   点卡片 = 打开对应 App；勾选存 localStorage，最多 3 个
+   ============================================================ */
+const WIDGETS = [
+  {id:'weather', name:'天气', e:'☀️', app:'weather', get:()=>{
+    const d=wxCurrent()[0], c=wxCity();
+    return c.name+' · '+d.e+' '+d.d+' · '+(d.now!=null?d.now:d.t)+'°';
+  }},
+  {id:'todo', name:'待办', e:'✅', app:'todo', get:()=>{
+    const un=(state.todos||[]).filter(t=>!t.done);
+    return un.length ? '还有 '+un.length+' 件 · '+un[0].text : '全做完啦，今天很棒 🎀';
+  }},
+  {id:'diary', name:'日历小记', e:'📅', app:'calendar', get:()=>{
+    const t=state.diary[dateKey(new Date())];
+    return t ? t.slice(0,26) : '今天的小记还没写 ✎';
+  }},
+  {id:'music', name:'正在播放', e:'🎵', app:'music', get:()=>{
+    const s=curSong(); return (state.music.playing?'▶ ':'⏸ ')+s.title;
+  }},
+  {id:'chat', name:'最近消息', e:'💬', app:'chat', get:()=>{
+    const l=chatsFor(state.cur), m=l[l.length-1];
+    return (curRole().name||'他')+'：'+(m?msgDigest(m):'还没说过话…');
+  }},
+  {id:'fortune', name:'今日运势', e:'🎀', app:'fortune', get:()=>{
+    const f=state.fortune, today=dateKey(new Date());
+    return f && f.date===today ? FORTUNES[f.i].rank+' · '+FORTUNES[f.i].yi : '还没抽，点我去抽一支 🎀';
+  }}
+];
+let _wdgTick=0;
+function renderDeskWidgets(){
+  const box=$('deskWdg'); if(!box) return;
+  const ids=(state.widgets||[]).slice(0,3);
+  box.innerHTML=ids.map(id=>{
+    const w=WIDGETS.find(x=>x.id===id); if(!w) return '';
+    let v=''; try{ v=w.get(); }catch(e){ v='暂时读不到'; }
+    return `<div class="wdg" onclick="openApp('${w.app}')">
+      <div class="wdg-e">${w.e}</div>
+      <div class="wdg-body"><div class="wdg-t">${w.name}</div><div class="wdg-v">${esc(v)}</div></div>
+      <div class="wdg-go">›</div></div>`;
+  }).join('');
+}
+function renderWdgCfg(){
+  const box=$('wdgCfg'); if(!box) return;
+  box.innerHTML=WIDGETS.map(w=>`<label style="display:inline-flex;align-items:center;gap:5px;font-size:11px;margin:3px 8px 3px 0;cursor:pointer">
+    <input type="checkbox" ${(state.widgets||[]).includes(w.id)?'checked':''} onchange="toggleWidget('${w.id}')"> ${w.e} ${w.name}</label>`).join('');
+}
+function toggleWidget(id){
+  const a=state.widgets||[];
+  if(a.includes(id)) state.widgets=a.filter(x=>x!==id);
+  else{
+    if(a.length>=3){ alert('最多放 3 个小组件，先取消一个吧'); renderWdgCfg(); return; }
+    state.widgets=a.concat([id]);
+  }
+  save(LS.widgets,state.widgets); renderWdgCfg(); renderDeskWidgets();
+}
+
 // 左右滑换页：pointer + touch 兜底；滑动后拦住那一次 click，避免误开 App
 (function(){
   const desk=document.getElementById('desk'); if(!desk) return;
-  let x0=null, swiped=false;
+  let x0=null, swiped=false, longTimer=null, longHit=false;
   const TH=40;
-  function down(x){ x0=x; swiped=false; }
+  function clearLong(){ if(longTimer){ clearTimeout(longTimer); longTimer=null; } }
+  function down(x, target){
+    x0=x; swiped=false; longHit=false; clearLong();
+    // ★ 长按 650ms 图标 → 直接跳到设置里的图标编辑
+    const item=target && target.closest ? target.closest('.icon-item') : null;
+    if(item && item.dataset && item.dataset.app){
+      const app=item.dataset.app;
+      longTimer=setTimeout(()=>{ longHit=true; swiped=true; editIconFromDesk(app); },650);
+    }
+  }
   function move(x){
     if(x0===null) return;
-    if(Math.abs(x-x0)>14) swiped=true;
+    if(Math.abs(x-x0)>14){ swiped=true; clearLong(); }   // 一开始滑就取消长按
     if(Math.abs(x-x0)>TH){
       setDeskPage(state.deskPage + (x0-x>0 ? 1 : -1));
       x0=null;                                  // 一次手势只翻一页
     }
   }
-  function up(){ x0=null; setTimeout(()=>{swiped=false;},60); }
-  desk.addEventListener('pointerdown',e=>down(e.clientX));
+  function up(){ x0=null; clearLong(); setTimeout(()=>{swiped=false;},longHit?400:60); }
+  desk.addEventListener('pointerdown',e=>down(e.clientX,e.target));
   desk.addEventListener('pointermove', e=>move(e.clientX));
   desk.addEventListener('pointerup',up); desk.addEventListener('pointercancel',up);
-  desk.addEventListener('touchstart',e=>{ if(e.touches[0]) down(e.touches[0].clientX); },{passive:true});
+  desk.addEventListener('touchstart',e=>{ if(e.touches[0]) down(e.touches[0].clientX,e.target); },{passive:true});
   desk.addEventListener('touchmove', e=>{ if(e.touches[0]) move(e.touches[0].clientX); },{passive:true});
   desk.addEventListener('touchend',up,{passive:true});
+  desk.addEventListener('contextmenu',e=>{
+    const item=e.target.closest && e.target.closest('.icon-item');
+    if(item && item.dataset.app){ e.preventDefault(); swiped=true; editIconFromDesk(item.dataset.app); }
+  });
   desk.addEventListener('click',e=>{ if(swiped){ e.stopPropagation(); e.preventDefault(); } },true);
 })();
 function applyWall(){
@@ -1650,6 +2061,7 @@ function renderLock(){
 }
 function unlock(){
   $('lockscreen').classList.add('unlocked');
+  setTimeout(checkProactive, 2200);   // ★ 解锁后男主可能主动发来消息
   $('torchView').classList.remove('on');   // 解锁时顺手关掉手电，别把亮屏带进桌面
   try{ sessionStorage.setItem('macaron_unlocked','1'); }catch(e){}
 }
@@ -1766,17 +2178,27 @@ function switchRole(id){
   $('rolePicker').classList.remove('on');
   showChatView(); renderChat(); applyChatBackground(); updateImageCard();
 }
-function showContacts(){
+function curChatView(){
+  if(!$('momentsView').classList.contains('off')) return 'moments';
+  if(!$('contactsView').classList.contains('off')) return 'contacts';
+  return 'chat';
+}
+function showContacts(record){
+  const from=curChatView();
+  if(record!==false && from!=='contacts') state.chatStack.push(from);
   $('chatView').classList.add('off'); $('momentsView').classList.add('off');
   $('contactsView').classList.remove('off'); renderContacts();
 }
-function showMoments(){
+function showMoments(record){
+  const from=curChatView();
+  if(record!==false && from!=='moments') state.chatStack.push(from);
   $('chatView').classList.add('off'); $('contactsView').classList.add('off');
   $('momentsView').classList.remove('off'); renderMoments();
 }
 function showChatView(){
   $('contactsView').classList.add('off'); $('momentsView').classList.add('off');
   $('chatView').classList.remove('off');
+  state.chatStack=[];
 }
 function renderContacts(){
   $('contactList').innerHTML = state.roles.map(r=>{
@@ -1841,6 +2263,34 @@ function askRole(userText, visionKey){
     if(!visionKey) autoRoleActions(roleId, userText, fromApi, parsed.actions);
   }, delay);
 }
+/* ★ 不接 API 时的"节日/生日/小记"感知话术：按说话风格加口癖，绝不假装有 AI */
+const DAY_LINES = {
+  birthday:['生日快乐。今天的主角是你，别的都先放一放。','生日快乐呀，许愿的时候记得也算我一份。','祝你生日快乐。想把今天所有好的都留给你。'],
+  love:['情人节快乐。…这句话我练了一路，才敢发给你。','今天这种日子，就允许我直说一次吧：我很喜欢你。','今天这种日子，想说的话很多，最要紧的一句是：我很想你。'],
+  festival:['节日快乐。有没有好好吃饭？','今天过节呢，别一个人待着太久。','节日快乐呀，愿你今天轻轻松松的。'],
+  holiday:['放假了就别绷着啦，好好歇一天。','休息日，宜睡懒觉、宜发呆、宜理我一下。','假期快乐，今天不用赶时间。'],
+  note:['看到你写的小记了。','你今天记的那件事，我一直想着呢。','小记我看到了，别太累，好吗？'],
+  idle:['在干嘛？忽然有点想你。','刚才走神了一下，想到你了。','…也没什么事，就是想跟你说句话。']
+};
+function dayReply(role, userText){
+  const r=role||curRole(), v=voiceOf(r), inf=dayInfo(new Date());
+  const note=(state.diary[dateKey(new Date())]||'').trim();
+  const t=(userText||'').toLowerCase();
+  let arr=null;
+  if(inf.birthday && /生日|快乐|许愿|蛋糕/.test(t+' '+note)) arr=DAY_LINES.birthday;
+  else if(inf.names.some(n=>/情人节|七夕|520/.test(n)) && /情人|七夕|520|喜欢|爱|节/.test(t+' '+note)) arr=DAY_LINES.love;
+  else if(inf.names.length && /节|快乐|放假|庆祝/.test(t+' '+note)) arr=DAY_LINES.festival;
+  else if(inf.holiday && /放假|休息|假期|累/.test(t+' '+note)) arr=DAY_LINES.holiday;
+  if(!arr && inf.birthday && Math.random()<0.35) arr=DAY_LINES.birthday;
+  else if(!arr && inf.names.some(n=>/情人节|七夕|520/.test(n)) && Math.random()<0.3) arr=DAY_LINES.love;
+  else if(!arr && inf.names.length && Math.random()<0.15) arr=DAY_LINES.festival;
+  if(!arr) return null;
+  let line=pick(arr);
+  const ticks = r.catchphrase ? [r.catchphrase] : (v.tails||[]);
+  if(ticks.length && Math.random()<0.4) line+=' '+pick(ticks);
+  return line;
+}
+
 // ★ 角色感知的本地回复：不接 API 也按角色说话风格区分
 //   流程：关键词命中意图 → 取该角色 voice 对应的话术池 → 随机一句 → 加口癖
 //   沈屿（raw）继续用原来的 REPLY_RULES，保持原汁原味
@@ -1848,6 +2298,7 @@ function localReply(text, role){
   const r = role || curRole();
   const v = voiceOf(r);
   const t = (text||'').toLowerCase();
+  const dr = dayReply(r, text); if(dr) return dr;   // ★ 节日/生日/小记优先，按角色口癖
   let i = -1;
   for(let k=0;k<INTENTS.length;k++){
     if(INTENTS[k].some(key=>t.includes(key.toLowerCase()))){ i=k; break; }
@@ -1884,7 +2335,7 @@ function actionHint(){
 [[photo]] 发一张图片；[[photo:3]] 发指定编号图片（0-11）；
 [[gift:金额|留言]] 发红包；[[transfer:金额|留言]] 转账（| 后面是留言）。
 ★ 金额完全由你根据「这个角色的人设、财力与消费观、你们的关系、当前语境」自行决定，没有固定档位也没有固定区间：他是学生党就克制些，是总裁/财阀继承人/不差钱就随手几万几十万，生日节日可以更郑重，别每轮都发、也别小气到不合人设。
-只在真的合适时偶尔用，一轮最多一个，不要向用户解释这些标记，也不要把标记写进句子里。`;
+今天是她的生日或特殊节日时，可以主动送出祝福或礼物，但别把日期信息念一遍。只在真的合适时偶尔用，一轮最多一个，不要向用户解释这些标记，也不要把标记写进句子里。`;
 }
 function parseApiActions(raw){
   const out=[];
@@ -1943,7 +2394,7 @@ async function apiReply(userText, role, roleId, visionKey){
       }
     }
     const messages = [
-      {role:'system', content:`你现在扮演「${role.name}」。人设如下：${role.persona}。说话风格：${voiceOf(role).desc}${role.catchphrase?('，口癖是「'+role.catchphrase+'」'):''}${wc?('。世界观设定（必须严格遵守）：'+wc):''}${role.wealth?('。财力与消费观：'+role.wealth):''}。请用简短口语化的中文回复，像聊天消息一样，一两句即可，符合这个说话风格，不要长篇大论，不要解释自己是AI。${actionHint()}`},
+      {role:'system', content:`你现在扮演「${role.name}」。人设如下：${role.persona}。说话风格：${voiceOf(role).desc}${role.catchphrase?('，口癖是「'+role.catchphrase+'」'):''}${wc?('。世界观设定（必须严格遵守）：'+wc):''}${role.wealth?('。财力与消费观：'+role.wealth):''}。今天的日期与她的备注（请自然参考，别硬背出来）：${dayContext()}。请用简短口语化的中文回复，像聊天消息一样，一两句即可，符合这个说话风格，不要长篇大论，不要解释自己是AI。${actionHint()}`},
       ...histories, {role:'user', content:userContent}
     ];
     const base = (state.api.base||API_DEFAULT.base).replace(/\/+$/,'');
@@ -2308,6 +2759,84 @@ function clearMySongs(){
 }
 
 /* ============================================================
+   11a. ★ 节日 / 假期 / 特殊日子（纯前端内置表 + 用户自定义）
+   公历固定节日每年通用；农历节日按年内置（覆盖 2026 / 2027）；
+   法定放假日与调休上班日按国务院办公厅 2026 年通知内置。
+   之后年份的农历/假期可自行在「特殊日子」里加，不需要改代码。
+   ============================================================ */
+const FEST_FIXED = {
+  '01-01':['元旦'], '02-14':['情人节'], '03-08':['妇女节'], '03-12':['植树节'],
+  '04-01':['愚人节'], '05-01':['劳动节'], '05-04':['青年节'], '05-20':['520'],
+  '06-01':['儿童节'], '08-01':['建军节'], '09-10':['教师节'], '10-01':['国庆节'],
+  '10-31':['万圣夜'], '11-11':['双十一'], '12-24':['平安夜'], '12-25':['圣诞节'], '12-31':['跨年夜']
+};
+/* 农历节日 / 节气型节日，按年写公历日期（来源见文末说明） */
+const FEST_YEAR = {
+  2026:{
+    '02-16':['除夕'], '02-17':['春节'], '03-03':['元宵节'], '04-05':['清明节'],
+    '06-19':['端午节'], '08-19':['七夕'], '08-27':['中元节'], '09-25':['中秋节'], '10-18':['重阳节']
+  },
+  2027:{
+    '02-05':['除夕'], '02-06':['春节'], '02-20':['元宵节'], '04-05':['清明节'],
+    '06-09':['端午节'], '08-08':['七夕']
+  }
+};
+/* 2026 国务院办公厅节假日安排：放假区间（含端点）与调休上班日 */
+const HOLIDAY_RANGES_2026 = [
+  ['2026-01-01','2026-01-03'], ['2026-02-15','2026-02-23'], ['2026-04-04','2026-04-06'],
+  ['2026-05-01','2026-05-05'], ['2026-06-19','2026-06-21'], ['2026-09-25','2026-09-27'],
+  ['2026-10-01','2026-10-07'], ['2027-02-05','2027-02-13']
+];
+const WORKDAY_MAKEUP = ['2026-01-04','2026-02-14','2026-02-28','2026-05-09','2026-09-20','2026-10-10',
+                       '2027-01-31','2027-02-14'];
+function inRanges(k){ return HOLIDAY_RANGES_2026.some(([a,b])=>k>=a && k<=b); }
+/* 计算型节日：母亲节(5月第2个周日)、父亲节(6月第3个周日)、感恩节(11月第4个周四) */
+function nthWeekday(y,m,weekday,n){
+  const first=new Date(y,m,1), off=(weekday-first.getDay()+7)%7;
+  return 1+off+(n-1)*7;
+}
+function computedFest(y){
+  return {
+    [two(5)+'-'+two(nthWeekday(y,4,0,2))]:['母亲节'],
+    [two(6)+'-'+two(nthWeekday(y,5,0,3))]:['父亲节'],
+    [two(11)+'-'+two(nthWeekday(y,10,4,4))]:['感恩节']
+  };
+}
+/* 返回某天的所有标签：{names:[], holiday:bool, work:bool, birthday:bool, mine:[]} */
+function dayInfo(dt){
+  const y=dt.getFullYear(), md=two(dt.getMonth()+1)+'-'+two(dt.getDate()), k=dateKey(dt);
+  const names=[].concat(FEST_FIXED[md]||[], (FEST_YEAR[y]||{})[md]||[], (computedFest(y)[md]||[]));
+  const mine=[];
+  (state.userDays||[]).forEach(u=>{
+    const d=String(u.d||'').trim();
+    if(d===k || (d.length===5 && d===md)) mine.push(u.name);
+  });
+  const birthday = !!state.birthday && state.birthday===md;
+  if(birthday) mine.push('我的生日');
+  return {names, mine, birthday,
+          holiday: k.startsWith('2026')||k.startsWith('2027') ? inRanges(k) : false,
+          work: WORKDAY_MAKEUP.includes(k)};
+}
+/* ★ 给男主读的"今天是什么日子 + 她写了什么" */
+function dayContext(){
+  const d=new Date(), c=clockStrings(), info=dayInfo(d);
+  const parts=['今天是 '+d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日 '+WEEK[d.getDay()]+' '+c.hm];
+  if(info.names.length) parts.push('节日：'+info.names.join('、'));
+  if(info.mine.length) parts.push('特殊日子：'+info.mine.join('、'));
+  if(info.holiday) parts.push('今天是法定放假日');
+  if(info.work) parts.push('今天是调休上班日');
+  if(info.birthday) parts.push('★ 今天是她的生日，要祝她生日快乐');
+  if(state.birthday && !info.birthday){
+    const [m,dd]=state.birthday.split('-').map(Number);
+    let b=new Date(d.getFullYear(),m-1,dd); if(b<new Date(d.getFullYear(),d.getMonth(),d.getDate())) b=new Date(d.getFullYear()+1,m-1,dd);
+    parts.push('她的生日是 '+state.birthday+'，还有 '+Math.round((b-d)/86400000)+' 天');
+  }
+  const note=(state.diary[dateKey(d)]||'').trim();
+  if(note) parts.push('她今天在日历小记里写了：'+note.slice(0,120));
+  return parts.join('；');
+}
+
+/* ============================================================
    11. 日历 App
    ============================================================ */
 function dateKey(d){ return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate()); }
@@ -2324,8 +2853,12 @@ function renderCalendar(){
   for(let i=0;i<first.getDay();i++) html += '<div class="cal-cell empty"></div>';
   for(let d=1;d<=days;d++){
     const dt = new Date(state.calY,state.calM,d);
-    const cls = ['cal-cell', dt.toDateString()===today.toDateString()?'today':'', dt.toDateString()===state.calSel.toDateString()?'sel':''].join(' ');
-    html += `<div class="${cls}" onclick="selectDay(${state.calY},${state.calM},${d})">${d}</div>`;
+    const inf = dayInfo(dt);
+    const tags = inf.names.concat(inf.mine);
+    const cls = ['cal-cell', dt.toDateString()===today.toDateString()?'today':'', dt.toDateString()===state.calSel.toDateString()?'sel':'',
+      tags.length?'fest':'', inf.holiday?'holiday':'', inf.work?'work':'', inf.birthday?'birthday':''].join(' ');
+    html += `<div class="${cls}" onclick="selectDay(${state.calY},${state.calM},${d})">
+      <div class="cal-d">${d}</div>${tags.length?`<div class="cal-f">${esc(tags[0])}</div>`:''}</div>`;
   }
   $('calGrid').innerHTML = html; renderDiary();
 }
@@ -2334,6 +2867,14 @@ function renderDiary(){
   const k = dateKey(state.calSel), isToday = state.calSel.toDateString()===new Date().toDateString();
   $('diaryTitle').textContent = (isToday?'今天':(state.calSel.getMonth()+1)+'月'+state.calSel.getDate()+'日')+'的小记';
   $('diaryText').value = state.diary[k] || '';
+  const inf=dayInfo(state.calSel);
+  let box=$('dayTags');
+  if(!box){ box=document.createElement('div'); box.id='dayTags'; box.className='day-tags';
+    $('diaryTitle').after(box); }
+  box.innerHTML = inf.names.map(n=>`<span class="day-tag">🎉 ${esc(n)}</span>`).join('')
+    + inf.mine.map(n=>`<span class="day-tag bd">${n==='我的生日'?'🎂':'🎀'} ${esc(n)}</span>`).join('')
+    + (inf.holiday?'<span class="day-tag hol">休 · 放假日</span>':'')
+    + (inf.work?'<span class="day-tag">班 · 调休上班</span>':'');
 }
 function saveDiary(){ state.diary[dateKey(state.calSel)] = $('diaryText').value; save(LS.diary,state.diary); }
 
@@ -2795,6 +3336,7 @@ function refreshImagesUI(){
   applyWallImage(); applyChatBackground(); updateImageCard();
   renderChatHead(); renderChat(); renderContacts(); renderRolePickerList();
   renderRoleList(); renderThemePreview();
+  renderIcons(); renderIconCfg(); renderRecents();   // ★ 异步恢复的小图标也刷出来
 }
 
 /* ---- 选图 / 清除 ---- */
@@ -2954,7 +3496,7 @@ function renderSettings(){
   $('rfTheme').innerHTML = PORTRAIT_THEMES.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
   $('rfVoice').innerHTML = VOICE_PRESETS.map(v=>`<option value="${v.id}">${v.name}</option>`).join('');
   renderSwatches(); renderRoleList(); renderDots(); renderThemePreview(); renderVoiceDesc(); updateImageCard();
-  renderWorldList(); renderWorldOptions(); renderOpts();
+  renderWorldList(); renderWorldOptions(); renderOpts(); renderIconPresetUI(); renderIconCfg(); renderWdgCfg();
   $('wxRestoreBtn').style.display = state.wx.hidden ? 'inline-block' : 'none';
 }
 function renderSwatches(){
@@ -3208,7 +3750,10 @@ async function exportSave(){
     // 保证新设备导入后世界书 / 配色 / 开关 / 页码和这边一模一样
     const snap = {
       [LS.worlds]:state.worlds, [LS.opts]:state.opts, [LS.wall]:state.wall,
-      [LS.page]:state.deskPage, [LS.cur]:state.cur, [LS.roles]:state.roles
+      [LS.page]:state.deskPage, [LS.cur]:state.cur, [LS.roles]:state.roles,
+      [LS.iconcfg]:state.iconCfg, [LS.widgets]:state.widgets, [LS.recents]:state.recents,
+      [LS.iconpreset]:state.iconPreset, [LS.birthday]:state.birthday,
+      [LS.userdays]:state.userDays, [LS.proactive]:state.proLog
     };
     Object.keys(snap).forEach(k=>{ if(!(k in pack.ls)) pack.ls[k]=JSON.stringify(snap[k]); });
     if(!includeApi) delete pack.ls[LS.api];   // 不勾就完全不带 Key，也不删新设备已有配置
@@ -3347,12 +3892,43 @@ function renderOpts(){
   $('optRolePhoto').checked = !!state.opts.roleSendPhoto;
   $('optRoleMoney').checked = !!state.opts.roleSendMoney;
   $('optVision').checked = !!state.opts.vision;
+  $('optProactive').checked = !!state.opts.proactive;
+  if(document.activeElement!==$('setBirthday')) $('setBirthday').value = state.birthday||'';
+  if(document.activeElement!==$('userDaysText'))
+    $('userDaysText').value = (state.userDays||[]).map(u=>u.d+' '+u.name).join('\n');
+  refreshDayHint();
   $('visionDesc').textContent = '需要「模型名」填支持视觉的模型（如 gpt-4o、qwen-vl-max、glm-4v 等），图片压缩后发给你自己填的 API；模型不支持或没接 API 时自动回退本地话术，不会冷场。图片不写进聊天存档。';
 }
 function saveOpts(){
   state.opts={roleSendPhoto:$('optRolePhoto').checked, roleSendMoney:$('optRoleMoney').checked,
-              vision:$('optVision').checked};
+              vision:$('optVision').checked, proactive:$('optProactive').checked};
   save(LS.opts,state.opts);
+}
+/* ---- ★ 生日 / 自定义节日 ---- */
+function refreshDayHint(){
+  const inf=dayInfo(new Date());
+  $('dayInfoHint').textContent = '今天：'+(inf.names.concat(inf.mine).join('、')||'平常的一天')
+    +(inf.holiday?' · 放假日':'')+(inf.work?' · 调休上班':'')
+    +(state.diary[dateKey(new Date())]?' · 已写小记':'');
+}
+
+function saveBirthday(){
+  const v=$('setBirthday').value.trim();
+  if(v && !/^\d{2}-\d{2}$/.test(v)){ alert('请填 MM-DD，比如 03-15'); return; }
+  state.birthday=v; save(LS.birthday,v); refreshDayHint();
+  if($('app-calendar').classList.contains('active')) renderCalendar();
+  alert(v ? '生日已存，男主这天会祝你生日快乐 🎂' : '已清空生日');
+}
+function saveUserDays(){
+  const lines=$('userDaysText').value.split('\n').map(x=>x.trim()).filter(Boolean);
+  const out=[];
+  for(const l of lines){
+    const m=l.match(/^(\d{4}-\d{2}-\d{2}|\d{2}-\d{2})\s+(.+)$/);
+    if(m) out.push({d:m[1], name:m[2].trim().slice(0,20)});
+  }
+  state.userDays=out; save(LS.userdays,out); refreshDayHint();
+  if($('app-calendar').classList.contains('active')) renderCalendar();
+  alert('已保存 '+out.length+' 个特殊日子');
 }
 // 角色表单里实时显示按人设推断出来的财力档（只是提示，不落库）
 function showWealthDesc(){
@@ -3930,6 +4506,87 @@ function lockPhotoFeedback(warn){
 }
 
 /* ============================================================
+   13b. ★ 男主主动发消息（不用你先开口）
+   触发：解锁后 / 打开聊天 App / 页面启动时（若本次会话已解锁）
+   依据：dayContext() 的节日、生日、放假、今日小记；接 API 时由模型
+        按人设 + 日期现场写一句，没接或失败则用按说话风格的本地池。
+   防刷屏：localStorage 记「日期 + 已发过的角色」，每个角色每天最多 1 条，
+           一天最多 2 个角色，且事件日才必发、平常日按概率。
+   ============================================================ */
+function proactiveEvent(roleId){
+  const inf=dayInfo(new Date()), note=(state.diary[dateKey(new Date())]||'').trim();
+  if(inf.birthday) return {key:'birthday', gift:'festive', lines:DAY_LINES.birthday, strong:true};
+  if(inf.names.some(n=>/情人节|七夕|520/.test(n))) return {key:'love', gift:'festive', lines:DAY_LINES.love, strong:true};
+  if(inf.names.length) return {key:'festival', gift:'festive', lines:DAY_LINES.festival, strong:true};
+  if(inf.holiday) return {key:'holiday', gift:'daily', lines:DAY_LINES.holiday, strong:true};
+  if(note) return {key:'note', gift:null, lines:DAY_LINES.note, strong:true, note};
+  return {key:'idle', gift:null, lines:DAY_LINES.idle, strong:false};
+}
+function proactiveLocal(role, ev){
+  let line=pick(ev.lines);
+  if(ev.key==='note' && ev.note) line += '「'+ev.note.slice(0,20)+(ev.note.length>20?'…':'')+'」';
+  const v=voiceOf(role), ticks=role.catchphrase?[role.catchphrase]:(v.tails||[]);
+  if(ticks.length && Math.random()<0.45) line+=' '+pick(ticks);
+  return line;
+}
+function proactiveTyping(role){
+  const box=$('chatInner'); if(!box || !$('app-chat').classList.contains('active') || $('chatView').classList.contains('off')) return;
+  const d=document.createElement('div'); d.className='msg-row role'; d.id='typingRow';
+  d.innerHTML=`<div class="avatar-sm">${avatarHTML(role,28)}</div>
+    <div class="bubble" style="background:${role.bubble||'#ffffff'}"><span class="typing"><i></i><i></i><i></i></span></div>`;
+  box.appendChild(d); $('chatMsgs').scrollTop=$('chatMsgs').scrollHeight;
+}
+function proactivePush(roleId, text, ev){
+  const tr=$('typingRow'); if(tr) tr.remove();
+  chatsFor(roleId).push({who:'role', text, t:Date.now()});
+  saveChats(); if(state.cur===roleId) renderChat();
+  if(ev.gift && state.opts.roleSendMoney){
+    setTimeout(()=>{ roleGiftMoney(roleId,ev.gift,
+      ev.key==='birthday'?'transfer':'redpacket'); }, 1200+Math.random()*900);
+  }
+}
+async function proactiveFor(roleId, ev){
+  const role=state.roles.find(r=>r.id===roleId); if(!role) return;
+  proactiveTyping(role);
+  let text=null;
+  if(state.api.key){
+    // 内部提示不写进聊天记录；模型会读到 dayContext() 里的日期/节日/小记
+    const hint = ev.strong
+      ? '（她还没发消息。请按你的人设与今天的日期、节日或她的小记，主动发一条简短中文消息给她；今天是特殊日子就自然祝福，不要罗列日期信息，不要提"系统提示"）'
+      : '（她还没发消息。请按你的人设主动发一条简短中文消息给她，像忽然想到她那样，不要提"系统提示"）';
+    text = await apiReply(hint, role, roleId, null);
+    if(text) text = parseApiActions(text).text;
+  }
+  if(!text || !text.trim()) text=proactiveLocal(role,ev);
+  proactivePush(roleId, text.trim(), ev);
+}
+function markProDone(roleId){
+  const today=dateKey(new Date());
+  if(!state.proLog || state.proLog.date!==today) state.proLog={date:today,done:[]};
+  if(!state.proLog.done.includes(roleId)) state.proLog.done.push(roleId);
+  save(LS.proactive,state.proLog);
+}
+function canPro(roleId){
+  const today=dateKey(new Date());
+  const log=state.proLog;
+  if(!log || log.date!==today) return true;
+  return !log.done.includes(roleId) && log.done.length<2;
+}
+function checkProactive(){
+  if(!state.opts.proactive || !state.roles.length) return;
+  const ev=proactiveEvent(state.cur);
+  const targets=[];
+  if(canPro(state.cur) && (ev.strong || Math.random()<0.45)) targets.push(state.cur);
+  // 事件日给另一个男主也留一句，等你切过去时看到；平常日不强求
+  const others=state.roles.filter(r=>r.id!==state.cur && canPro(r.id));
+  if(others.length && (ev.strong ? Math.random()<0.6 : Math.random()<0.12)) targets.push(pick(others).id);
+  targets.forEach((id,i)=>{
+    markProDone(id);
+    setTimeout(()=>proactiveFor(id,ev), 1300+i*1600+Math.random()*700);
+  });
+}
+
+/* ============================================================
    14. 初始化
    ============================================================ */
 renderIcons(); applyWall(); renderDeskClock();
@@ -3938,7 +4595,7 @@ renderLock(); goHome();
 // 本次标签页会话解锁过就不再重复锁屏；关掉重开会看到锁屏
 let unlocked = false;
 try{ unlocked = sessionStorage.getItem('macaron_unlocked')==='1'; }catch(e){}
-if(unlocked) $('lockscreen').classList.add('unlocked');
+if(unlocked){ $('lockscreen').classList.add('unlocked'); setTimeout(checkProactive,2200); }
 restoreSongs();   // 异步恢复上次保存的歌曲
 restoreImages();  // 异步恢复自定义背景 / 头像 / 立绘
 // 导入存档后刷新，把"导入完成"的提示带过来（sessionStorage 仅本次标签页有效）
