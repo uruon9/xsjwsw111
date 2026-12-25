@@ -663,6 +663,16 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
       <div class="app-body">
         <div class="wx-hero" id="wxHero">
           <div class="wx-city" onclick="cycleCity()" id="wxCity">荆州 · 点我换城市</div>
+          <div class="row" style="justify-content:center;gap:8px;margin:8px 0 2px;flex-wrap:wrap">
+            <button class="btn ghost mini" onclick="locateWeather()">📍 定位到我</button>
+            <button class="btn ghost mini" onclick="$('wxSearchBox').style.display=$('wxSearchBox').style.display==='none'?'flex':'none'">🔍 搜任意城市</button>
+            <button class="btn ghost mini" onclick="clearWxPlaces()" title="清掉定位和搜出来的城市">🧹 清自定义</button>
+          </div>
+          <div id="wxSearchBox" style="display:none;gap:6px;margin:6px 0;align-items:center">
+            <input class="inp" id="wxSearchInput" placeholder="输入城市名，如 武汉 / 郑州" style="flex:1;min-width:0" onkeydown="if(event.key==='Enter')searchCity()">
+            <button class="btn mini" onclick="searchCity()">搜索</button>
+          </div>
+          <div class="img-status" id="wxPlaceStatus" style="text-align:center;margin:0 0 8px"></div>
           <div class="wx-emoji" id="wxEmoji"></div>
           <div class="wx-temp" id="wxTemp"></div>
           <div class="wx-desc" id="wxDesc"></div>
@@ -674,7 +684,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
         </div>
         <div class="wx-status" id="wxStatus"></div>
         <div class="hint" style="text-align:center">
-          数据来自 Open-Meteo（免注册免 Key）· 联网自动取真实天气，断网自动回退模拟数据
+          数据来自 Open-Meteo（免注册免 Key）· 定位与搜城市也是它家接口 · 断网自动回退模拟数据
         </div>
         <div class="row" style="justify-content:center;margin-top:10px">
           <button class="btn ghost mini" onclick="removeWeatherApp()">移除天气 App</button>
@@ -1351,7 +1361,8 @@ const LS = {
   roles:'macaron_roles', chats:'macaron_chats', notes:'macaron_notes',
   diary:'macaron_diary', wall:'macaron_wall', api:'macaron_api', cur:'macaron_cur_role',
   todos:'macaron_todos', bills:'macaron_bills', fortune:'macaron_fortune', wxcache:'macaron_wxcache',
-  worlds:'macaron_worlds', moments:'macaron_moments', opts:'macaron_opts', page:'macaron_desk_page'
+  worlds:'macaron_worlds', moments:'macaron_moments', opts:'macaron_opts', page:'macaron_desk_page',
+  wxplaces:'macaron_wx_places', wxcity:'macaron_wx_city'
 };
 function load(k, fallback){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):fallback; }catch(e){ return fallback; } }
 function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -1374,7 +1385,7 @@ const state = {
   images:{},                         // ★ 自定义图片 blob URL：key → url（启动时从 IndexedDB 恢复）
   todos: load(LS.todos, DEFAULT_TODOS),
   bills: load(LS.bills, []),
-  city: 0, wxDay: 0,
+  city: Math.max(0,parseInt(load(LS.wxcity,0),10)||0), wxDay: 0, wxPlaces: load(LS.wxplaces, []),   // ★ 定位 / 搜索出来的城市，跟内置 4 个合并使用
   wx:{cache:load(LS.wxcache,{}), loading:false, failed:false, hidden:false},
   pendingImgs:{},                   // 新建角色时暂存的头像/立绘文件（保存后写进 IndexedDB）
   calc: {expr:'', out:'0'},
@@ -2323,9 +2334,41 @@ function saveDiary(){ state.diary[dateKey(state.calSel)] = $('diaryText').value;
 /* ---- A1. 天气（真实数据优先，失败自动降级模拟） ----
    流程：进入 App / 换城市 → 立刻显示 localStorage 缓存或模拟数据 → 后台 fetch Open-Meteo
    成功：写缓存（30 分钟内复用）、显示"实时"；失败：显示"模拟"并给重试入口。
-   不做地名转坐标，城市经纬度直接写在 CITIES 里，全程只请求一个域名。
+   城市表 = CITIES（内置 4 个）+ 定位/搜出来的自定义城市（存 localStorage）。
+  GPS 经纬度可直接喂给 forecast；「搜任意城市」走 Open-Meteo 免 Key 的 geocoding 转坐标。
    ------------------------------------------------------------------ */
 const WX_CACHE_MS = 30*60*1000;   // 缓存 30 分钟
+const WX_GEO_API = 'https://geocoding-api.open-meteo.com/v1/search';  // 地名→经纬度，同样免 Key
+/* ★ 城市表 = 内置 4 个 + 你定位/搜出来的，全部是 {name,lat,lon,key} 同构对象。
+   天气接口本来就只吃经纬度，所以 GPS 拿到坐标可以直接查，不需要地名转坐标。 */
+function allCities(){
+  const built=CITIES.map(c=>Object.assign({key:'b_'+c.name},c));
+  return built.concat(state.wxPlaces||[]);
+}
+function wxCity(){
+  const a=allCities();
+  if(state.city>=a.length){ state.city=0; save(LS.wxcity,0); }
+  return a[state.city] || a[0];
+}
+function saveWxCity(){ save(LS.wxcity,state.city); }
+function wxKey(c){ return (c && (c.key||c.name)) || ''; }
+function setWxStatus(msg,warn){
+  const el=$('wxPlaceStatus'); if(!el) return;
+  el.textContent=msg; el.classList.toggle('warn',!!warn);
+}
+// 把新城市加进自定义表并切过去（重名就复用，避免越攒越多）
+function addWxPlace(name,lat,lon,tag){
+  name=String(name||'').slice(0,20)||'当前位置';
+  let p=(state.wxPlaces||[]).find(x=>x.name===name);
+  if(!p){
+    p={name, lat, lon, key:'p_'+Date.now()+'_'+Math.random().toString(36).slice(2,6), tag:tag||''};
+    state.wxPlaces.push(p); save(LS.wxplaces,state.wxPlaces);
+  }
+  state.city=allCities().indexOf(p); saveWxCity(); state.wxDay=0; state.wx.failed=false;
+  renderWeather(); fetchWeather(true);
+  setWxStatus('已切到「'+p.name+'」，正在取当地真实天气…');
+}
+
 
 // 把接口返回的 daily 数组整理成界面用的天数列表
 function wxDaysFromData(data){
@@ -2359,16 +2402,16 @@ function wxDaysMock(){
   });
 }
 function wxCurrent(){
-  const c=CITIES[state.city], rec=state.wx.cache[c.name];
+  const c=wxCity(), rec=state.wx.cache[wxKey(c)];
   return (rec && wxDaysFromData(rec.data)) || wxDaysMock();
 }
 function renderWeather(){
-  const c=CITIES[state.city], rec=state.wx.cache[c.name];
+  const c=wxCity(), rec=state.wx.cache[wxKey(c)];
   const live = rec && (Date.now()-rec.t < WX_CACHE_MS) && wxDaysFromData(rec.data);
   const days = live || wxDaysMock();
   state.wxDay = Math.min(state.wxDay, days.length-1);
   const d = days[state.wxDay];
-  $('wxCity').textContent = c.name + ' · 点我换城市';
+  $('wxCity').textContent = c.name + ' · 点我换城市（共 '+allCities().length+' 个）';
   $('wxHero').style.background = d.g;
   $('wxEmoji').textContent = d.e;
   $('wxTemp').textContent = (d.now!=null?d.now:(d.t!=null?d.t:'--')) + '°';
@@ -2382,7 +2425,7 @@ function renderWeather(){
 }
 function renderWxStatus(){
   const el=$('wxStatus'); if(!el) return;
-  const c=CITIES[state.city], rec=state.wx.cache[c.name];
+  const c=wxCity(), rec=state.wx.cache[wxKey(c)];
   const fresh=rec && (Date.now()-rec.t<WX_CACHE_MS);
   el.className='wx-status';
   if(state.wx.loading){
@@ -2401,7 +2444,7 @@ function renderWxStatus(){
 }
 // 真正去取数据；force=true 忽略 30 分钟缓存
 async function fetchWeather(force){
-  const c=CITIES[state.city], rec=state.wx.cache[c.name];
+  const c=wxCity(), rec=state.wx.cache[wxKey(c)];
   if(!force && rec && Date.now()-rec.t<WX_CACHE_MS){ renderWxStatus(); return; }
   if(state.wx.loading) return;
   state.wx.loading=true; renderWxStatus();
@@ -2419,7 +2462,7 @@ async function fetchWeather(force){
     if(!res.ok) throw new Error('HTTP '+res.status);
     const data = await res.json();
     if(!data.daily || !data.daily.time || !data.daily.time.length) throw new Error('bad data');
-    state.wx.cache[c.name]={t:Date.now(), data};
+    state.wx.cache[wxKey(c)]={t:Date.now(), data};
     try{ localStorage.setItem(LS.wxcache, JSON.stringify(state.wx.cache)); }catch(e){}
     state.wx.failed=false;
   }catch(e){
@@ -2432,11 +2475,78 @@ async function fetchWeather(force){
   }
 }
 function cycleCity(){
-  state.city=(state.city+1)%CITIES.length;
+  state.city=(state.city+1)%allCities().length; saveWxCity();
   state.wxDay=0; state.wx.failed=false;
   renderWeather();
   fetchWeather(false);
 }
+/* ---------- ★ 定位到我：GPS 经纬度直接喂给天气接口 ---------- */
+function locateWeather(){
+  if(location.protocol==='file:'){
+    setWxStatus('⚠️ 定位需要 https 或 localhost，双击的 file:// 用不了；部署到 GitHub Pages 后就能用。也可以用「搜任意城市」',true);
+    return;
+  }
+  if(!navigator.geolocation){
+    setWxStatus('这个浏览器不支持定位，试试「搜任意城市」',true); return;
+  }
+  setWxStatus('正在定位…（浏览器可能弹一次授权，选「允许」）');
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      const lat=+pos.coords.latitude.toFixed(4), lon=+pos.coords.longitude.toFixed(4);
+      addWxPlace('当前位置',lat,lon,'gps');
+      setWxStatus('定位成功：'+lat+', '+lon+' · 正在取真实天气');
+    },
+    err=>{
+      const msg = err && err.code===1 ? '定位权限被拒了：点地址栏锁形图标 → 权限 → 位置改成「允许」，再点一次'
+        : err && err.code===2 ? '拿不到位置信息，换个地方或试试「搜任意城市」'
+        : '定位超时了，再试一次或用「搜任意城市」';
+      setWxStatus('⚠️ '+msg,true);
+    },
+    {enableHighAccuracy:false, timeout:10000, maximumAge:10*60*1000}
+  );
+}
+/* ---------- ★ 搜任意城市：地名 → 经纬度 → 天气 ---------- */
+async function searchCity(){
+  const q=($('wxSearchInput').value||'').trim();
+  if(!q){ setWxStatus('先输入城市名',true); return; }
+  setWxStatus('正在找「'+q+'」…');
+  const ctrl=('AbortController' in window)?new AbortController():null;
+  const tm=ctrl?setTimeout(()=>ctrl.abort(),8000):null;
+  try{
+    const url=WX_GEO_API+'?'+new URLSearchParams({name:q,count:'8',language:'zh',format:'json'});
+    const res=await fetch(url,ctrl?{signal:ctrl.signal}:{});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const data=await res.json();
+    const list=(data.results||[]).filter(x=>x.latitude!=null);
+    if(!list.length){ setWxStatus('没找到「'+q+'」，换个写法（试试不带「市」）',true); return; }
+    // 多个结果时列出来让你点，避免同名城市猜错
+    if(list.length>1){
+      const names=list.slice(0,6).map((x,i)=>x.name+(x.admin1&&x.admin1!==x.name?'·'+x.admin1:'')+(x.country?'·'+x.country:'')).join(' / ');
+      const idx=prompt('找到 '+list.length+' 个结果（输入序号 1~'+Math.min(6,list.length)+'，直接确定选第 1 个）：\n'
+        +list.slice(0,6).map((x,i)=>(i+1)+'. '+x.name+(x.admin1&&x.admin1!==x.name?' · '+x.admin1:'')+(x.country?' · '+x.country:'')).join('\n'),'1');
+      if(idx===null){ setWxStatus('已取消'); return; }
+      const n=Math.max(1,Math.min(6,parseInt(idx,10)||1));
+      const pick=list[n-1];
+      addWxPlace(pick.name, +pick.latitude.toFixed(4), +pick.longitude.toFixed(4), 'search');
+      setWxStatus('已选 '+pick.name+'（候选：'+names+'）');
+    }else{
+      const pick=list[0];
+      addWxPlace(pick.name, +pick.latitude.toFixed(4), +pick.longitude.toFixed(4), 'search');
+      setWxStatus('已切到「'+pick.name+'」');
+    }
+  }catch(e){
+    setWxStatus('⚠️ 搜城市没连上（可能是断网），已保留当前天气 · 可点右上 ⟳ 重试',true);
+  }finally{ if(tm) clearTimeout(tm); }
+}
+function clearWxPlaces(){
+  if(!(state.wxPlaces||[]).length){ setWxStatus('还没有定位/搜出来的城市'); return; }
+  if(!confirm('清掉 '+state.wxPlaces.length+' 个自定义城市？会回到内置 4 个。')) return;
+  state.wxPlaces=[]; save(LS.wxplaces,[]);
+  state.city=0; saveWxCity(); state.wxDay=0; state.wx.failed=false;
+  renderWeather(); fetchWeather(false);
+  setWxStatus('已清掉，回到内置城市');
+}
+
 // 彻底移除天气：桌面图标隐藏 + 记录到 localStorage，随时可恢复
 function removeWeatherApp(){
   if(!confirm('移除天气 App？桌面图标会隐藏，在「设置」里可以恢复。')) return;
