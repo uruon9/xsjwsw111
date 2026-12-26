@@ -14,9 +14,9 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ffd9e6'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle'%3E%F0%9F%8E%80%3C/text%3E%3C/svg%3E">
 <!--
   ============================================================
-  马卡龙小手机 v2 · 单文件仿真 App
-  零外部依赖：所有 CSS / JS / 图形 / 声音都内联，双击即可打开。
-  部署：改名 index.html 放仓库根目录 → Settings → Pages。https 下摄像头/麦克风才可用。
+  马卡龙小手机 v3 · 三文件仿真 App（index.html / core.js / content.js）
+  零外部依赖、零构建、零 CDN：普通 <script src> 加载，file:// 双击与 https 都能开。
+  部署：三个文件一起放仓库根目录 → Settings → Pages；https 下摄像头/麦克风才可用。
 
   JS 分区目录（想改内容直接搜编号）：
     1. 常量与默认数据（壁纸 / 立绘主题 / 说话风格 / 图标 / 照片 / 歌单 / 预设角色 / 回复池 / API）
@@ -31,7 +31,7 @@
    10. 音乐 App（★ 内置合成 + 我的音乐：本机文件 / 直链，IndexedDB 持久保存）
    11. 日历 App
    12. 自定义图片（★ 全局壁纸 / 聊天背景兜底；角色头像、立绘、专属聊天背景在角色表单里）
-  13. 安卓式底部三键（返回栈 / Home / 最近任务）+ 桌面图标预设/自定义/本地小图片 + 桌面小组件
+  13. 安卓式底部三键（返回栈 / Home / 最近任务）+ 桌面图标预设/自定义/本地小图片 + 桌面小组件 + 自由栅格布局
   14. 节日/假期/生日标注；男主读日期与小记；按日期主动发消息
   15. 男主主动发朋友圈 / 认出自拍 / 官宣 / 朋友圈点赞评论联动私聊
   16. 长期记忆、相册照片标签（合照/自拍/火锅）、送礼与晒朋友圈
@@ -42,6 +42,11 @@
    B. 存读档（★ 导出 / 导入单个存档文件，含 IndexedDB 里的图片与歌曲）
    C. 世界书 / 朋友圈（聊天内视图）/ 按人设定金额的红包转账 / 图片气泡 / 分页桌面
    D. 摄像头 / 麦克风（https 或 localhost）   E. 人设 / 世界书上传文件
+  13d. 状态与通知层（真实电量网络 / 锁屏通知 / 分享卡 / 用量看板 / 本机文件）
+  13e. 假来电与通话页 / 通讯录拨号盘与最近通话 / 视频小窗 / 他的日记（一次通话 0~1 次请求）
+  13f. 🎮 小游戏一页四款（2048 / 五子棋 / 掷骰子 / 真心话），默认 0 请求
+  13g. 桌面重构：自由栅格 / 卡片尺寸与拖动自排 / 胶囊 dock / 真机全屏（默认全关）
+  13h. 收尾：小组件原创视觉皮肤 / 🔍 全局搜索（0 请求）/ 🎼 歌单分组与 m3u 文本
    14. 初始化
 
   立绘怎么扩展成"多个男主"：
@@ -470,7 +475,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .mem-pick div{aspect-ratio:1;border-radius:9px;background:center/cover no-repeat;cursor:pointer;border:2px solid transparent;font-size:22px;
   display:flex;align-items:center;justify-content:center}
 .mem-pick div.on{border-color:var(--accent)}
-/* ★ 批次4：群聊（嵌在聊天 App 里，不占桌面图标，最后仍是 16=4×4） */
+/* ★ 批次4：群聊（嵌在聊天 App 里，不占桌面图标；批次8 加 🎮 小游戏，批次9 桌面重构再统一排） */
 .group-card{background:rgba(255,255,255,.92);border-radius:16px;padding:11px 12px;margin-bottom:10px;
   box-shadow:0 4px 12px rgba(160,120,140,.12);cursor:pointer}
 .group-card.cur{box-shadow:inset 0 0 0 2px var(--accent),0 4px 12px rgba(160,120,140,.12)}
@@ -629,6 +634,356 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
   .app-head{padding:0 9px}
   .inp{font-size:13px}
 }
+/* ========== 批次6：真实状态 / 锁屏通知 / 分享卡 / 用量看板 / 本机文件 ========== */
+.sb-pct{font-size:10px;font-weight:700;opacity:.8;min-width:26px;text-align:right}
+.sb-charging{font-size:11px;color:#e5a03f}
+.sb-offline{font-size:10px;color:#c4566f;font-weight:700}
+.battery.real{border-color:#7fae8a}
+.battery.charging{border-color:#e5a03f}
+.lock-notice{cursor:pointer}
+.lock-notice.msg .lock-notice-top{opacity:.95}
+.lock-notice-away{font-size:10px;opacity:.6;text-align:right;margin-top:3px}
+/* 分享卡片气泡 */
+.msg-row .bubble.share{width:210px;max-width:74%;padding:0;overflow:hidden;background:#fff;border-radius:14px;cursor:pointer;white-space:normal;color:var(--ink)}
+.share-top{background:linear-gradient(135deg,#ffe4ed,#fff3e8);padding:8px 11px;font-size:10px;font-weight:700;color:#b06b86;display:flex;justify-content:space-between}
+.share-t{font-size:12px;font-weight:700;line-height:1.55;padding:9px 11px 2px;word-break:break-word}
+.share-note{font-size:11px;color:var(--ink);line-height:1.6;padding:0 11px 6px;white-space:pre-wrap;word-break:break-word}
+.share-url{font-size:9px;color:var(--sub);padding:0 11px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 看板 */
+.usage-hero{background:linear-gradient(135deg,#fff0f5,#f2f6ff);border-radius:16px;padding:12px 14px;margin:6px 0 10px}
+.usage-big{font-size:22px;font-weight:800;letter-spacing:-.5px}
+.usage-sub{font-size:10px;color:var(--sub);margin-top:3px}
+.usage-row{display:flex;justify-content:space-between;font-size:11px;padding:5px 0;border-bottom:1px dashed rgba(160,130,145,.22)}
+.usage-row:last-child{border-bottom:none}
+.usage-row b{font-weight:700}
+.usage-bar{height:7px;border-radius:6px;background:#f1e6ec;overflow:hidden;margin:4px 0 9px}
+.usage-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffb0c8,#b9a6ef);border-radius:6px}
+.price-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin:6px 0}
+.price-grid .inp{padding:6px 8px;font-size:11px}
+.file-group{border-top:1px dashed rgba(160,130,145,.28);padding:8px 0 4px}
+.file-head{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700}
+.file-head .hint{margin:0}
+.file-list{margin:5px 0 2px;max-height:150px;overflow-y:auto}
+.file-item{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--sub);padding:3px 0}
+.file-item .fi-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-item button{border:none;background:#ffe9f1;color:#c4566f;border-radius:8px;font-size:10px;padding:2px 7px;cursor:pointer}
+.dev-info{font-size:11px;line-height:1.9;background:#fff7fa;border-radius:12px;padding:9px 11px;margin:6px 0}
+.dev-info b{color:var(--ink)}
+/* ========== 批次9：自由栅格桌面（原创布局，默认关；开了才替换 4×4 分页） ========== */
+/* 真机全屏：去掉手机壳留白/圆角/阴影，铺满可视区，不再被地址栏挤小 */
+body.realFull{padding:0 !important;align-items:stretch;justify-content:stretch;overflow:hidden}
+body.realFull .phone{width:100vw;max-width:none;height:100dvh;max-height:none;
+  border-radius:0;padding:0;box-shadow:none;background:transparent}
+body.realFull .screen{border-radius:0}
+/* 自由栅格容器 */
+#deskFree{position:absolute;left:0;right:0;top:56px;bottom:106px;z-index:15;display:none;
+  overflow-y:auto;overflow-x:hidden;padding:2px 14px 10px;touch-action:pan-y}
+body.freeDesk #deskFree{display:block;top:96px}
+body.freeDesk #deskPages,body.freeDesk .desk-widgets{display:none}
+/* 自由模式下时钟收成顶部两行小字，不再压住第一排卡片 */
+body.freeDesk .big-clock{font-size:22px;letter-spacing:0;text-shadow:none;height:25px}
+body.freeDesk .big-date{font-size:11px;margin-top:0;height:16px}
+body.freeDesk #desk{padding-bottom:0}
+.free-hint{font-size:10px;color:var(--sub);text-align:center;margin:2px 0 9px;opacity:.9;line-height:1.6}
+/* ★ 疏落排版：12 列但故意不铺满，用留白行分组；关掉 dense，缝隙就是缝隙 */
+.free-grid{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:38px;gap:11px;
+  grid-auto-flow:row;align-content:start;padding:4px 6px 16px}
+.free-gap{grid-column:span 12;grid-row:span 1;pointer-events:none}
+body.freeEdit .free-gap{border:1px dashed rgba(160,130,145,.3);border-radius:14px;
+  pointer-events:auto;display:flex;align-items:center;justify-content:center;
+  font-size:9px;color:var(--sub);opacity:.7}
+.free-card{position:relative;border-radius:22px;overflow:hidden;cursor:pointer;
+  background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.6);
+  box-shadow:0 3px 10px rgba(160,120,140,.08);display:flex;align-items:center;
+  transition:transform .16s,box-shadow .16s;touch-action:pan-y;user-select:none}
+.free-card:active{transform:scale(.97)}
+.free-card.fc-app{justify-content:center;flex-direction:column;gap:3px}
+.free-card.fc-wdg{flex-direction:column;align-items:flex-start;justify-content:center;padding:12px 14px;gap:5px}
+/* ★ 应用卡：没有大卡外壳，就是分页里那枚小圆角方块 + 名字，图案永不放大 */
+.free-card.fc-bare{background:none !important;border:none;box-shadow:none;
+  flex-direction:column;justify-content:center;gap:5px;overflow:visible}
+.free-card.fc-bare .app-icon{width:54px;height:54px;font-size:25px;margin:0;flex:none}
+.free-card.fc-bare .icon-name{font-size:10px;margin-top:0;max-width:100%;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.free-card.fc-bare .icon-badge{position:absolute;top:0;right:6px}
+/* ★ 小组件：能读内容的大卡，带一点原创的淡色圆光与细线，不铺贴纸 */
+.free-card.fc-wdg{background:linear-gradient(155deg,rgba(255,255,255,.94),rgba(255,236,244,.86));
+  border-color:rgba(255,255,255,.9);box-shadow:0 6px 18px rgba(160,120,140,.14)}
+.fc-wdeco{position:absolute;right:-22px;top:-26px;width:86px;height:86px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,159,184,.22),rgba(255,159,184,0) 70%);pointer-events:none}
+.fc-wtitle{font-size:10px;color:var(--sub);font-weight:700;letter-spacing:.4px;z-index:1}
+.fc-wval{font-size:15px;color:var(--ink);font-weight:700;line-height:1.55;z-index:1;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.free-card[data-h="2"] .fc-wval{font-size:18px;-webkit-line-clamp:5}
+.fc-wfoot{font-size:9px;color:var(--accent);opacity:.75;margin-top:auto;padding-bottom:2px;z-index:1}
+.fc-img{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat}
+/* 编辑态 */
+body.freeEdit .free-grid{padding-bottom:20px}
+body.freeEdit .free-card{animation:fcwiggle .5s ease-in-out infinite alternate;touch-action:none}
+@keyframes fcwiggle{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
+.free-card.drag{opacity:.35;transform:scale(.92)}
+.free-card.dropbefore,.free-gap.dropbefore{box-shadow:inset 4px 0 0 var(--accent),0 5px 16px rgba(160,120,140,.14)}
+.fc-tools{position:absolute;top:4px;right:4px;display:none;gap:3px;z-index:4}
+body.freeEdit .fc-tools{display:flex}
+.fc-tool{border:none;background:rgba(255,255,255,.92);color:#b06a82;border-radius:9px;
+  min-width:22px;height:22px;font-size:10px;font-weight:700;cursor:pointer;padding:0 5px;
+  box-shadow:0 2px 6px rgba(160,120,140,.22)}
+.fc-editbar{position:absolute;left:0;right:0;bottom:38px;z-index:24;display:none;justify-content:center;gap:7px;
+  padding:7px 12px;background:rgba(255,255,255,.5);backdrop-filter:blur(8px)}
+body.freeEdit .fc-editbar{display:flex}
+.fc-editbar span{font-size:10px;color:var(--sub);align-self:center;margin-right:2px}
+/* 胶囊 dock：半透明磨砂长条，固定四个常用，不参与拖拽 */
+.desk-dock{position:absolute;left:14px;right:14px;bottom:36px;height:62px;z-index:22;display:none;
+  align-items:center;justify-content:space-around;gap:4px;padding:7px 8px;border-radius:34px;
+  background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.82);
+  box-shadow:0 8px 24px rgba(160,120,140,.2);backdrop-filter:blur(12px)}
+body.freeDesk .desk-dock{display:flex}
+body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具条 */
+.dock-item{width:46px;height:46px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+  font-size:22px;cursor:pointer;transition:transform .15s;position:relative;flex:none}
+.dock-item:active{transform:scale(.88)}
+.dock-item .icon-badge{top:-3px;right:-3px;transform:scale(.85)}
+
+/* ========== 批次10：小组件原创视觉皮肤 / 全局搜索 / 歌单 ========== */
+/* 每个小组件一套纯 CSS 几何小图形，不引图片、不靠系统 emoji 字体、不照搬任何现成卡面 */
+.wmini{position:relative;flex:none;width:38px;height:38px;border-radius:13px;overflow:hidden;
+  background:linear-gradient(145deg,var(--wm-a,#ffd7e5),rgba(255,255,255,.65));
+  display:flex;align-items:center;justify-content:center;color:#7c616c;font-weight:700}
+.wmini.big{width:104px;height:104px;border-radius:32px;position:absolute;right:-14px;bottom:-18px;
+  opacity:.32;transform:rotate(-8deg);pointer-events:none}
+.wmini .num{font-size:15px;line-height:1;z-index:2}
+.wmini.big .num{font-size:40px}
+.wm-glow{position:absolute;inset:auto -30% -40% -30%;height:80%;border-radius:50%;
+  background:rgba(255,255,255,.6);filter:blur(4px)}
+.wm-weather .wm-sun{width:15px;height:15px;border-radius:50%;background:#ffc86b;
+  box-shadow:0 0 0 5px rgba(255,200,107,.28);position:absolute;top:7px;right:8px}
+.wm-weather .num{font-size:13px;align-self:flex-end;margin:0 0 6px 5px}
+.wm-weather.big .wm-sun{width:40px;height:40px;top:14px;right:20px;box-shadow:0 0 0 16px rgba(255,200,107,.28)}
+.wm-weather.big .num{font-size:34px;margin:0 0 14px 14px}
+.wm-todo{display:flex;flex-wrap:wrap;gap:3px;padding:9px;align-content:center}
+.wm-todo i{width:7px;height:7px;border-radius:3px;background:rgba(255,255,255,.85);
+  box-shadow:inset 0 0 0 1px rgba(160,120,140,.18)}
+.wm-todo i.on{background:#ff9fb8}
+.wm-todo.big{gap:8px;padding:22px}.wm-todo.big i{width:17px;height:17px;border-radius:6px}
+.wm-diary .dnum{font-size:19px;font-weight:800;line-height:1;z-index:2}
+.wm-diary.big .dnum{font-size:52px}
+.wm-diary .dbar{position:absolute;left:0;right:0;top:0;height:5px;background:rgba(255,159,184,.65)}
+.wm-diary.big .dbar{height:12px}
+.wm-music{display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:9px 0}
+.wm-music i{width:4px;border-radius:3px;background:#fff;height:10px}
+.wm-music i:nth-child(2){height:18px}.wm-music i:nth-child(3){height:13px}.wm-music i:nth-child(4){height:21px}
+.wm-music.big{gap:8px;padding:20px 0}.wm-music.big i{width:9px;height:26px}
+.wm-music.big i:nth-child(2){height:48px}.wm-music.big i:nth-child(3){height:34px}.wm-music.big i:nth-child(4){height:56px}
+.wm-tarot{background:linear-gradient(150deg,#e8ddff,#fff3fa)}
+.wm-tarot .tcard{width:19px;height:27px;border-radius:5px;border:1.5px solid rgba(255,255,255,.95);
+  background:rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center;font-size:11px}
+.wm-tarot.big .tcard{width:52px;height:74px;border-radius:13px;font-size:30px}
+.wm-memory .frame{width:22px;height:22px;border-radius:8px;background:rgba(255,255,255,.8);
+  border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:11px;z-index:2}
+.wm-memory.big .frame{width:60px;height:60px;border-radius:20px;font-size:30px}
+.wm-together .rings{position:absolute;width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.85)}
+.wm-together .rings.r2{transform:translateX(8px);border-color:rgba(255,159,184,.7)}
+.wm-together.big .rings{width:72px;height:72px;border-width:5px}
+.wm-together.big .rings.r2{transform:translateX(22px)}
+.wm-countdown .arc{width:24px;height:24px;border-radius:50%;border:3px solid rgba(255,255,255,.85);
+  border-right-color:transparent;transform:rotate(-30deg)}
+.wm-countdown.big .arc{width:66px;height:66px;border-width:8px}
+.wm-period .ring{width:22px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.9)}
+.wm-period .dot{position:absolute;width:8px;height:8px;border-radius:50%;background:#ff8fb0}
+.wm-period.big .ring{width:60px;height:60px;border-width:8px}.wm-period.big .dot{width:20px;height:20px}
+.wm-chat .cb{position:absolute;width:17px;height:12px;border-radius:8px;background:rgba(255,255,255,.95)}
+.wm-chat .cb.a{left:6px;top:9px}.wm-chat .cb.b{right:6px;bottom:9px;background:rgba(255,159,184,.8)}
+.wm-chat.big .cb{width:46px;height:32px;border-radius:16px}.wm-chat.big .cb.a{left:16px;top:22px}
+.wm-chat.big .cb.b{right:16px;bottom:22px}
+.wm-fortune .stick{width:5px;height:25px;border-radius:4px;background:rgba(255,255,255,.95);transform:rotate(20deg)}
+.wm-fortune .stick::after{content:"";position:absolute;top:-6px;left:-3px;width:11px;height:11px;border-radius:50%;background:#ffb3c9}
+.wm-fortune.big .stick{width:14px;height:68px}.wm-fortune.big .stick::after{width:30px;height:30px;top:-16px;left:-8px}
+/* 分页模式小组件也用这套皮肤，右侧文字排版更利落 */
+.wdg.wdg-skin{gap:11px;padding:9px 13px}
+.wdg.wdg-skin .wdg-body{padding-left:1px}
+.wdg.wdg-skin .wdg-t{letter-spacing:.3px}
+.wdg.wdg-skin .wdg-v{font-size:12px}
+.wdg-accent{position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 4px 4px 0;
+  background:var(--wm-a,#ffb3c9);opacity:.6}
+.wdg.wdg-skin{position:relative}
+/* ★ 小组件大卡：皮肤图形当背景装饰，内容浮在上层 */
+.free-card.fc-wdg .fc-wtitle,.free-card.fc-wdg .fc-wval,.free-card.fc-wdg .fc-wfoot{position:relative;z-index:2}
+.free-card.fc-wdg .fc-wval{max-width:88%}
+/* ---- 全局搜索 ---- */
+.gs-row{display:flex;gap:7px;align-items:center;margin:8px 0 6px}
+.gs-row .inp{flex:1}
+.gs-stat{font-size:10px;color:var(--sub);margin:4px 0 6px}
+.gs-res{max-height:320px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.gs-item{display:flex;gap:9px;padding:8px 9px;border-radius:14px;background:rgba(255,255,255,.68);
+  border:1px solid rgba(255,255,255,.8);margin-bottom:6px;cursor:pointer;transition:transform .15s}
+.gs-item:active{transform:scale(.98)}
+.gs-kind{flex:none;font-size:9px;font-weight:700;color:#a3657d;background:#ffe9f1;
+  border-radius:8px;padding:3px 6px;height:fit-content;min-width:44px;text-align:center}
+.gs-txt{flex:1;min-width:0;font-size:11px;line-height:1.6;color:var(--ink);
+  word-break:break-word;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gs-mark{background:#ffd9e6;border-radius:3px;padding:0 1px;font-weight:800}
+.gs-go{font-size:12px;color:var(--accent);align-self:center}
+/* ---- 歌单 ---- */
+.pl-card{border:1px dashed rgba(160,130,145,.3);border-radius:16px;padding:9px 10px;margin-bottom:8px}
+.pl-head{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700}
+.pl-head .inp{flex:1;padding:5px 8px;font-size:11px}
+.pl-song{display:flex;gap:7px;align-items:center;font-size:11px;padding:5px 2px;border-bottom:1px dashed rgba(160,130,145,.15)}
+.pl-song .pn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-song .pd{font-size:9px;color:var(--sub)}
+.pl-none{background:#fff0f0;color:#b06a82}
+
+/* ---- 批次8：🎮 小游戏（2048 / 五子棋 / 掷骰子 / 真心话大冒险） ---- */
+.game-tabs{display:flex;gap:6px;margin-bottom:10px}
+.gtab{flex:1;text-align:center;font-size:12px;font-weight:700;padding:9px 2px;border-radius:14px;
+  background:#fff;color:var(--sub);border:1px solid rgba(160,130,145,.18);cursor:pointer}
+.gtab.on{background:linear-gradient(135deg,#ffb6cd,#ffd8b1);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(255,150,180,.3)}
+.game-panel{display:none}
+.game-panel.on{display:block}
+.game-note{font-size:10px;color:var(--sub);line-height:1.7;margin:8px 2px}
+.game-bubble{display:flex;gap:7px;align-items:flex-start;background:#fff8fb;border:1px solid #ffe0ec;
+  border-radius:14px;padding:9px 11px;margin-top:9px;font-size:11px;line-height:1.65;color:var(--ink)}
+.game-bubble .gb-face{width:26px;height:26px;border-radius:50%;flex:none;overflow:hidden;background:#ffe3ec;display:flex;align-items:center;justify-content:center}
+.game-bubble .gb-face svg{max-width:100%}
+.game-bubble b{color:#c4566f}
+.game-opt{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--ink);margin-top:9px}
+.game-opt input{accent-color:#ff9fb8}
+/* 2048 */
+.g2048-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.g2048-sc{display:flex;gap:7px}
+.g2048-sc div{background:#fff;border-radius:12px;padding:5px 12px;text-align:center;min-width:62px;font-size:10px;color:var(--sub)}
+.g2048-sc b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}
+.g2048-board{background:#e9dfe2;border-radius:16px;padding:7px;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;touch-action:none}
+.g2048-cell{aspect-ratio:1;border-radius:11px;background:rgba(255,255,255,.42);display:flex;align-items:center;justify-content:center;
+  font-size:22px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums;transition:transform .12s}
+.g2048-cell.v2{background:#ffeccf;color:#9a7a52}.g2048-cell.v4{background:#ffd9b8;color:#93693f}
+.g2048-cell.v8{background:#ffb9a8;color:#fff}.g2048-cell.v16{background:#ff9f9f}
+.g2048-cell.v32{background:#ff8fb3}.g2048-cell.v64{background:#f4718b}
+.g2048-cell.v128{background:#c39af0}.g2048-cell.v256{background:#a5b3f0}
+.g2048-cell.v512{background:#83c9e8}.g2048-cell.v1024{background:#7bc6a8}
+.g2048-cell.v2048{background:linear-gradient(135deg,#ffd36e,#ff9fb8);box-shadow:0 0 16px rgba(255,190,120,.7)}
+.g2048-cell.pop{transform:scale(1.08)}
+.g2048-pad{display:flex;justify-content:center;gap:7px;margin-top:10px}
+.g2048-pad button{border:none;background:#fff;color:var(--ink);border-radius:11px;width:40px;height:34px;font-size:15px;cursor:pointer;box-shadow:0 2px 7px rgba(160,130,145,.16)}
+/* 五子棋 */
+.gob-board{width:100%;aspect-ratio:1;background:#f6dfb8;border-radius:14px;display:block;touch-action:manipulation;box-shadow:inset 0 0 0 1px rgba(150,110,70,.2)}
+.gob-status{display:flex;align-items:center;justify-content:space-between;margin-top:9px;font-size:11px;color:var(--ink)}
+.gob-status .gob-tag{background:#fff;border-radius:10px;padding:4px 9px;color:var(--sub);font-size:10px}
+/* 骰子 */
+.dice-row{display:flex;gap:12px;justify-content:center;margin:6px 0 2px}
+.dice-side{flex:1;background:#fff;border-radius:16px;padding:12px 6px;text-align:center}
+.dice-side .dn{font-size:10px;color:var(--sub);margin-bottom:4px}
+.dice-side .dv{font-size:52px;line-height:1.15;transition:transform .2s}
+.dice-side.rolling .dv{animation:diceshake .45s infinite}
+@keyframes diceshake{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+.dice-result{text-align:center;font-size:13px;font-weight:700;color:#c4566f;margin-top:10px;min-height:18px}
+/* 真心话 */
+.tm-card{background:linear-gradient(160deg,#fff1f6,#f2eaff);border-radius:18px;padding:20px 16px;text-align:center;min-height:118px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.tm-card .tm-who{font-size:10px;color:var(--sub);letter-spacing:1px}
+.tm-card .tm-q{font-size:15px;font-weight:700;color:var(--ink);line-height:1.6}
+.tm-cho{display:flex;gap:8px;justify-content:center;margin-top:10px}
+
+/* ---- 批次7：通话 / 通讯录 / 他的日记 ---- */
+#callView{position:absolute;inset:0;z-index:62;display:none;flex-direction:column;align-items:center;
+  background:radial-gradient(circle at 50% 32%,#5a4a62,#2c2333 72%);color:#fff;overflow:hidden}
+#callView.on{display:flex}
+.call-glow{position:absolute;top:-90px;left:50%;transform:translateX(-50%);width:420px;height:420px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,190,215,.22),transparent 68%);pointer-events:none;animation:callbreath 5s ease-in-out infinite}
+@keyframes callbreath{0%,100%{opacity:.55;transform:translateX(-50%) scale(1)}50%{opacity:1;transform:translateX(-50%) scale(1.12)}}
+.call-face{position:relative;z-index:2;margin-top:78px;width:132px;height:132px;border-radius:50%;overflow:hidden;
+  background:rgba(255,255,255,.12);box-shadow:0 14px 42px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center}
+.call-face svg{max-width:100%}
+.call-bigart{position:absolute;z-index:2;top:64px;left:50%;transform:translateX(-50%);height:196px;display:flex;align-items:center;justify-content:center;
+  filter:drop-shadow(0 12px 28px rgba(0,0,0,.3));animation:callfloat 4.5s ease-in-out infinite}
+.call-bigart img,.call-bigart svg{max-height:196px;object-fit:contain}
+@keyframes callfloat{0%,100%{transform:translateX(-50%) translateY(0) scale(1)}50%{transform:translateX(-50%) translateY(-7px) scale(1.015)}}
+.call-name{position:absolute;z-index:2;top:276px;left:0;right:0;text-align:center;font-size:22px;font-weight:700;text-shadow:0 2px 8px rgba(0,0,0,.3)}
+#callName{top:240px}
+.call-state{position:relative;z-index:2;font-size:11px;opacity:.78;margin-top:7px;letter-spacing:.5px}
+.call-timer{position:absolute;z-index:2;top:308px;left:0;right:0;text-align:center;font-size:13px;opacity:.9;font-variant-numeric:tabular-nums}
+.call-sub{position:relative;z-index:2;max-width:82%;margin:26px auto 0;text-align:center;font-size:13px;line-height:1.8;
+  background:rgba(255,255,255,.1);border-radius:16px;padding:10px 14px;min-height:20px}
+/* 对话流：一句句浮出来，区分「我 / 他」 */
+.call-lines{position:absolute;z-index:3;left:7%;width:86%;bottom:230px;max-height:176px;overflow-y:auto;
+  display:flex;flex-direction:column;gap:7px;padding:4px 2px;mask-image:linear-gradient(transparent,#000 12%)}
+.cl-line{max-width:88%;font-size:12px;line-height:1.65;padding:7px 11px;border-radius:14px;
+  background:rgba(255,255,255,.14);align-self:flex-start;animation:clin .35s ease both}
+.cl-line.me{align-self:flex-end;background:rgba(255,190,215,.28)}
+.cl-line .cl-w{display:block;font-size:9px;opacity:.65;margin-bottom:2px}
+@keyframes clin{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+/* 我也说一句：按住说话 / 打字 */
+.call-talkbar{position:absolute;z-index:4;left:12px;right:12px;bottom:180px;display:flex;align-items:center;gap:6px;
+  background:rgba(255,255,255,.14);border-radius:26px;padding:6px 7px;backdrop-filter:blur(6px)}
+.call-talkbar .tb-btn{border:none;background:rgba(255,255,255,.2);color:#fff;border-radius:20px;font-size:11px;
+  padding:8px 11px;cursor:pointer;white-space:nowrap;flex:none}
+.call-talkbar .tb-btn.rec{background:#f4718b;animation:blink 1s infinite}
+.call-talkbar input{flex:1;min-width:0;border:none;outline:none;background:transparent;color:#fff;font-size:12px;padding:5px 4px}
+.call-talkbar input::placeholder{color:rgba(255,255,255,.6)}
+.call-cost{position:absolute;z-index:4;left:0;right:0;bottom:158px;text-align:center;font-size:9px;color:rgba(255,255,255,.6)}
+/* 来电：两个圆钮 + 方向文字，整组居中放在屏幕中部偏下 */
+.call-actions.slide-mode{position:absolute;bottom:auto;top:58%;left:0;right:0;z-index:3;
+  display:flex;flex-direction:column;align-items:center;gap:14px}
+.call-btn-row{display:flex;align-items:center;justify-content:center;gap:34px}
+.call-swipe-zone{width:132px;height:66px;display:flex;align-items:center;justify-content:center;
+  position:relative;touch-action:none;user-select:none}
+.cs-knob{width:62px;height:62px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.3);cursor:pointer;position:relative;z-index:3;touch-action:none}
+.cs-knob svg{width:29px;height:29px;fill:#fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.2))}
+.cs-knob.hang svg{transform:rotate(135deg)}
+.call-swipe-zone.ok .cs-knob{background:#4ecb8f;animation:okpulse 2.6s ease-in-out infinite}
+.call-swipe-zone.no .cs-knob{background:#f4718b;box-shadow:0 8px 20px rgba(0,0,0,.18),0 0 0 4px rgba(255,255,255,.1)}
+@keyframes okpulse{0%,100%{box-shadow:0 8px 20px rgba(0,0,0,.18),0 0 0 4px rgba(255,255,255,.1)}
+  50%{box-shadow:0 8px 20px rgba(0,0,0,.18),0 0 0 10px rgba(255,255,255,.04)}}
+.call-dir{display:flex;gap:26px;font-size:11px;color:rgba(255,255,255,.82);font-weight:600;letter-spacing:.5px}
+.call-dir span:first-child{color:rgba(255,179,199,.9)}
+.call-dir span:last-child{color:rgba(160,235,195,.9)}
+.call-ringing{position:absolute;z-index:2;top:330px;left:0;right:0;text-align:center;
+  font-size:10px;letter-spacing:2px;color:rgba(255,255,255,.62);display:flex;align-items:center;justify-content:center;gap:5px}
+.call-ringing i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.8);animation:ringdots 1.2s infinite}
+.call-ringing i:nth-child(2){animation-delay:.18s}
+.call-ringing i:nth-child(3){animation-delay:.36s}
+@keyframes ringdots{0%,60%,100%{opacity:.25;transform:scale(.8)}30%{opacity:1;transform:scale(1.2)}}
+.slide-tip{font-size:9px;color:rgba(255,255,255,.6);letter-spacing:.3px}
+.call-ring{width:9px;height:9px;border-radius:50%;background:#ffb3cb;display:inline-block;margin-right:6px;animation:blink 1.1s infinite}
+.call-actions{position:absolute;bottom:66px;left:0;right:0;z-index:3;display:flex;justify-content:center;gap:26px}
+.call-round{width:58px;height:58px;border-radius:50%;border:none;font-size:22px;cursor:pointer;color:#fff;
+  box-shadow:0 8px 22px rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;flex-direction:column}
+.call-round small{font-size:9px;margin-top:2px;font-weight:600}
+.call-ok{background:#4ecb8f}.call-no{background:#f4718b}.call-ui{background:rgba(255,255,255,.18)}
+.call-ui.on{background:rgba(255,255,255,.4)}
+.call-camtools{position:absolute;bottom:42px;left:0;right:0;z-index:3;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:0 10px}
+.call-camtools button{border:none;background:rgba(255,255,255,.14);color:#fff;border-radius:12px;font-size:10px;padding:5px 9px;cursor:pointer}
+.call-cam{position:absolute;z-index:5;top:58px;right:12px;width:96px;height:128px;border-radius:14px;overflow:hidden;
+  border:2px solid rgba(255,255,255,.85);box-shadow:0 8px 22px rgba(0,0,0,.35);background:#4a3b52;touch-action:none}
+.call-cam video,.call-cam img{width:100%;height:100%;object-fit:cover;display:block}
+.call-cam-tag{position:absolute;bottom:0;left:0;right:0;font-size:8px;text-align:center;background:rgba(0,0,0,.4);padding:2px 0}
+.call-src{position:absolute;top:52px;left:12px;z-index:4;font-size:9px;opacity:.7;background:rgba(0,0,0,.22);padding:3px 8px;border-radius:9px}
+#callLogView{position:absolute;inset:0;z-index:63;display:none;flex-direction:column;padding:56px 18px 44px;
+  background:rgba(60,44,56,.6);backdrop-filter:blur(7px)}
+#callLogView.on{display:flex}
+.call-log-card{background:#fff;border-radius:20px;padding:14px;max-height:74%;overflow-y:auto;box-shadow:0 16px 40px rgba(60,40,55,.28)}
+.call-log-line{font-size:12px;line-height:1.9;border-bottom:1px dashed #f0e2e9;padding:6px 2px;color:var(--ink)}
+.call-log-line:last-child{border-bottom:none}
+.call-log-line.mine{color:#c4566f;background:#fff5f9;border-radius:8px;padding-left:7px}
+.bubble.callmsg{min-width:150px;cursor:pointer;background:#fff;color:var(--ink);white-space:normal;text-align:left}
+.bubble.callmsg .cm-t{font-weight:700;font-size:12px}
+.bubble.callmsg .cm-s{font-size:10px;color:var(--sub);margin-top:3px}
+.contact-call{width:28px;height:28px;border-radius:50%;border:none;background:#fff0f5;color:#c4566f;font-size:13px;cursor:pointer;flex:none}
+.contact-call:hover{background:#ffdce8}
+.dial-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}
+.dial-pad button{border:none;background:#fff7fa;border-radius:13px;padding:9px 0;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer;box-shadow:0 2px 7px rgba(160,120,140,.1)}
+.dial-pad button:active{background:#ffe0ec}
+.dial-num{font-size:19px;font-weight:700;letter-spacing:3px;text-align:center;min-height:26px;color:var(--ink)}
+.dial-cand{font-size:10px;color:var(--sub);line-height:1.8;margin-top:5px}
+.rec-item{display:flex;align-items:center;gap:8px;font-size:11px;padding:7px 2px;border-bottom:1px dashed #f2e6ec;cursor:pointer}
+.rec-item:last-child{border-bottom:none}
+.rec-item .ri-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.diary-card{background:#fff9fb;border-radius:16px;padding:11px 12px;margin-bottom:9px;box-shadow:0 3px 10px rgba(160,120,140,.1)}
+.diary-head{display:flex;align-items:center;gap:6px;font-size:10px;color:var(--sub)}
+.diary-src{background:#ffe4ee;color:#c4566f;border-radius:8px;padding:1px 6px;font-size:9px}
+.diary-text{font-size:12px;line-height:1.9;color:var(--ink);margin-top:6px;white-space:pre-wrap}
+.diary-btns{display:flex;gap:6px;margin-top:8px}
+.diary-btns button{border:none;background:#fff0f5;color:#c4566f;border-radius:9px;font-size:10px;padding:4px 9px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -641,7 +996,10 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
     <div class="statusbar">
       <div id="sbTime">12:25</div>
       <div class="sb-right">
+        <span class="sb-offline" id="sbOffline" style="display:none">离线</span>
         <div class="signal"><i></i><i></i><i></i><i></i></div>
+        <span class="sb-charging" id="sbCharging" style="display:none">⚡</span>
+        <span class="sb-pct" id="sbPct"></span>
         <div class="battery"><div class="battery-fill"></div></div>
       </div>
     </div>
@@ -657,6 +1015,18 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
         <div class="icon-grid" id="iconGrid"></div>
         <div class="desk-dots" id="deskDots"></div>
       </div>
+      <!-- ★ 批次9：自由栅格桌面（默认关，设置里开；卡片顺序/尺寸/dock 随存档走） -->
+      <div id="deskFree">
+        <div class="free-hint" id="freeHint">长按卡片可以拖动排位置、改大小 ✦</div>
+        <div class="free-grid" id="freeGrid"></div>
+      </div>
+      <div class="desk-dock" id="deskDock"></div>
+      <div class="fc-editbar" id="fcEditBar">
+        <span>拖动换位 · ⤢ 改大小</span>
+        <button class="btn ghost mini" onclick="addFreeGap()">＋ 留白</button>
+        <button class="btn mini" onclick="exitFreeEdit()">完成</button>
+        <button class="btn ghost mini" onclick="resetFreeLayout()">复位</button>
+      </div>
     </div>
 
     <!-- ============ 7. 聊天（双视图） ============ -->
@@ -668,7 +1038,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
           <div class="chat-head-role" onclick="toggleRolePicker()">
             <div class="head-avatar" id="chatAvatar"></div><span id="chatName"></span><span class="caret">▾</span>
           </div>
-          <div class="head-box right"><button class="back-btn" onclick="toggleChatSearch()" title="聊天内搜索">🔍</button><button class="back-btn" onclick="showContacts()">发现</button></div>
+          <div class="head-box right"><button class="back-btn" onclick="startCall(state.cur,false)" title="语音通话">📞</button><button class="back-btn" onclick="startCall(state.cur,true)" title="视频通话">📹</button><button class="back-btn" onclick="toggleChatSearch()" title="聊天内搜索">🔍</button><button class="back-btn" onclick="showContacts()">发现</button></div>
           <div id="rolePicker"></div>
         </div>
         <div id="chatSearchBar">
@@ -687,7 +1057,22 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
             <button class="btn ghost chat-tab" onclick="panelTab('redpacket')">🧧 发红包</button>
             <button class="btn ghost chat-tab" onclick="panelTab('transfer')">💸 转账</button>
             <button class="btn ghost chat-tab" onclick="panelTab('gift')">🎁 送礼</button>
+            <button class="btn ghost chat-tab" onclick="panelTab('share')">🔗 分享</button>
             <button class="btn ghost chat-tab" onclick="pokeRole()">💌 戳一下（让TA主动发）</button>
+          </div>
+          <!-- ★ 分享卡：只带链接 + 来源 + 你写的一句，不抓正文 -->
+          <div id="panelShare" style="display:none;margin-top:8px">
+            <span class="label">链接（小红书 / 公众号 / 任意网页都行）</span>
+            <input class="inp" id="shareUrl" placeholder="https://…">
+            <span class="label" style="margin-top:6px">来源</span>
+            <select class="inp" id="shareSrc">
+              <option value="小红书">📕 小红书</option><option value="公众号">📰 公众号</option>
+              <option value="网页">🌐 网页</option><option value="其他">🔖 其他</option>
+            </select>
+            <span class="label" style="margin-top:6px">想跟他说的一句（他能看到的是这句，不是帖子正文）</span>
+            <input class="inp" id="shareNote" placeholder="这家店想去／这篇讲睡眠的…">
+            <div class="row" style="margin-top:8px"><button class="btn mini" onclick="sendShare()">分享给他 🔗</button></div>
+            <div class="hint" style="margin-top:6px">纯前端<b>读不到小红书/公众号正文</b>（跨域 + 登录墙）；卡片点开用你自己的浏览器打开原链接。接了 API 他拿到的是<b>来源标签 + 域名 + 你写的这句 + 链接</b>，按人设接话，不假装读过全文。</div>
           </div>
           <div id="panelPhoto" style="display:none;margin-top:8px">
             <span class="label" id="panelPhotoTip">选一张相册里的照片发出去</span>
@@ -820,7 +1205,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
               · <b>不接 API 也能用</b>：每人按自己的说话风格从本地话术池各回一句，但<b>不会跨角色互动、不演情敌</b>，界面不会假装懂彼此。<br>
               · 群聊里<b>不发图片/红包/表情/切歌</b>（气泡归属多人，套用会乱）；引用、撤回、已读、搜索这些小件仍是私聊专用。<br>
               · 群消息、群设置、背景图、未读红点都随存读档走；「⬇ 导出本群 TXT」在群会话里。<br>
-              · 群聊只在「联系人 → 👥 群聊」里，<b>不占桌面图标</b>，最后一批补齐仍是 16 = 4×4。
+              · 群聊只在「联系人 → 👥 群聊」里，<b>不占桌面图标</b>。
             </div>
           </div>
         </div>
@@ -956,6 +1341,28 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
             · 音乐软件下载的通常是加密缓存（.ncm/.qmc/.kgm/.mflac 等），浏览器解不了，请先在软件里导出或另存为 <b>mp3 / m4a / wav / flac</b>；选到不支持的格式会在上面红字提示。<b>.docx/.pdf、zip、歌单都传不了</b>。<br>
             · 歌曲本体存进浏览器 IndexedDB（不是 localStorage，能放很多首），换电脑/换浏览器/挪动本文件路径会读不到。<br>
             · 直链若被防盗链拦住会播不出，换可直连的地址即可。
+          </div>
+        </div>
+
+        <!-- ★ 批次10：歌单分组 / m3u 文本导入 -->
+        <div class="card" style="margin-top:18px">
+          <h3>♪ 我的歌单</h3>
+          <div class="row" style="flex-wrap:wrap;gap:8px">
+            <input class="inp" id="plName" placeholder="歌单名（可留空）" style="flex:1;min-width:120px">
+            <button class="btn mini" onclick="newPlaylist()">＋ 新建歌单</button>
+          </div>
+          <div id="plList" style="margin-top:10px"></div>
+          <span class="label" style="margin-top:10px">导入 .m3u / 一行一个歌名</span>
+          <div class="row" style="flex-wrap:wrap;gap:8px">
+            <label class="btn ghost mini" for="plFile">选择 .m3u / 文本</label>
+            <input type="file" id="plFile" accept=".m3u,.m3u8,.txt,.text,text/plain,audio/x-mpegurl" class="hidden-file" onchange="importM3uFile(this)" oncancel="onFileCancel()">
+            <button class="btn ghost mini" onclick="importM3uText()">粘贴导入 ↓</button>
+          </div>
+          <textarea class="inp" id="plText" placeholder="#EXTINF:213,歌手 - 歌名 / 或一行一个歌名" style="margin-top:8px;min-height:64px;resize:vertical"></textarea>
+          <div class="hint" style="margin-top:8px">
+            · <b>歌单只是看得见的清单</b>：解析歌名与歌手，存本机、随存读档走；<b>不会去网易云/QQ 音乐抓歌、不破解加密文件、不联网下载</b>。点歌名时，只有本机曲库里存在<b>同名文件</b>才会真的切过去播（能播的行是浅色，灰粉行是纯清单）。<br>
+            · 「从曲库加」把已经导入的本机歌曲名批量放进歌单；歌单名可直接改，单条可删，整份可删。<br>
+            · 别人家那种整份平台歌单需要第三方密钥/服务端和版权授权，这个纯前端做不到；这里补的是「歌单分组 + m3u 文本」那层壳。
           </div>
         </div>
       </div>
@@ -1215,6 +1622,16 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
           <div id="memList"></div>
           <div class="hint" style="margin-top:8px">长按聊天气泡还能「💌 存进回忆」，把那句话带过来生成一张卡，再自己改字配图。图片复用相册已有的，不复制文件、不撑大存档。</div>
         </div>
+        <div class="card">
+          <h3>📔 他的日记</h3>
+          <div class="row" style="flex-wrap:wrap;gap:7px">
+            <button class="btn mini" onclick="writeDiary(true)">✎ 让他写今天</button>
+            <span class="hint" style="margin:0;flex:1;min-width:130px" id="diaryWho"></span>
+          </div>
+          <div class="img-status" id="diaryStatus">点一次才写一次，接了 API 由他按人设写；没接 / 失败走本地话术并标「本地日记」。</div>
+          <div id="diaryList"></div>
+          <div class="hint" style="margin-top:8px">日记只留在本机和存档里，除了写那一次发给你自己填的 API 服务商，不出设备；默认<b>不进聊天提示词</b>，设置里可开「让他偶尔提起日记」。每篇都能「💌 存进回忆」。</div>
+        </div>
       </div>
     </div>
 
@@ -1279,6 +1696,70 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
       <button class="btn ghost" style="margin-top:14px">关闭 ✕</button>
     </div>
 
+    <!-- ============ 批次8：🎮 小游戏（4 个小游戏收一页，默认 0 请求） ============ -->
+    <div class="layer" id="app-games">
+      <div class="app-head">
+        <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
+        <div class="app-title">小游戏</div><div class="head-box right"></div>
+      </div>
+      <div class="app-body">
+        <div class="game-tabs" id="gameTabs"></div>
+
+        <div class="game-panel" id="gp-2048">
+          <div class="g2048-head">
+            <div class="g2048-sc">
+              <div>分数<b id="g2048Score">0</b></div><div>最高<b id="g2048Best">0</b></div>
+            </div>
+            <button class="btn ghost mini" onclick="g2048New()">重开</button>
+          </div>
+          <div class="g2048-board" id="g2048Board"></div>
+          <div class="g2048-pad">
+            <button onclick="g2048Move('up')">↑</button><button onclick="g2048Move('left')">←</button>
+            <button onclick="g2048Move('down')">↓</button><button onclick="g2048Move('right')">→</button>
+          </div>
+          <div class="game-note">滑动棋盘或点方向键合并数字。<b>每滑一次都是纯本地计算，0 请求</b>；只有破纪录时他才会按人设点评一句。</div>
+          <label class="game-opt"><input type="checkbox" id="g2048Api" onchange="gameOpt('recordApi',this.checked)"> 破纪录时让他真的写一句（接 API 才生效，且仅破纪录那一次）</label>
+        </div>
+
+        <div class="game-panel" id="gp-gobang">
+          <div class="gob-status"><span id="gobMsg">你先下 ⚫</span><span class="gob-tag" id="gobTag">本地棋力 · 不是 AI</span></div>
+          <canvas class="gob-board" id="gobBoard"></canvas>
+          <div class="row" style="justify-content:center;margin-top:9px">
+            <button class="btn ghost mini" onclick="gobUndo()">↶ 悔棋</button>
+            <button class="btn mini" onclick="gobNew()">重开一局</button>
+          </div>
+          <div class="game-note">15×15，先连成五子就赢。他默认用<b>本地启发式棋力</b>＋按自己说话风格落一句话，界面写明不是 AI。</div>
+          <label class="game-opt"><input type="checkbox" id="gobApi" onchange="gameOpt('gobangApi',this.checked)"> 让他真的想一步（每步 1 次 API，一局几十步＝几十次请求，不推荐常开）</label>
+        </div>
+
+        <div class="game-panel" id="gp-dice">
+          <div class="dice-row">
+            <div class="dice-side" id="diceMe"><div class="dn">我</div><div class="dv" id="diceMeV">⚀</div></div>
+            <div class="dice-side" id="diceHim"><div class="dn" id="diceHimN">他</div><div class="dv" id="diceHimV">⚀</div></div>
+          </div>
+          <div class="dice-result" id="diceResult">点一下一起掷 🎲</div>
+          <div class="row" style="justify-content:center;margin-top:8px"><button class="btn" onclick="rollDice()">🎲 一起掷</button></div>
+          <div class="game-note" id="diceStat">战绩：你赢 0 · 他赢 0 · 平 0</div>
+          <div class="game-note">纯本地随机、0 请求；他会按人设接一句输赢，战绩随存读档走。</div>
+        </div>
+
+        <div class="game-panel" id="gp-truth">
+          <div class="tm-cho">
+            <button class="btn ghost mini" onclick="drawTruth('truth')">💌 真心话</button>
+            <button class="btn ghost mini" onclick="drawTruth('dare')">🎯 大冒险</button>
+          </div>
+          <div class="tm-card" id="tmCard"><div class="tm-who">点上面抽一题</div><div class="tm-q">抽到「他」时，他会按人设答一句</div></div>
+          <div class="row" style="justify-content:center;margin-top:10px"><button class="btn mini" onclick="drawTruth()">🎲 换一题</button></div>
+          <div class="game-note">题库写在本机、0 请求；随机决定这题给谁，抽到他就按说话风格回一句。趣味向，不接 API 也能玩。</div>
+        </div>
+
+        <div class="game-bubble" id="gameBubble">
+          <div class="gb-face" id="gameFace"></div>
+          <div><b id="gameWho">他</b> <span id="gameLine">选个游戏，一起玩会儿吧。</span></div>
+        </div>
+      </div>
+    </div>
+
     <div class="layer" id="app-settings">
       <div class="app-head">
         <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
@@ -1300,15 +1781,44 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
           <h3>桌面图标 · 可以换</h3>
           <span class="label">整套图标风格预设（选完再逐格自定义，自定义优先）</span>
           <select class="inp" id="iconPresetSel" onchange="setIconPreset(this.value)"></select>
-          <div class="hint">5 套预设：马卡龙 / 果冻圆 / 可爱小物 / 极简灰 / 夜色。改 emoji、名字、底色，桌面立刻变；也可以<b>长按桌面图标</b>直接跳到这里。每行下面还有各套的图案候选；<b>「🖼 换小图片」可以上传自己的小图当图标</b>（自动裁方压缩、存本机、随存档走，GIF 只取第一帧）。</div>
+          <div class="hint">5 套预设：马卡龙 / 果冻圆 / 可爱小物 / 极简灰 / 夜色。改 emoji、名字、底色，桌面立刻变；也可以<b>长按桌面图标</b>直接跳到这里。每行下面还有各套的图案候选；<b>「🖼 换小图片」可以上传自己的小图当图标</b>（自动裁方压缩、存本机、随存档走，GIF 只取第一帧）。<br>· 图案本质是<b>一个字符</b>，长什么样由你手机的系统字体决定（同一份代码在别的手机上可能是完全不同的一套画风）；嫌某个图案丑，点候选换一个，或用「换小图片」传张图，图片不受字体影响。<b>小金库默认已从 🐷 换成 🪙</b>，候选里也留着 🐷 想用回去随时点。</div>
           <div id="iconCfgList" style="margin-top:8px"></div>
           <div class="img-status" id="iconCfgStatus"></div>
           <div class="row" style="margin-top:10px"><button class="btn ghost mini" onclick="resetIconCfg()">全部恢复默认</button></div>
         </div>
         <div class="card">
           <h3>桌面小组件</h3>
-          <div class="hint">勾几个放到大时钟下面，点小组件会直接打开对应 App；最多 3 个，免得挤到图标。</div>
+          <div class="hint">勾几个放到大时钟下面，点小组件会直接打开对应 App；最多 3 个，免得挤到图标。<br>· 11 个小组件各有<b>一套纯 CSS 几何小图形</b>（圆光、方块点阵、弧线、波形柱…），分页小卡与自由栅格大卡都带，不靠系统字体、不引图片，任何手机长一样。</div>
           <div id="wdgCfg" style="margin:8px 0 4px"></div>
+        </div>
+        <!-- ★ 批次9：桌面布局（自由栅格 / dock / 真机全屏），默认全部关 -->
+        <div class="card" id="freeDeskCard">
+          <h3>🖼 桌面布局（可选，默认不动）</h3>
+          <label class="save-check"><input type="checkbox" id="optFreeDesk" onchange="applyFreeOpts()"> <b>自由栅格桌面</b>：不再 2×4 分页，卡片混排、长按拖动换位、⤢ 改大小、底部一条胶囊 dock</label>
+          <label class="save-check"><input type="checkbox" id="optRealFull" onchange="applyFreeOpts()"> <b>真机全屏</b>：去掉外面那层手机壳/留白/圆角/阴影，铺满 100dvh，手机浏览器里不再被地址栏挤小</label>
+          <span class="label" style="margin-top:10px">卡片圆润度</span>
+          <select class="inp" id="freeRoundSel" onchange="setFreeRound(this.value)">
+            <option value="14">利落（14px）</option><option value="22">柔和（22px，默认）</option><option value="30">圆润（30px）</option>
+          </select>
+          <div id="freeModeCfg" style="margin-top:10px"></div>
+          <div class="row" style="margin-top:8px"><button class="btn ghost mini" onclick="resetFreeLayout()">恢复默认排法</button></div>
+          <div class="hint" style="margin-top:8px">
+            · 关掉自由栅格就<b>完全回到原来的 4×4 分页</b>，图标预设、换小图片、小组件勾选都不受影响。<br>
+            · 自由栅格里，<b>勾过的小组件会变成能显示内容的大卡</b>，其余是图标卡；布局只记「顺序 + 尺寸 + dock」，随存读档导出导入，旧存档没这个字段就自动生成一份默认排法。<br>
+            · 默认排法是<b>疏落分组</b>：一张内容大卡当锚点，两三张小卡一组，组间留一行空白，行尾也故意不铺满——留白和图标一样重要。编辑态里「＋ 留白」可自己加空行，点虚线留白条能加高或删掉。<br>
+            · 长按卡片 420ms 进编辑态（有轻微晃动提示），拖动到另一张卡前面松手即换位；编辑态点卡片不会误开 App，点「完成」退出。<b>不用长按也能正常点开 App</b>。
+          </div>
+        </div>
+        <!-- ★ 批次10：全局搜索（设置子页，不占桌面图标，0 请求） -->
+        <div class="card" id="gsCard">
+          <h3>🔍 全局搜索</h3>
+          <div class="gs-row">
+            <input class="inp" id="gsInput" placeholder="搜一句话、一个名字、一张回忆卡…" oninput="globalSearch(this.value)">
+            <button class="btn ghost mini" onclick="document.getElementById('gsInput').value='';globalSearch('')">清空</button>
+          </div>
+          <div class="gs-stat" id="gsStat"></div>
+          <div class="gs-res" id="gsRes"></div>
+          <div class="hint" style="margin-top:6px">一次搜遍<b>角色设定、每个男主的聊天、群聊与群消息、备忘录、日历小记、他的日记、回忆卡、待办、小金库、曲库与歌单、小说、世界书、朋友圈、通话字幕、塔罗记录</b>；点结果跳到对应页面。全在本机查找，<b>不联网、不进提示词、0 请求</b>，也不改任何内容。</div>
         </div>
         <!-- ★ 自定义图片：壁纸 / 聊天背景（全局）；角色头像与立绘移到角色表单里 -->
         <div class="card">
@@ -1393,6 +1903,77 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
           <input class="inp" id="apiModel" placeholder="gpt-3.5-turbo" oninput="onApiManualEdit()">
           <div class="row" style="margin-top:10px"><button class="btn" onclick="saveApi()">保存配置</button></div>
           <div class="hint">· 下拉只是替你填字，<b>改完记得点「保存配置」</b>；两个输入框一直可以自己改，手打时下拉会变成「自定义」。<br>· 调用 /chat/completions，人设 + 说话风格作为 system 提示词，附带最近 N 条历史（在下面「聊天记忆」里调，默认 40）；失败或 CORS 被拦会自动回退本地回复（仍按该角色的风格）。<b>不接 API 也能区分角色</b>，见「角色管理 → 说话风格」。<br>· 预设里只有链接和模型名，<b>不含任何 Key</b>；模型名可能随服务商更新，填错或下架时会自动回退本地回复。<br>· Key 明文存在本机 localStorage，公用电脑慎用。</div>
+        </div>
+        <!-- ★ 批次6：状态与通知层 -->
+        <div class="card">
+          <h3>🔔 锁屏通知 & 真实状态</h3>
+          <label class="save-check"><input type="checkbox" id="optLockNotice" onchange="saveOpts()"> ★ <b>锁屏上显示「他来消息了」</b>（点卡片直达聊天；关掉就回到原来那张「今日小记」通知）</label>
+          <div class="hint" style="margin:6px 0">纯前端没有后台、不推送、不偷发请求：卡上这句是<b>本地按他说话风格生成</b>的，解锁/开门那一刻才触发那一次主动消息，看起来像"你不在时他发来了"，其实时间戳是当下。能按本机记录的上次活跃时间算出<b>「离开了约 X 小时」</b>，补进他开口的语气里。</div>
+          <span class="label" style="margin-top:8px">关于本机（只在本机读，不进提示词、不进存档）</span>
+          <div class="dev-info" id="devInfo">读取中…</div>
+          <div class="row" style="flex-wrap:wrap;gap:8px">
+            <button class="btn ghost mini" onclick="renderDeviceInfo()">🔄 刷新状态</button>
+            <button class="btn ghost mini" onclick="shareDeviceInfo()">📤 把状态填进聊天</button>
+          </div>
+          <div class="hint" style="margin-top:8px">
+            · <b>电量</b>：浏览器给 <code style="font-size:10px">getBattery()</code> 就显示真实百分比和 ⚡ 充电状态，还会随电量变化；<b>iOS Safari 没有、Firefox 已移除</b>，读不到就维持状态栏那个画死的电池，不假装准。<br>
+            · <b>网络</b>：在线/离线是真的，部分浏览器能读 <code style="font-size:10px">4g/3g/2g</code> 让信号格跟着变；<b>读不到运营商名、WiFi 名称、真实信号强度</b>（要系统权限）。<br>
+            · 设备信息只到分辨率/像素比/语言/时区/逻辑核心这种程度，<b>没有 IMEI、序列号、机型、已装 App 列表</b>；想让他接话就用上面那个按钮，几行字进输入框，你点发送他才按人设回一句。
+          </div>
+        </div>
+        <div class="card">
+          <h3>📊 用量看板（本地估算，不是账单）</h3>
+          <div class="usage-hero" id="usageHero"></div>
+          <div id="usageBreak"></div>
+          <span class="label" style="margin-top:10px">按你填的真实单价自动算（元 / 千 token；语音转写按次）</span>
+          <div class="price-grid">
+            <input class="inp" id="ucPriceIn" type="number" min="0" step="0.0001" placeholder="输入单价">
+            <input class="inp" id="ucPriceOut" type="number" min="0" step="0.0001" placeholder="输出单价">
+            <input class="inp" id="ucPriceAsr" type="number" min="0" step="0.0001" placeholder="每次转写">
+            <input class="inp" id="ucBudget" type="number" min="0" step="0.01" placeholder="预算（选填）">
+          </div>
+          <div class="row" style="flex-wrap:wrap;gap:8px">
+            <button class="btn mini" onclick="saveUsageCfg()">保存单价 / 预算</button>
+            <button class="btn ghost mini" onclick="clearUsage()">清空本地计数</button>
+          </div>
+          <div class="img-status" id="usageStatus" style="margin:6px 0 4px"></div>
+          <label class="save-check"><input type="checkbox" id="optUsageTell" onchange="saveOpts()"> 让他（很模糊地）知道你陪他聊了很久：<b>只在提示词里多一句「她今天陪我聊了好多句」，不报钱数</b>，不会多一次请求</label>
+          <div class="hint" style="margin-top:8px">
+            · 请求次数是本地真记的；服务商返回 <code style="font-size:10px">usage</code> 就记<b>真实 token</b>，没返回才按字数粗估，再乘你填的单价 → 自动汇总「今天约 X 元 / 本月约 Y 元」，并按开关拆开看谁在花钱。<br>
+            · <b>读不到账户真实余额、充值记录和账单明细</b>；「剩余」= 你手填的预算 − 本地估算花费。不返 usage 时中文一字约 1~2 token，一轮可能偏 20%~40%；识图的视觉 token 与语音转写各家算法不同，也偏粗。<br>
+            · 看板默认<b>完全不进提示词</b>，他不知道花了多少钱；你当面说"用量要没了"，他懂的是你的话、按人设心疼你，不是查了账单。天气、抽签、农历、各 App、拍照录音、存读档全程 0 成本，也不计入。
+          </div>
+        </div>
+        <div class="card">
+          <h3>📞 通话 & 📔 他的日记</h3>
+          <label class="save-check"><input type="checkbox" id="optCallApi" onchange="saveOpts()"> 接了 API 时<b>让他写一小段通话剧本</b>（一次通话 1 次请求；关掉就走本地话术，界面标「本地模拟」）</label>
+          <span class="label" style="margin-top:10px">一次通话我能说几句（视频 / 语音共用）</span>
+          <select class="inp" id="callTurnSel" onchange="saveOpts();renderCallTurnHint()"></select>
+          <div class="hint" id="callTurnHint" style="margin:5px 0 2px"></div>
+          <label class="save-check"><input type="checkbox" id="optDiaryAuto" onchange="saveOpts()"> 每天夜里<b>自动写一篇他的日记</b>（默认关；每天最多 1 篇、同一天不重复、页面要开着）</label>
+          <label class="save-check"><input type="checkbox" id="optDiaryTell" onchange="saveOpts()"> 让他偶尔在聊天里提起日记：<b>只在提示词里带最近一篇的一句话</b>，不重发整篇、不多一次请求</label>
+          <div class="hint" style="margin-top:8px">
+            · 通话入口在<b>聊天头 📞 / 📹</b>、联系人每行的通话按钮、以及联系人页的<b>假拨号盘 / 最近通话</b>；不占桌面图标、不拨真号。来电页是<b>右滑接听 / 左滑挂断</b>，点一下圆钮也行。<br>
+            · 接通后字幕一句句浮出来，还能<b>「我也说一句」</b>：🎤 按住说话（走语音转写）或 ⌨️ 打字，他按人设接一句，像真的来回聊；<b>每说一句 1 次请求</b>，按住说话再多一次转写请求。一次通话能说几句在上面那个下拉里调（6 / 12 / 20 / 不限），<b>只数接了 API 的真接话，本地模拟不计入</b>；开场他念的、他接你的都不算。<br>
+            · 视频通话里「我的小窗」可开<b>摄像头实时画面</b>（只在本机显示、不录不传、挂断即停流），拒绝授权或非 https 时退成相册静态图；通话录音只用于转写，不留原音。<br>
+            · 开场剧本最多 1 次请求；挂断后在聊天里落一条通话气泡，点开看完整对话字幕、可存进回忆卡。<br>
+            · 他的日记在「💞 我们的」里，默认点一次写一次；<b>不进每轮提示词</b>，写那一次才把你填的 API 服务商用上，日记文本留在本机和存档。
+          </div>
+        </div>
+        <div class="card">
+          <h3>🎮 小游戏（默认 0 请求）</h3>
+          <div class="hint" style="margin-top:4px">
+            · <b>2048</b>：滑动/方向键合并，每滑一次纯本地计算；<b>只有破纪录那一局最多点评一句</b>，绝不每滑一次发请求。<br>
+            · <b>五子棋</b>：15×15，他默认用<b>本地启发式棋力</b>＋按说话风格落一句话，界面写明「不是 AI」；可选「让他真的想一步」每步 1 次请求，一局几十步就是几十次，<b>不推荐常开</b>，坐标不合法会回退本地。<br>
+            · <b>掷骰子 / 真心话大冒险</b>：纯本地随机和本机题库，0 请求；他按人设接一句，战绩随存读档走。<br>
+            · 两个可选开关都在小游戏页里，默认关；用量看板会单列「🎮 小游戏」这一类。
+          </div>
+        </div>
+        <div class="card">
+          <h3>🗂 本机文件（传过的东西都在哪）</h3>
+          <div class="row" style="margin-bottom:6px"><button class="btn ghost mini" onclick="renderLocalFiles()">🔄 刷新</button><span class="hint" id="fileTotal" style="margin:0"></span></div>
+          <div id="fileGroups"></div>
+          <div class="hint">集中看已存进本机的壁纸/头像/立绘/背景、相册与聊天图、图标小图、表情包、歌曲、小说正文、语音；可单条删，也可按组清空。全部<b>只在本机 IndexedDB</b>，随存读档导出导入；删掉的图片若正被聊天/回忆卡引用，那条会显示不出图。</div>
         </div>
         <!-- ★ 世界书：多套世界观，角色表单里各自绑定一套 -->
         <div class="card">
@@ -1484,6 +2065,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
           <label class="save-check"><input type="checkbox" id="optMomentAI" onchange="saveOpts()"> ★ 接了 API 后，<b>我发的每条朋友圈都由模型按原文写个性化评论</b>（每条额外一次 API 请求，带配图时更贵；关掉就只对话题类内容给本地话术）</label>
           <label class="save-check"><input type="checkbox" id="optMomentDM" onchange="saveOpts()"> ★ 看完朋友圈<b>偶尔主动来私聊找我</b>（按原文接话，不是只留评论；概率触发、每天最多 2 条，命中时接了 API 会再多用一次请求）</label>
           <div class="hint" id="visionDesc" style="margin:0 0 6px"></div>
+          <div class="hint" style="margin:0 0 6px">· <b>🔗 分享</b>在「＋」面板里：贴小红书/公众号/任意网页链接 + 选来源 + 写一句，生成卡片气泡，点卡片用你自己的浏览器打开原链接；<b>纯前端抓不到帖子正文</b>，他只看到来源、域名和你写的那句，不会假装读过全文。</div>
           <div class="hint">男主的朋友圈：打开「聊天 → 发现 → 朋友圈」或解锁后，他可能自己发一条动态；你发带「🫶 我的自拍」的动态，他会认出你、来评论，还可能用这张图发一条<b>官宣</b>，再来私聊找你。你给他的动态点赞/评论，他也会接话。<br>不用你明说"发红包"：聊到生日、缺钱、加班累了、想要礼物，或说想看照片，他会自己判断；<b>给多少钱由「角色管理 → 编辑角色 → 财力 / 消费观」和人设决定</b>，接了 API 就交给模型按人设现场定，不设固定档位。刚给过钱会有冷静期，不会刷屏。领取后记进「小金库」。</div>
         </div>
         <div class="card">
@@ -1566,10 +2148,10 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
           </div>
           <label class="save-check"><input type="checkbox" id="saveApi" checked> 一起带上 API 配置（Key 会明文写进存档文件）</label>
           <div class="hint">导入只收 <b>.json</b> 存档文件（就是「导出」生成的那个）；坏文件或版本不对会红字拒收，不会弄坏现有存档。</div>
-          <div class="hint" style="color:#c2728c;font-weight:600">🔒 存档文件里是全量聊天、图片和（勾选时）API Key，只自己保管：<b>别提交进 GitHub 仓库、别发群里</b>。部署时仓库里只需要 index.html 这一个文件。</div>
+          <div class="hint" style="color:#c2728c;font-weight:600">🔒 存档文件里是全量聊天、图片和（勾选时）API Key，只自己保管：<b>别提交进 GitHub 仓库、别发群里</b>。部署时仓库里只需要 index.html、core.js、content.js 这 3 个文件。</div>
           <div class="img-status" id="saveStatus">教程：老设备点「导出」→ 把文件传到新设备 → 新设备打开同一个 html → 这里点「导入」</div>
           <div class="hint">
-            · 存档包含：角色与聊天记录、备忘录、日历小记、待办、小金库、抽签、壁纸配色、自定义图片、导入的歌曲、天气缓存。<br>
+            · 存档包含：角色与聊天记录、备忘录、日历小记、待办、小金库、抽签、壁纸配色、自定义图片、导入的歌曲、天气缓存、世界书与群聊、小说正文与回忆卡、塔罗抽牌记录，以及<b>用量看板的本地流水与单价、锁屏通知、上次活跃时间、通话记录与字幕、他的日记</b>。<br>
             · 导入是<b>覆盖</b>当前存档，导入完成会自动刷新页面；歌曲和图片多时存档文件会比较大。<br>
             · ⚠️ 勾选带上 API 时，存档文件里是<b>明文 API Key</b>，别发群里、别传公开仓库，用完妥善保管。
           </div>
@@ -1590,10 +2172,12 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
       <div class="lock-time" id="lockTime">12:25</div>
       <div class="lock-date" id="lockDate">12月25日 星期五</div>
       <div class="lock-spacer"></div>
-      <div class="lock-notice" id="lockNotice">
-        <div class="lock-notice-top"><span class="lock-notice-icon">✦</span> 今日小记</div>
+      <div class="lock-notice" id="lockNotice" onclick="openNoticeChat()">
+        <div class="lock-notice-top"><span class="lock-notice-icon" id="lockNoticeIcon">✦</span> <span id="lockNoticeFrom">今日小记</span></div>
         <div class="lock-notice-body" id="lockNoticeBody">今天也要开开心心呀 ☁️</div>
         <div class="lock-notice-time" id="lockNoticeTime">刚刚</div>
+        <div class="lock-notice-away" id="lockNoticeAway"></div>
+        <button id="lockCallBtn" style="display:none;border:none;background:#ffe4ee;color:#c4566f;border-radius:10px;font-size:10px;padding:4px 10px;margin-top:7px;cursor:pointer" onclick="event.stopPropagation();noticeCallBack()">📞 回拨给他</button>
       </div>
       <div class="lock-quick">
         <!-- ★ 以前这俩点了只会 unlock() 进桌面，纯假按钮；现在都做成锁屏里能用的真功能 -->
@@ -1608,6 +2192,64 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
     <div id="torchView" onclick="toggleTorch()">
       <div class="torch-off" onclick="event.stopPropagation();toggleTorch()">再点一下关闭 🔦</div>
       <div class="torch-tip">这是「屏幕手电」：浏览器不给纯前端打开手机闪光灯，只能把屏幕点亮当照明。</div>
+    </div>
+
+    <!-- ★ 批次7：假的来电 / 通话页（不拨号；按住说话走语音转写，录音只用于转写） -->
+    <div id="callView">
+      <div class="call-glow"></div>
+      <div class="call-src" id="callSrc"></div>
+      <div id="callIncoming" style="display:flex;flex-direction:column;align-items:center;width:100%">
+        <div class="call-face" id="callFace"></div>
+        <div class="call-name" id="callName"></div>
+        <div class="call-state" id="callState"><span class="call-ring"></span>来电</div>
+        <div class="call-ringing">来电中 <i></i><i></i><i></i></div>
+        <div class="call-actions slide-mode">
+          <div class="call-btn-row">
+            <div class="call-swipe-zone no" id="slideNo"><span class="cs-knob hang" id="knobNo"><svg viewBox="0 0 24 24" aria-label="挂断"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span></div>
+            <div class="call-swipe-zone ok" id="slideOk"><span class="cs-knob" id="knobOk"><svg viewBox="0 0 24 24" aria-label="接听"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span></div>
+          </div>
+          <div class="call-dir"><span>← 左滑挂断</span><span>右滑接听 →</span></div>
+          <div class="slide-tip">朝箭头方向拖一下 · 点一下圆钮也行</div>
+        </div>
+      </div>
+      <div id="callActive" style="display:none;flex-direction:column;align-items:center;width:100%">
+        <div class="call-bigart" id="callBig"></div>
+        <div class="call-name" id="callName2"></div>
+        <div class="call-timer" id="callTimer">00:00</div>
+        <div class="call-lines" id="callLines"></div>
+        <div class="call-sub" id="callSub" style="display:none"></div>
+        <div class="call-talkbar" id="callTalkBar">
+          <button class="tb-btn" id="callTalkBtn">🎤 按住说话</button>
+          <input id="callInput" placeholder="打字说一句…" style="display:none" onkeydown="if(event.key==='Enter')callSendText()">
+          <button class="tb-btn" onclick="callToggleType()" id="callTypeBtn">⌨️</button>
+          <button class="tb-btn" id="callSendBtn" style="display:none" onclick="callSendText()">发送</button>
+        </div>
+        <div class="call-cost" id="callCost"></div>
+        <div class="call-actions" style="bottom:88px;gap:16px">
+          <button class="call-round call-ui" id="callMute" onclick="toggleCallUi('mute')">🔇<small>静音</small></button>
+          <button class="call-round call-ui" id="callSpeaker" onclick="toggleCallUi('speaker')">🔊<small>免提</small></button>
+          <button class="call-round call-no" onclick="hangupCall()">📵<small>挂断</small></button>
+        </div>
+        <div class="call-camtools" id="callCamTools">
+          <button onclick="callCamLive()">📷 实时小窗</button>
+          <label class="btn ghost mini" for="callCamFile" style="border:none;background:rgba(255,255,255,.14);color:#fff;border-radius:12px;font-size:10px;padding:5px 9px;cursor:pointer">🖼 选张图</label>
+          <input type="file" id="callCamFile" accept="image/*" class="hidden-file" onchange="callCamPick(this)" oncancel="onFileCancel()">
+          <button onclick="callCamOff()">✕ 不显示</button>
+        </div>
+        <div class="call-cam" id="callCamBox" style="display:none"><div id="callCamInner"></div><div class="call-cam-tag" id="callCamTag"></div></div>
+      </div>
+    </div>
+    <!-- ★ 通话字幕 / 存进回忆 -->
+    <div id="callLogView" onclick="if(event.target===this)$('callLogView').classList.remove('on')">
+      <div class="call-log-card">
+        <h3 id="callLogTitle">通话字幕</h3>
+        <div id="callLogLines"></div>
+        <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px">
+          <button class="btn mini" onclick="callLogToMemory()">💌 存进回忆</button>
+          <button class="btn ghost mini" onclick="$('callLogView').classList.remove('on')">关闭</button>
+        </div>
+        <div class="hint" style="margin-top:6px">字幕是那次通话生成的台词，不会进聊天提示词；存进回忆会生成一张你自己的回忆卡。</div>
+      </div>
     </div>
 
     <div class="homebar">

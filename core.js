@@ -36,31 +36,32 @@ const ICONS = [
   {app:'calc',     emoji:'🧮', name:'计算器', bg:'#fde8e2'},
   {app:'fortune',  emoji:'🎀', name:'抽签',   bg:'#ffe0f0'},
   {app:'timer',    emoji:'🍅', name:'番茄钟', bg:'#ffdfd9'},
-  {app:'bills',    emoji:'🐷', name:'小金库', bg:'#fff0cf'},
+  {app:'bills',    emoji:'🪙', name:'小金库', bg:'#fff0cf'},
   {app:'settings', emoji:'⚙️', name:'设置',   bg:'#ececef'},
   {app:'period',   emoji:'🌸', name:'花期',   bg:'#ffe3ec'},
   {app:'novel',    emoji:'📖', name:'小说',   bg:'#e9e4ff'},
   {app:'us',       emoji:'💞', name:'我们的', bg:'#ffe0ea'},
-  {app:'tarot',    emoji:'🔮', name:'塔罗',   bg:'#e8ddff'}
+  {app:'tarot',    emoji:'🔮', name:'塔罗',   bg:'#e8ddff'},
+  {app:'games',    emoji:'🎮', name:'小游戏', bg:'#e3f0ff'}
 ];
 /* ★ 桌面图标风格预设：一键换整套图案/底色/圆角，再叠加单格自定义 */
 const ICON_PRESETS = [
   {id:'macaron', name:'马卡龙（默认）', radius:20, emoji:{}, bg:{}},
   {id:'jelly',   name:'果冻圆', radius:31,
-   emoji:{chat:'🫧',photos:'🪞',notes:'✏️',music:'🎧',calendar:'🗓️',weather:'🌤️',todo:'🌱',calc:'➗',fortune:'🍀',timer:'⏳',bills:'🐷',settings:'🛠️',period:'🌺',novel:'📚',us:'💗',tarot:'🪄'},
+   emoji:{chat:'🫧',photos:'🪞',notes:'✏️',music:'🎧',calendar:'🗓️',weather:'🌤️',todo:'🌱',calc:'➗',fortune:'🍀',timer:'⏳',bills:'🪙',settings:'🛠️',period:'🌺',novel:'📚',us:'💗',tarot:'🪄',games:'🕹️'},
    bg:{chat:'#ffc9dc',photos:'#bfe3ff',notes:'#ffe6a8',music:'#dcc9ff',calendar:'#c6f0d3',weather:'#ffdcb4',
-       todo:'#cdf0c9',calc:'#ffd4c9',fortune:'#ffcfe8',timer:'#ffcdc4',bills:'#ffe6ad',settings:'#dedee4',period:'#ffc2d8',novel:'#d5caff',us:'#ffc0d8',tarot:'#e2d0ff'}},
+       todo:'#cdf0c9',calc:'#ffd4c9',fortune:'#ffcfe8',timer:'#ffcdc4',bills:'#ffe6ad',settings:'#dedee4',period:'#ffc2d8',novel:'#d5caff',us:'#ffc0d8',tarot:'#e2d0ff',games:'#c5e4ff'}},
   {id:'kawaii',  name:'可爱小物', radius:22,
-   emoji:{chat:'🧸',photos:'🌷',notes:'🍮',music:'🎠',calendar:'🎀',weather:'☁️',todo:'🍒',calc:'🧁',fortune:'🌟',timer:'🍓',bills:'💰',settings:'🔮',period:'🌸',novel:'📔',us:'💌',tarot:'🃏'},
+   emoji:{chat:'🧸',photos:'🌷',notes:'🍮',music:'🎠',calendar:'🎀',weather:'☁️',todo:'🍒',calc:'🧁',fortune:'🌟',timer:'🍓',bills:'💰',settings:'🔮',period:'🌸',novel:'📔',us:'💌',tarot:'🃏',games:'🍬'},
    bg:{chat:'#ffe0ea',photos:'#e6f0ff',notes:'#fff0d0',music:'#f0e2ff',calendar:'#e2f7e6',weather:'#fff0e0',
-       todo:'#e6f7dd',calc:'#ffeae4',fortune:'#ffe2f2',timer:'#ffe4e0',bills:'#fff2d6',settings:'#eeecf5',period:'#ffdce9',novel:'#e9e2ff',us:'#ffd7e7',tarot:'#efe4ff'}},
+       todo:'#e6f7dd',calc:'#ffeae4',fortune:'#ffe2f2',timer:'#ffe4e0',bills:'#fff2d6',settings:'#eeecf5',period:'#ffdce9',novel:'#e9e2ff',us:'#ffd7e7',tarot:'#efe4ff',games:'#e6f0ff'}},
   {id:'minimal', name:'极简灰', radius:16,
-   emoji:{chat:'💬',photos:'▣',notes:'✎',music:'♪',calendar:'▦',weather:'☼',todo:'✓',calc:'×',fortune:'✧',timer:'◔',bills:'¥',settings:'⚙',period:'✿',novel:'▤',us:'♡',tarot:'✦'},
+   emoji:{chat:'💬',photos:'▣',notes:'✎',music:'♪',calendar:'▦',weather:'☼',todo:'✓',calc:'×',fortune:'✧',timer:'◔',bills:'¥',settings:'⚙',period:'✿',novel:'▤',us:'♡',tarot:'✦',games:'✕'},
    bg:{}},  // bg 留空 = 统一低饱和底色，下面 bgOf 生成
   {id:'night',   name:'夜色', radius:20,
-   emoji:{chat:'🌙',photos:'✨',notes:'🖋️',music:'🌌',calendar:'🗓️',weather:'🌤️',todo:'✅',calc:'🧮',fortune:'🔮',timer:'🍅',bills:'🐷',settings:'⚙️',period:'🌸',novel:'📖',us:'💞',tarot:'🌠'},
+   emoji:{chat:'🌙',photos:'✨',notes:'🖋️',music:'🌌',calendar:'🗓️',weather:'🌤️',todo:'✅',calc:'🧮',fortune:'🔮',timer:'🍅',bills:'🪙',settings:'⚙️',period:'🌸',novel:'📖',us:'💞',tarot:'🌠',games:'🎲'},
    bg:{chat:'#4a3b58',photos:'#3c4c68',notes:'#5a4a42',music:'#453b68',calendar:'#3d5a50',weather:'#6b5040',
-       todo:'#405a48',calc:'#64434a',fortune:'#584166',timer:'#664544',bills:'#5c5240',settings:'#464450',period:'#5c3e50',novel:'#4a4468',us:'#5c3a4c',tarot:'#4d3f66'}}
+       todo:'#405a48',calc:'#64434a',fortune:'#584166',timer:'#664544',bills:'#5c5240',settings:'#464450',period:'#5c3e50',novel:'#4a4468',us:'#5c3a4c',tarot:'#4d3f66',games:'#3c4a66'}}
 ];
 function presetOf(){ return ICON_PRESETS.find(x=>x.id===state.iconPreset)||ICON_PRESETS[0]; }
 function presetBg(p, app){
@@ -389,7 +390,9 @@ const OPTS_DEFAULT = {roleSendPhoto:true, roleSendMoney:true, vision:true, proac
   ctxN:40, autoDistill:false, momentAI:true, momentDM:true, voiceASR:true, asrModel:'whisper-1', calLunar:true, mergeBurst:true, roleSendSticker:true,
   listenTogether:true, periodTell:true,
   quietHours:true, quietFrom:'23:00', quietTo:'07:30', chatRead:true, novelTell:true,
-  groupReply:true, groupRival:true, groupCtxN:20, tarotApi:true};
+  groupReply:true, groupRival:true, groupCtxN:20, tarotApi:true,
+  lockNotice:true, usageTell:false, callApi:true, diaryAuto:false, diaryTell:false, callMaxTurns:6,
+  freeDesk:false, realFull:false};
 /* ★ 每轮带上多少条聊天历史（条数越多越记得住，但每次请求的 input token 也越多） */
 const CTX_CHOICES = [
   {n:10,  d:'10 条（最省钱，原来的默认）'},
@@ -565,7 +568,11 @@ const LS = {
   together:'macaron_together', lastchat:'macaron_last_chat', unread:'macaron_unread',
   novels:'macaron_novels', curnovel:'macaron_cur_novel', memories:'macaron_memories',
   groups:'macaron_groups', curgroup:'macaron_cur_group', groupchats:'macaron_group_chats',
-  groupchit:'macaron_group_chit', tarotlog:'macaron_tarot_log'
+  groupchit:'macaron_group_chit', tarotlog:'macaron_tarot_log',
+  lastactive:'macaron_last_active', notice:'macaron_lock_notice',
+  usage:'macaron_usage_log', usagecfg:'macaron_usage_cfg',
+  calls:'macaron_calls', hisdiary:'macaron_his_diary', games:'macaron_games', desklayout:'macaron_desk_layout',
+  playlists:'macaron_playlists'
 };
 function load(k, fallback){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):fallback; }catch(e){ return fallback; } }
 function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -617,6 +624,16 @@ const state = {
   groupChats:load(LS.groupchats,{}),// ★ 群消息 {gid:[{who:'me'|roleId,text,t}]}
   groupChit:load(LS.groupchit,{date:'',n:0}),  // ★「让他们聊会儿」每日次数
   tarotLog: load(LS.tarotlog,[]),            // ★ 塔罗抽牌记录（问题/牌/正逆/解读/谁解的）
+  lastActive: load(LS.lastactive,0),         // ★ 最后活跃时间戳（本机时钟，用来算「离开了多久」）
+  notice: load(LS.notice,null),              // ★ 锁屏通知卡 {name,text,t,away}
+  usage: load(LS.usage,[]),                  // ★ 本地用量流水 {t,kind,in,out,est}（不进提示词）
+  usageCfg: Object.assign({in:0,out:0,asr:0,budget:0}, load(LS.usagecfg,{})),
+  calls: load(LS.calls,[]),                  // ★ 通话记录 {id,rid,name,t,dur,video,lines,source}
+  hisDiary: load(LS.hisdiary,[]),            // ★ 他的日记 {id,date,rid,name,text,source,t}
+  deskLayout: load(LS.desklayout,null),       // ★ 自由栅格桌面布局（顺序/尺寸/dock/圆角）
+  playlists: load(LS.playlists,[]),          // ★ 歌单分组 / m3u 清单（只存歌名文本）
+  games: Object.assign({best:0, board:null, score:0, gobang:null, dice:{me:0,him:0},
+    tab:'2048', gobangApi:false, recordApi:false}, load(LS.games,{})), // ★ 小游戏进度与开关
   appStack: [],                         // App 间返回历史（运行时，不落盘）
   chatStack: [],                        // 聊天子视图返回历史（运行时）
   pendingImgs:{},                   // 新建角色时暂存的头像/立绘文件（保存后写进 IndexedDB）
@@ -644,6 +661,8 @@ state.roles.forEach((r,i)=>{
     r.voice = g;
   }
 });
+/* 批次7 运行时状态（不落盘）：当前通话 / 拨号盘数字 */
+let callNow=null, dialNum='';
 save(LS.roles, state.roles);   // 把补全的字段写回去
 if(!state.roles.some(r=>r.id===state.cur)) state.cur = state.roles[0].id;
 try{ state.wx.hidden = localStorage.getItem('macaron_wx_hidden')==='1'; }catch(e){}
@@ -723,6 +742,8 @@ function goHome(){
   $('desk').classList.add('active');
   $('rolePicker').classList.remove('on'); $('lightbox').classList.remove('on'); $('portraitView').classList.remove('on');
   $('recentsView').classList.remove('on'); closeChatPanel();
+  if($('callView') && $('callView').classList.contains('on')) hangupCall();
+  if($('callLogView')) $('callLogView').classList.remove('on');
   state.appStack=[]; state.chatStack=[];
   renderDeskClock(); renderDeskWidgets();
 }
@@ -751,6 +772,7 @@ function openApp(name, record){
   if(name==='novel') renderNovel();
   if(name==='us') renderUs();
   if(name==='tarot') renderTarot();
+  if(name==='games') renderGames();
   if(name==='settings') renderSettings();
 }
 /* ============================================================
@@ -766,7 +788,7 @@ function closeOneOverlay(){
   // 一次返回只关最上面的一层，顺序 = 视觉层级从高到低
   // 从视觉层级最高往下：一次返回只关最上面的一层
   const ov=[
-    ['torchView','on'], ['mediaView','on'], ['tarotCardView','on'],
+    ['torchView','on'], ['mediaView','on'], ['callView','on'], ['callLogView','on'], ['tarotCardView','on'],
     ['portraitView','on'], ['lightbox','on'], ['recentsView','on'],
     ['chatPanel','on'], ['rolePicker','on'], ['chatSearchBar','on']
   ];
@@ -782,6 +804,7 @@ function closeOneOverlay(){
 }
 function navBack(){
   if($('msgMenu').classList.contains('on')){ closeMsgMenu(); return; }
+  if($('callView').classList.contains('on')){ hangupCall(); return; }
   if(closeOneOverlay()) return;
   const app=activeApp();
   // 聊天有子视图：先按子视图栈一层层退，退到底才回对话，再退才离开 App
@@ -845,7 +868,7 @@ function renderDeskClock(){
   $('sbTime').textContent = c.hm; $('deskClock').textContent = c.hm; $('deskDate').textContent = c.md;
   $('lockSbTime').textContent = c.hm; $('lockTime').textContent = c.hm; $('lockDate').textContent = c.md;
 }
-setInterval(()=>{ renderDeskClock(); tickTimer(); if(++_wdgTick%15===0) renderDeskWidgets(); }, 1000);
+setInterval(()=>{ renderDeskClock(); tickTimer(); if(++_wdgTick%15===0){ renderDeskWidgets(); refreshFreeWdgValues(); } }, 1000);
 
 /* ============================================================
    5. 壁纸（★ 三种风格的装饰全部由 CSS/字符生成）
@@ -914,11 +937,30 @@ function renderIconCfg(hl){
     </div>`).join('');
 }
 /* 某个 App 在所有预设里的图案候选（去重） */
+/* ★ 图案候选：内置 + 各预设 + 手工备选。注意图案是系统字体渲染的，
+   同一字符在不同手机上长得不一样，所以多给几个备选方便换顺眼的那个 */
+const EXTRA_EMOJI = {
+  bills:['💰','🪙','💵','🧧','💳','🏦','¥','🐷']
+};
 function emojiChoices(app){
   const base=ICONS.find(i=>i.app===app);
-  const arr=[base?base.emoji:''].concat(ICON_PRESETS.map(p=>(p.emoji||{})[app]||''));
-  return arr.filter((x,i,a)=>x && a.indexOf(x)===i).slice(0,8);
+  const arr=[base?base.emoji:''].concat(ICON_PRESETS.map(p=>(p.emoji||{})[app]||''))
+    .concat(EXTRA_EMOJI[app]||[]);
+  return arr.filter((x,i,a)=>x && a.indexOf(x)===i).slice(0,10);
 }
+/* 旧存档里手动选过 🐷 的，自动跟回新预设（只做一次，不碰其他自定义） */
+(function migrateBillsIcon(){
+  try{
+    const raw=localStorage.getItem(LS.iconcfg); if(!raw) return;
+    const o=JSON.parse(raw);
+    if(o && o.bills && o.bills.emoji==='🐷'){
+      delete o.bills.emoji;
+      if(!Object.keys(o.bills).length) delete o.bills;
+      localStorage.setItem(LS.iconcfg,JSON.stringify(o));
+      state.iconCfg=o;
+    }
+  }catch(e){}
+})();
 /* ---- ★ 桌面图标上传小图片（每个 App 一张，存 IndexedDB，随存读档走） ---- */
 function shrinkIcon(f){
   return new Promise((res,rej)=>{
@@ -961,7 +1003,7 @@ function removeIconImage(app){
 }
 function setIconPreset(id){
   state.iconPreset=id; save(LS.iconpreset,id);
-  renderIconPresetUI(); renderIconCfg(); renderIcons(); renderRecents();
+  renderIconPresetUI(); renderIconCfg(); renderIcons(); renderRecents(); renderFreeGrid(); renderDock();
 }
 function renderIconPresetUI(){
   const sel=$('iconPresetSel'); if(!sel) return;
@@ -974,7 +1016,7 @@ function setIconField(app, field, v){
   const cfg=iconCfg().find(c=>c.app===app);
   const ic=$('cfgIcon_'+app);
   if(ic) ic.outerHTML=iconFace(cfg,`id="cfgIcon_${app}"`);
-  renderIcons(); renderRecents();
+  renderIcons(); renderRecents(); renderFreeGrid(); renderDock();
 }
 function resetIconCfg(){
   if(!confirm('把所有桌面图标恢复成默认图案、名字、底色，并清除上传的小图片？')) return;
@@ -1044,9 +1086,9 @@ function renderDeskWidgets(){
   box.innerHTML=ids.map(id=>{
     const w=WIDGETS.find(x=>x.id===id); if(!w) return '';
     let v=''; try{ v=w.get(); }catch(e){ v='暂时读不到'; }
-    return `<div class="wdg" onclick="openApp('${w.app}')">
-      <div class="wdg-e">${w.e}</div>
-      <div class="wdg-body"><div class="wdg-t">${w.name}</div><div class="wdg-v">${esc(v)}</div></div>
+    return `<div class="wdg wdg-skin" style="--wm-a:${widgetAccent(w.id)}" onclick="openApp('${w.app}')">
+      <div class="wdg-accent"></div>${widgetMini(w.id,false)}
+      <div class="wdg-body"><div class="wdg-t">${esc(w.e+' '+w.name)}</div><div class="wdg-v">${esc(v)}</div></div>
       <div class="wdg-go">›</div></div>`;
   }).join('');
 }
@@ -1061,8 +1103,13 @@ function toggleWidget(id){
   else{
     if(a.length>=3){ alert('最多放 3 个小组件，先取消一个吧'); renderWdgCfg(); return; }
     state.widgets=a.concat([id]);
+    // 之前把这张小组件卡移走过，重新勾选就让它回来
+    if(state.deskLayout&&Array.isArray(state.deskLayout.hidden)){
+      state.deskLayout.hidden=state.deskLayout.hidden.filter(k=>k!==freeCardKey('wdg',id));
+      save(LS.desklayout,state.deskLayout);
+    }
   }
-  save(LS.widgets,state.widgets); renderWdgCfg(); renderDeskWidgets();
+  save(LS.widgets,state.widgets); renderWdgCfg(); renderDeskWidgets(); renderFreeGrid();
 }
 
 // 左右滑换页：pointer + touch 兜底；滑动后拦住那一次 click，避免误开 App
@@ -1075,13 +1122,13 @@ function toggleWidget(id){
     x0=x; swiped=false; longHit=false; clearLong();
     // ★ 长按 650ms 图标 → 直接跳到设置里的图标编辑
     const item=target && target.closest ? target.closest('.icon-item') : null;
-    if(item && item.dataset && item.dataset.app){
+    if(item && item.dataset && item.dataset.app && !document.body.classList.contains('freeDesk')){
       const app=item.dataset.app;
       longTimer=setTimeout(()=>{ longHit=true; swiped=true; editIconFromDesk(app); },650);
     }
   }
   function move(x){
-    if(x0===null) return;
+    if(x0===null||document.body.classList.contains('freeDesk')) return;
     if(Math.abs(x-x0)>14){ swiped=true; clearLong(); }   // 一开始滑就取消长按
     if(Math.abs(x-x0)>TH){
       setDeskPage(state.deskPage + (x0-x>0 ? 1 : -1));
@@ -1165,23 +1212,41 @@ function applyWallImage(){
    6. 锁屏（普通好看的锁屏，不含角色元素）
    ============================================================ */
 function renderLock(){
-  // 通知内容取「今天的小记」；没写就显示默认可爱文案
-  let body = (state.diary[dateKey(new Date())]||'').trim();
-  $('lockNoticeBody').textContent = body || '今天也要开开心心呀 ☁️';
-  const c = clockStrings();
-  $('lockNoticeTime').textContent = body ? '今天 · '+c.hm : '刚刚';
+  // 默认通知内容取「今天的小记」；开了锁屏通知就换成"他来消息了"的卡（本地生成，0 请求）
+  const n=state.notice, on=state.opts.lockNotice!==false;
+  if(on && n && n.text && (Date.now()-(n.t||0))<7*86400000){
+    $('lockNotice').classList.add('msg');
+    $('lockNoticeIcon').textContent='💬';
+    $('lockNoticeFrom').textContent=n.name||'他';
+    $('lockNoticeBody').textContent=n.text;
+    $('lockNoticeTime').textContent='刚刚 · 点开去聊天';
+    $('lockNoticeAway').textContent=n.away?('你'+n.away):'';
+    $('lockCallBtn').style.display='';
+  }else{
+    $('lockNotice').classList.remove('msg');
+    $('lockNoticeIcon').textContent='✦';
+    $('lockNoticeFrom').textContent='今日小记';
+    let body = (state.diary[dateKey(new Date())]||'').trim();
+    $('lockNoticeBody').textContent = body || '今天也要开开心心呀 ☁️';
+    const c = clockStrings();
+    $('lockNoticeTime').textContent = body ? '今天 · '+c.hm : '刚刚';
+    $('lockNoticeAway').textContent='';
+    $('lockCallBtn').style.display='none';
+  }
   renderDeskClock();
 }
 function unlock(){
   $('lockscreen').classList.add('unlocked');
   setTimeout(checkProactive, 2200);   // ★ 解锁后男主可能主动发来消息
   setTimeout(()=>checkMomentPosts(false), 3500);  // ★ 也可能发一条朋友圈
+  setTimeout(checkDiaryAuto, 5200);               // ★ 开了自动日记才会在夜里写一篇
   $('torchView').classList.remove('on');   // 解锁时顺手关掉手电，别把亮屏带进桌面
   try{ sessionStorage.setItem('macaron_unlocked','1'); }catch(e){}
 }
 function showLock(){
   $('lockscreen').classList.remove('unlocked');
   $('torchView').classList.remove('on');
+  if(state.opts.lockNotice!==false) makeNotice();
   renderLock(); goHome();
   try{ sessionStorage.removeItem('macaron_unlocked'); }catch(e){}
 }
@@ -1513,7 +1578,7 @@ async function groupReplyFor(g, role, text, hist){
     const raw=await apiReply(text, role, role.id, null, null, [], {
       preHistory:'群里最近的消息：\n'+hist,
       worldContext:w?String(w.content||'').slice(0,400):'',
-      skipAddress:true, extra:groupExtra(g,role), noActions:true
+      skipAddress:true, extra:groupExtra(g,role), noActions:true, kind:'group'
     });
     if(raw) return parseApiActions(raw).text || raw;
   }
@@ -1755,6 +1820,8 @@ function bubbleHTML(m,i,r){
              : m.type==='gift'  ? giftBubbleHTML(m,i)
              : m.type==='sticker' ? `<div class="bubble sticker" onclick="viewSticker('${m.stk||''}')">${stickerFaceHTML(m.stk||'','sticker-face')}</div>`
              : m.type==='voice' ? `<div class="bubble voice" onclick="playVoice('${m.voiceKey}')"><span class="vwave">🎤</span><span class="vdur">${m.dur||1}″ 语音${m.asrText?`<br><span style="font-size:10px">「${esc(m.asrText.slice(0,40))}」</span>`:''}</span></div>`
+             : m.type==='share' ? shareBubbleHTML(m)
+             : m.type==='call' ? `<div class="bubble callmsg" onclick="openCallLog('${esc(m.callId||'')}')"><div class="cm-t">${m.video?'📹 视频通话':'📞 语音通话'}</div><div class="cm-s">${fmtDur(m.dur||0)} · 点开看字幕</div></div>`
              : (m.type==='redpacket'||m.type==='transfer') ? moneyBubbleHTML(m,i)
              : `<div class="bubble">${quoteHTML(m)}${esc(m.text||'')}</div>`;
   const cls = (m.type==='redpacket'||m.type==='transfer') ? ' money-row'
@@ -1854,7 +1921,24 @@ function showGroupChat(gid, record){
 }
 function sortedRoles(){ return state.roles.slice().sort((a,b)=>(!!b.pin)-(!!a.pin)); }
 function renderContacts(){
-  $('contactList').innerHTML = sortedRoles().map(r=>{
+  const pad = `<div class="card" style="margin-bottom:10px">
+    <h3>⌨️ 拨号盘（纯 UI，不拨真号）</h3>
+    <div class="dial-num" id="dialNum">${esc(dialNum)||'—'}</div>
+    <div class="dial-pad">${['1','2','3','4','5','6','7','8','9','*','0','#'].map(k=>
+      `<button onclick="dialKey('${k}')">${k}</button>`).join('')}</div>
+    <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:7px">
+      <button class="btn mini" onclick="dialCall(false)">📞 拨打</button>
+      <button class="btn ghost mini" onclick="dialCall(true)">📹 视频</button>
+      <button class="btn ghost mini" onclick="dialBack()">⌫ 退格</button>
+      <span class="hint" style="margin:0;flex:1;min-width:110px" id="dialStatus">按下面的编号拨给谁</span>
+    </div>
+    <div class="dial-cand">${sortedRoles().map((r,i)=>`${i+1} · ${esc(r.name)}`).join('　')}</div>
+  </div>`;
+  const recents = `<div class="card" style="margin-bottom:10px">
+    <h3>🕘 最近通话 <button class="btn ghost mini" style="float:right" onclick="clearCalls()">清空</button></h3>
+    <div id="callRecents"></div>
+  </div>`;
+  $('contactList').innerHTML = pad + recents + sortedRoles().map(r=>{
     const list = chatsFor(r.id);
     const lm = list.length ? list[list.length-1] : null;
     const last = lm ? (lm.who==='me'?'我：':'') + msgDigest(lm) : (r.greeting||'还没有消息');
@@ -1864,10 +1948,42 @@ function renderContacts(){
         <div class="contact-name">${esc(r.name)}${worldBadge(r)}${r.pin?'<span class="pin-tag">📌 置顶</span>':''}</div>
         <div class="contact-last">${esc(last)}</div>
       </div>
+      <button class="contact-call" title="语音通话" onclick="event.stopPropagation();startCall('${r.id}',false)">📞</button>
+      <button class="contact-call" title="视频通话" onclick="event.stopPropagation();startCall('${r.id}',true)">📹</button>
       ${(state.unread[r.id]||0)>0?`<div class="contact-dot">${state.unread[r.id]}</div>`:''}
       ${r.id===state.cur?'<div class="contact-badge">对话中</div>':''}
     </div>`;
-  }).join('') + '<div class="hint" style="text-align:center;margin-top:14px">点头像看立绘大图 · 右上「朋友圈」看动态 · 角色在设置里管理</div>';
+  }).join('') + '<div class="hint" style="text-align:center;margin-top:14px">点头像看立绘大图 · 📞/📹 打给他 · 右上「朋友圈」看动态 · 角色在设置里管理</div>';
+  renderCallRecents();
+}
+function renderCallRecents(){
+  const box=$('callRecents'); if(!box) return;
+  const arr=(state.calls||[]).slice(-6).reverse();
+  box.innerHTML = arr.length ? arr.map(c=>{
+    const d=new Date(c.t);
+    return `<div class="rec-item" onclick="startCall('${esc(c.rid)}',${!!c.video})">
+      <span>${c.video?'📹':'📞'}</span><span class="ri-t">${esc(c.name||'他')} · ${fmtDur(c.dur||0)}</span>
+      <span class="hint" style="margin:0">${two(d.getMonth()+1)}/${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}</span></div>`;
+  }).join('') : '<div class="hint">还没有通话，去聊天头点 📞 / 📹，或用上面拨号盘</div>';
+}
+function clearCalls(){
+  if(!confirm('清空最近通话？（已经落在聊天里的通话气泡不会删）')) return;
+  state.calls=[]; save(LS.calls,state.calls); renderCallRecents();
+}
+function dialKey(k){
+  if(dialNum.length>=8) return;
+  dialNum+=k; renderDialNum();
+}
+function dialBack(){ dialNum=dialNum.slice(0,-1); renderDialNum(); }
+function renderDialNum(){
+  const el=$('dialNum'); if(el) el.textContent=dialNum||'—';
+}
+function dialCall(video){
+  const n=parseInt(dialNum,10), roles=sortedRoles();
+  if(!dialNum){ setTextStatus('dialStatus','先按一个编号',true); return; }
+  if(!/^\d+$/.test(dialNum) || !n || n>roles.length){ setTextStatus('dialStatus','没有这个联系人，按下面的编号拨',true); return; }
+  const r=roles[n-1]; dialNum=''; renderDialNum();
+  startCall(r.id,video);
 }
 function showPortrait(id){
   const r=state.roles.find(x=>x.id===id); if(!r) return;
@@ -1878,7 +1994,7 @@ function showPortrait(id){
 function closePortrait(){ $('portraitView').classList.remove('on'); }
 function pushMsg(who, text){ chatsFor(state.cur).push({who,text,t:Date.now()}); saveChats(); renderChat(); }
 function quoteHint(){
-  return '如果她连续发了几条，请当成一段话整体回应，不要逐条重复回；如果某条带「[引用…]」前缀，表示她在针对那句旧话回复，请自然接住那句，别把引用格式念出来；「[表情包：名字]」表示她发了个表情，请按名字的意思自然接话，别念格式。';
+  return '如果她连续发了几条，请当成一段话整体回应，不要逐条重复回；如果某条带「[引用…]」前缀，表示她在针对那句旧话回复，请自然接住那句，别把引用格式念出来；「[表情包：名字]」表示她发了个表情，请按名字的意思自然接话，别念格式；「[分享 来源：域名]」是她分享的一条链接和她写的一句感想，你只能看到来源、域名、那句和链接本身，读不到帖子正文，请按人设自然接住那句，别声称读过全文、别念格式。';
 }
 function msgDigest(m){
   const pre = m.q ? '[引用 '+m.q.name+'：「'+(m.q.d||'').slice(0,40)+'」] ' : '';
@@ -1892,6 +2008,8 @@ function msgDigestBody(m){
   }
   if(m.type==='sticker'){ const f=stickerInfo(m.stk); return '[表情包：'+(f?f.name:'一个表情')+']'; }
   if(m.type==='voice') return m.asrText ? '[语音] 她说：'+m.asrText : '[语音]';
+  if(m.type==='call') return '['+(m.video?'视频':'语音')+'通话 '+fmtDur(m.dur||0)+']';
+  if(m.type==='share') return '[分享 '+String(m.src||'网页')+'：'+shareDomain(m.url||'')+'] '+(m.note||'')+'（链接：'+String(m.url||'').slice(0,120)+'）';
   if(m.type==='gift') return '[礼物] '+(m.giftName||'一份礼物');
   if(m.type==='redpacket') return '[红包] '+(m.note||'');
   if(m.type==='transfer') return '[转账] ¥'+fmtMoney(+m.amt||0);
@@ -2116,7 +2234,9 @@ async function apiDistill(role, convo, old){
           {role:'user', content:'已有记忆（别重复）：'+(old||'（暂无）')+'\n\n最近的对话：\n'+convo.slice(-6000)}
         ]})});
     const data=await res.json();
-    return (data.choices&&data.choices[0]&&data.choices[0].message.content||'').trim()||null;
+    const out=(data.choices&&data.choices[0]&&data.choices[0].message.content||'').trim()||'';
+    usageLog('distill',(convo||'').length+600,data,out);
+    return out||null;
   }catch(e){ return null; }
 }
 async function distillMemory(roleId, manual){
@@ -2205,7 +2325,10 @@ async function apiReply(userText, role, roleId, visionKey, tagHint, excludeMsgs,
       body:JSON.stringify({model:state.api.model||API_DEFAULT.model, messages, temperature:0.8})
     });
     const data = await res.json();
-    return (data.choices && data.choices[0] && data.choices[0].message.content || '').trim() || null;
+    const out = (data.choices && data.choices[0] && data.choices[0].message.content || '').trim() || '';
+    usageLog(visionKey && state.opts.vision && vUrl ? 'vision' : (opt.kind||'chat'),
+      JSON.stringify(messages).length, data, out);
+    return out || null;
   }catch(e){ return null; }
 }
 function clearChat(all){
@@ -2754,6 +2877,14 @@ function dayContext(){
   }
   if(state.opts.listenTogether!==false && state.music.playing)
     parts.push('她现在在听《'+String(curSong().title).slice(0,30)+'》');
+  if(state.opts.usageTell){
+    const day=usageSum(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime());
+    if(day.n>=8) parts.push('她今天陪我聊了好多句（别提次数、别提钱、别解释这句）');
+  }
+  if(state.opts.diaryTell && state.hisDiary && state.hisDiary.length){
+    const last=state.hisDiary[state.hisDiary.length-1];
+    if(last && last.text) parts.push('你最近的一篇日记里写了「'+String(last.text).slice(0,42)+(String(last.text).length>42?'…':'')+'」（别复述、别解释这句）');
+  }
   const nc=novelContext(); if(nc) parts.push(nc);
   const note=(state.diary[dateKey(d)]||'').trim();
   if(note) parts.push('她今天在日历小记里写了：'+note.slice(0,120));
@@ -2973,7 +3104,7 @@ function renderUs(){
     + (days!=null ? '<div class="num">第 '+days+' 天</div><div class="hint">我们在一起</div>'
                   : '<div class="hint">去设置里填「在一起的日子」，这里就会显示天数</div>')
     + (a?'<div class="hint" style="margin-top:6px">🎂 '+esc(a.name)+' 还有 '+a.days+' 天</div>':'');
-  renderMemPick(); renderMemList();
+  renderMemPick(); renderMemList(); renderDiary();
 }
 function memPhotoKeys(){
   return Object.keys(state.images).filter(k=>/^(photo_|momentimg_|chatimg_|memoryimg_|giftimg_)/.test(k)).sort();
@@ -4032,7 +4163,9 @@ async function exportSave(){
       [LS.novels]:state.novels, [LS.curnovel]:state.curNovel, [LS.memories]:state.memories,
       [LS.groups]:state.groups, [LS.curgroup]:state.curGroup,
       [LS.groupchats]:state.groupChats, [LS.groupchit]:state.groupChit,
-      [LS.tarotlog]:state.tarotLog
+      [LS.tarotlog]:state.tarotLog,
+      [LS.calls]:state.calls, [LS.hisdiary]:state.hisDiary, [LS.games]:state.games,
+      [LS.desklayout]:state.deskLayout, [LS.playlists]:state.playlists
     };
     Object.keys(snap).forEach(k=>{ if(!(k in pack.ls)) pack.ls[k]=JSON.stringify(snap[k]); });
     if(!includeApi) delete pack.ls[LS.api];   // 不勾就完全不带 Key，也不删新设备已有配置
@@ -4195,6 +4328,20 @@ function renderOpts(){
   $('optVoiceASR').checked = !!state.opts.voiceASR;
   $('optCalLunar').checked = state.opts.calLunar!==false;
   $('optMergeBurst').checked = state.opts.mergeBurst!==false;
+  $('optLockNotice').checked = state.opts.lockNotice!==false;
+  $('optUsageTell').checked = !!state.opts.usageTell;
+  $('optCallApi').checked = state.opts.callApi!==false;
+  $('optDiaryAuto').checked = !!state.opts.diaryAuto;
+  $('optDiaryTell').checked = !!state.opts.diaryTell;
+  const cts=$('callTurnSel');
+  if(cts){ cts.innerHTML=CALL_TURN_CHOICES.map(c=>`<option value="${c.n}">${c.d}</option>`).join('');
+    const raw=parseInt(state.opts&&state.opts.callMaxTurns,10);
+    cts.value=String([0,6,12,20].includes(raw)?raw:6); }
+  renderCallTurnHint();
+  $('optFreeDesk').checked = state.opts.freeDesk===true;
+  $('optRealFull').checked = state.opts.realFull===true;
+  renderFreeModeCfg();
+  renderUsage(); renderDeviceInfo(); renderLocalFiles();
   $('optListenTogether').checked = state.opts.listenTogether!==false;
   const lt=$('listenTogether'); if(lt) lt.checked = state.opts.listenTogether!==false;
   $('optQuietHours').checked = state.opts.quietHours!==false;
@@ -4237,6 +4384,13 @@ function saveOpts(){
               groupReply:state.opts.groupReply!==false, groupRival:state.opts.groupRival!==false,
               groupCtxN:state.opts.groupCtxN||20,
               tarotApi:state.opts.tarotApi!==false, tarotRole:state.opts.tarotRole||'',
+              lockNotice:$('optLockNotice')?$('optLockNotice').checked:(state.opts.lockNotice!==false),
+              usageTell:$('optUsageTell')?!!$('optUsageTell').checked:!!state.opts.usageTell,
+              callApi:$('optCallApi')?$('optCallApi').checked:(state.opts.callApi!==false),
+              diaryAuto:$('optDiaryAuto')?!!$('optDiaryAuto').checked:!!state.opts.diaryAuto,
+              diaryTell:$('optDiaryTell')?!!$('optDiaryTell').checked:!!state.opts.diaryTell,
+              callMaxTurns:callMaxTurns(),
+              freeDesk:state.opts.freeDesk===true, realFull:state.opts.realFull===true,
               ctxN:ctxN(), autoDistill:$('optAutoDistill').checked};
   save(LS.opts,state.opts);
 }
@@ -4371,7 +4525,7 @@ function momentLogToday(){
 }
 function saveMomentLog(){ save(LS.momentlog, state.momentLog); }
 /* 独立请求：写朋友圈文案 / 看自拍评论，不掺聊天历史 */
-async function apiText(extra, hint, role, imgUrl){
+async function apiText(extra, hint, role, imgUrl, kind){
   if(!state.api.key) return null;
   try{
     const wc=worldContext(role, hint, []);
@@ -4387,7 +4541,9 @@ async function apiText(extra, hint, role, imgUrl){
       body:JSON.stringify({model:state.api.model||API_DEFAULT.model,
         messages:[{role:'system',content:sys},{role:'user',content}],temperature:0.85})});
     const data=await res.json();
-    return (data.choices&&data.choices[0]&&data.choices[0].message.content||'').trim()||null;
+    const out=(data.choices&&data.choices[0]&&data.choices[0].message.content||'').trim()||'';
+    usageLog(kind||'moment',(sys+JSON.stringify(content)).length,data,out);
+    return out||null;
   }catch(e){ return null; }
 }
 function localMomentPost(role, ev){
@@ -4680,8 +4836,8 @@ function toggleStickerFoot(){
   p.classList.add('on'); panelHideAll(); panelSticker();
 }
 function panelPickPhoto(){
-  $('panelMoney').style.display='none'; $('panelSticker').style.display='none';
-  $('panelGift').style.display='none'; $('panelPhoto').style.display='block';
+  ['panelMoney','panelSticker','panelGift','panelShare'].forEach(id=>{ const e=$(id); if(e) e.style.display='none'; });
+  $('panelPhoto').style.display='block';
   const mine=Object.keys(state.images).filter(k=>/^(photo_|momentimg_|chatimg_)/.test(k)).sort();
   $('panelPhotos').innerHTML = PHOTOS.map((x,i)=>
     `<div class="panel-photo" style="background:${x.g}" title="${x.cap}" onclick="sendPhotoMsg(${i})">${x.emoji}</div>`).join('')
@@ -4697,7 +4853,7 @@ function sendMyPhoto(key){
   closeChatPanel(); askRole('', key, photoTagHint(key));
 }
 function panelSticker(){
-  ['panelPhoto','panelMoney','panelGift'].forEach(id=>{ if($(id)) $(id).style.display='none'; });
+  ['panelPhoto','panelMoney','panelGift','panelShare'].forEach(id=>{ if($(id)) $(id).style.display='none'; });
   $('panelSticker').style.display='block';
   renderStickerGrid();
 }
@@ -4761,8 +4917,8 @@ function viewSticker(stk){
 }
 function panelShow(kind){
   moneyKind=kind;
-  $('panelPhoto').style.display='none'; $('panelSticker').style.display='none';
-  $('panelGift').style.display='none'; $('panelMoney').style.display='block';
+  ['panelPhoto','panelSticker','panelGift','panelShare'].forEach(id=>{ const e=$(id); if(e) e.style.display='none'; });
+  $('panelMoney').style.display='block';
   $('moneyLabel').textContent = kind==='redpacket'?'红包金额':'转账金额';
   $('moneyNoteLabel').textContent = kind==='redpacket'?'祝福语':'备注';
   $('moneyNote').placeholder = kind==='redpacket'?'恭喜发财，大吉大利':'给你买点甜的';
@@ -4770,13 +4926,13 @@ function panelShow(kind){
 function closeChatPanel(){ $('chatPanel').classList.remove('on'); panelHideAll(); }
 /* ★ 只收起所有子内容，保留那排入口按钮 */
 function panelHideAll(){
-  ['panelPhoto','panelSticker','panelMoney','panelGift'].forEach(id=>{
+  ['panelPhoto','panelSticker','panelMoney','panelGift','panelShare'].forEach(id=>{
     const el=$(id); if(el) el.style.display='none';
   });
 }
 /* 点同一个入口再点一下就收起，界面更清爽 */
 function panelTab(kind){
-  const map={photo:'panelPhoto',sticker:'panelSticker',gift:'panelGift',redpacket:'panelMoney',transfer:'panelMoney'};
+  const map={photo:'panelPhoto',sticker:'panelSticker',gift:'panelGift',share:'panelShare',redpacket:'panelMoney',transfer:'panelMoney'};
   const el=$(map[kind]);
   const wasOn = el && el.style.display!=='none';
   panelHideAll();
@@ -4784,6 +4940,7 @@ function panelTab(kind){
   if(kind==='photo') panelPickPhoto();
   else if(kind==='sticker') panelSticker();
   else if(kind==='gift') panelShowGift();
+  else if(kind==='share') $('panelShare').style.display='block';
   else panelShow(kind);
 }
 function sendPhotoMsg(i){
@@ -4813,8 +4970,7 @@ function sendLocalImage(input){
    ============================================================ */
 let giftPicked={e:'🎁',n:''}, giftImgKey=null;
 function panelShowGift(){
-  $('panelPhoto').style.display='none'; $('panelMoney').style.display='none';
-  $('panelSticker').style.display='none';
+  ['panelPhoto','panelMoney','panelSticker','panelShare'].forEach(id=>{ const e=$(id); if(e) e.style.display='none'; });
   $('panelGift').style.display='block';
   $('giftPresets').innerHTML=GIFT_PRESETS.map((g,i)=>
     `<div class="panel-photo gift-preset" style="background:#fff2f7" title="${esc(g.n)}" onclick="pickGiftPreset(${i})">${g.e}</div>`).join('');
@@ -5211,7 +5367,9 @@ async function asrTranscribe(blob){
     const res=await fetch(base+'/audio/transcriptions',{method:'POST',
       headers:{'Authorization':'Bearer '+state.api.key}, body:fd});
     const d=await res.json();
-    return (d && (d.text||d.result)) ? String(d.text||d.result).trim().slice(0,300) : null;
+    const out=(d && (d.text||d.result)) ? String(d.text||d.result).trim().slice(0,300) : null;
+    usageLog('asr',(blob&&blob.size)||20000,d,out||'');
+    return out;
   }catch(e){ return null; }
 }
 async function handleVoiceASR(rid, blob, key){
@@ -5424,6 +5582,7 @@ function proactiveEvent(roleId){
 function proactiveLocal(role, ev){
   let line=pick(ev.lines);
   if(ev.key==='note' && ev.note) line += '「'+ev.note.slice(0,20)+(ev.note.length>20?'…':'')+'」';
+  if(sessionAway && ev.key==='idle') line=pick(AWAY_LOCAL[(role&&role.voice)]||AWAY_LOCAL.shy);
   const v=voiceOf(role), ticks=role.catchphrase?[role.catchphrase]:(v.tails||[]);
   if(ticks.length && Math.random()<0.45) line+=' '+pick(ticks);
   return line;
@@ -5451,11 +5610,18 @@ async function proactiveFor(roleId, ev){
   let text=null;
   if(state.api.key){
     // 内部提示不写进聊天记录；模型会读到 dayContext() 里的日期/节日/小记
-    const hint = ev.strong
+    const away=awayHint();
+    const hint = (ev.strong
       ? '（她还没发消息。请按你的人设与今天的日期、节日或她的小记，主动发一条简短中文消息给她；今天是特殊日子就自然祝福，不要罗列日期信息，不要提"系统提示"）'
-      : '（现在是'+TIME_WORD[timeOfDay()]+'。她还没发消息。请按你的人设主动发一条简短中文消息给她，像忽然想到她那样，带一点这个时段的感觉，不要提"系统提示"）';
-    text = await apiReply(hint, role, roleId, null);
+      : '（现在是'+TIME_WORD[timeOfDay()]+'。她还没发消息。请按你的人设主动发一条简短中文消息给她，像忽然想到她那样，带一点这个时段的感觉，不要提"系统提示"）')
+      + (away ? '（'+away+'）' : '');
+    text = await apiReply(hint, role, roleId, null, null, [], {kind:'proactive'});
     if(text) text = parseApiActions(text).text;
+    if(text && state.opts.lockNotice!==false){
+      const a=sessionAway;
+      state.notice={name:role.name||'他', text:String(text).slice(0,60), t:Date.now(), away:a?a.text:''};
+      save(LS.notice,state.notice); renderLock();
+    }
   }
   if(!text || !text.trim()) text=proactiveLocal(role,ev);
   proactivePush(roleId, text.trim(), ev);
@@ -5605,7 +5771,9 @@ async function tarotApiRead(draw, sp, role){
       body:JSON.stringify({model:state.api.model||API_DEFAULT.model,
         messages:[{role:'system',content:sys},{role:'user',content:user}],temperature:0.8})});
     const data=await res.json();
-    return (data.choices && data.choices[0] && data.choices[0].message.content || '').trim() || null;
+    const out=(data.choices && data.choices[0] && data.choices[0].message.content || '').trim() || '';
+    usageLog('tarot',(sys+JSON.stringify(user)).length,data,out);
+    return out||null;
   }catch(e){ return null; }
 }
 async function tarotRead(){
@@ -5655,17 +5823,1643 @@ function clearTarotLog(){
 }
 
 /* ============================================================
+   13d. ★ 批次6：状态与通知层（真实状态 / 锁屏通知 / 分享卡 / 用量看板 / 本机文件）
+   ============================================================ */
+
+/* ---------- 6a. 用量流水：本地计数，不进提示词、不查账户 ---------- */
+const USAGE_KIND = {chat:'💬 聊天回复', proactive:'✨ 主动消息', moment:'💬 朋友圈文案/评论',
+  vision:'🖼 识图', group:'👥 群聊', asr:'🎤 语音转写', tarot:'🔮 塔罗解牌',
+  call:'📞 通话剧本', diary:'📔 他的日记', game:'🎮 小游戏',
+  distill:'🧠 记忆沉淀', other:'· 其他'};
+const USAGE_MAX = 4000;
+function usageLog(kind, approxChars, data, outText){
+  try{
+    const u = data && (data.usage||data.usageMetadata) || null;
+    let pin=null, pout=null;
+    if(u){
+      pin = u.prompt_tokens!=null ? u.prompt_tokens : (u.input_tokens!=null?u.input_tokens:u.promptTokenCount);
+      pout = u.completion_tokens!=null ? u.completion_tokens : (u.output_tokens!=null?u.output_tokens:u.candidatesTokenCount);
+    }
+    const est = !(pin!=null && pout!=null);
+    const isAsr = (kind==='asr');   // 转写按次/按分钟计费，不是 token，别虚增看板 token 数
+    const rec = {t:Date.now(), kind:kind||'other',
+      in: isAsr ? 0 : (est ? Math.max(1,Math.ceil((approxChars||600)/1.7)) : +pin),
+      out: isAsr ? 0 : (est ? Math.max(1,Math.ceil(String(outText||'').length/1.7)) : +pout),
+      est: isAsr ? false : est};
+    if(!Array.isArray(state.usage)) state.usage=[];
+    state.usage.push(rec);
+    if(state.usage.length>USAGE_MAX) state.usage=state.usage.slice(-USAGE_MAX);
+    save(LS.usage,state.usage);
+  }catch(e){}
+  if($('app-settings') && $('app-settings').classList.contains('active')) renderUsage();
+}
+function usageSum(since){
+  const rows=(state.usage||[]).filter(r=>r.t>=since);
+  let tin=0,tout=0,byKind={},est=0,cost=0;
+  const cfg=state.usageCfg||{}, pi=+cfg.in||0, po=+cfg.out||0, pa=+cfg.asr||0;
+  rows.forEach(r=>{
+    tin+=r.in||0; tout+=r.out||0; if(r.est) est++;
+    byKind[r.kind]=(byKind[r.kind]||0)+1;
+    if(r.kind==='asr') cost+=pa;
+    else cost+=((r.in||0)/1000)*pi + ((r.out||0)/1000)*po;
+  });
+  return {n:rows.length, tin, tout, byKind, est, cost};
+}
+function usageCfgText(){
+  const c=state.usageCfg||{};
+  return (+c.in||0)+' / '+(+c.out||0)+' 元每千 token' + (c.budget?(' · 预算 '+(+c.budget).toFixed(2)+' 元'):'');
+}
+function renderUsage(){
+  const hero=$('usageHero'), br=$('usageBreak'); if(!hero||!br) return;
+  const d=new Date(), day0=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime(),
+        mon0=new Date(d.getFullYear(),d.getMonth(),1).getTime();
+  const day=usageSum(day0), mon=usageSum(mon0);
+  const budget=+(state.usageCfg&&state.usageCfg.budget)||0;
+  const left=budget?Math.max(0,budget-mon.cost):null;
+  const pct=budget?Math.min(100,mon.cost/budget*100):0;
+  hero.innerHTML=`<div class="usage-big">今天约 ¥${day.cost.toFixed(3)} <span style="font-size:11px;font-weight:600;color:var(--sub)">/ 本月约 ¥${mon.cost.toFixed(2)}</span></div>
+    <div class="usage-sub">今天 ${day.n} 次请求 · ${(day.tin+day.tout).toLocaleString('zh-CN')} token（${day.n===0?'还没有请求':(day.est?day.est+' 次是按字数粗估':'都由服务商返回真实 token')}）· 本月 ${mon.n} 次</div>
+    ${budget?`<div class="usage-bar"><i style="width:${pct}%"></i></div><div class="usage-sub">手填预算倒扣后，估算剩余 ¥${left.toFixed(2)}（读不到账户真实余额）</div>`:'<div class="usage-sub">填个预算就能看「估算剩余」；不填只显示花费</div>'}
+    <div class="usage-sub">当前单价：${usageCfgText()}</div>`;
+  const kinds=Object.keys(day.byKind).sort((a,b)=>day.byKind[b]-day.byKind[a]);
+  br.innerHTML = kinds.length
+    ? kinds.map(k=>`<div class="usage-row"><span>${USAGE_KIND[k]||k}</span><b>${day.byKind[k]} 次</b></div>`).join('')
+    : '<div class="usage-row"><span>今天还没有 API 请求</span><b>0 次</b></div>';
+  const st=$('usageStatus'); if(st && !st.textContent.includes('已保存') && !st.textContent.includes('已清空'))
+    st.textContent='单价按你填的服务商公告算；返回 usage 的请求用真实 token，否则粗估，金额是本地估算不是账单。';
+}
+function saveUsageCfg(){
+  state.usageCfg={
+    in:Math.max(0,parseFloat($('ucPriceIn').value)||0),
+    out:Math.max(0,parseFloat($('ucPriceOut').value)||0),
+    asr:Math.max(0,parseFloat($('ucPriceAsr').value)||0),
+    budget:Math.max(0,parseFloat($('ucBudget').value)||0)};
+  save(LS.usagecfg,state.usageCfg);
+  $('usageStatus').textContent='已保存：'+usageCfgText()+'；看板会按刷新后的单价重算。';
+  renderUsage();
+}
+function clearUsage(){
+  if(!confirm('清空本机的请求计数？（不影响聊天、存档和 API 配置）')) return;
+  state.usage=[]; save(LS.usage,[]);
+  $('usageStatus').textContent='已清空本地计数';
+  renderUsage();
+}
+/* ---------- 6b. 真实电量 / 网络 / 关于本机 ---------- */
+let batteryObj=null;
+function applyRealSignal(){
+  const bars=document.querySelectorAll('.statusbar .signal i, .lock-status .signal i');
+  const conn=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+  const type=conn&&conn.effectiveType;
+  let n=4;
+  if(!navigator.onLine) n=0;
+  else if(type==='slow-2g') n=1;
+  else if(type==='2g') n=2;
+  else if(type==='3g') n=3;
+  bars.forEach((el,i)=>{ el.style.opacity = i<n?'.8':'.16'; });
+  const off=$('sbOffline'); if(off) off.style.display=navigator.onLine?'none':'inline';
+}
+function applyRealBattery(){
+  const b=batteryObj;
+  const pct=$('sbPct'), ch=$('sbCharging');
+  const fills=document.querySelectorAll('.battery-fill'), shells=document.querySelectorAll('.battery');
+  if(!b){ if(pct) pct.textContent=''; if(ch) ch.style.display='none';
+    fills.forEach(f=>f.style.width='78%'); shells.forEach(s=>s.classList.remove('real','charging')); return; }
+  const v=Math.round(b.level*100);
+  fills.forEach(f=>f.style.width=v+'%');
+  shells.forEach(s=>{ s.classList.add('real'); s.classList.toggle('charging',!!b.charging); });
+  if(pct) pct.textContent=v+'%';
+  if(ch) ch.style.display=b.charging?'inline':'none';
+}
+function initRealStatus(){
+  applyRealSignal(); applyRealBattery();
+  window.addEventListener('online',applyRealSignal);
+  window.addEventListener('offline',applyRealSignal);
+  const conn=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+  if(conn && conn.addEventListener) conn.addEventListener('change',applyRealSignal);
+  if(navigator.getBattery){
+    navigator.getBattery().then(b=>{
+      batteryObj=b; applyRealBattery();
+      ['levelchange','chargingchange'].forEach(ev=>b.addEventListener(ev,()=>{applyRealBattery();if($('devInfo'))renderDeviceInfo();}));
+    }).catch(()=>{});
+  }
+}
+function deviceLines(){
+  const b=batteryObj, conn=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+  const bat=b ? (Math.round(b.level*100)+'%'+(b.charging?'（充电中 ⚡）':'')) : '读不到（iOS Safari / Firefox 常见），状态栏是示意值';
+  const net=(navigator.onLine?'在线':'离线')+(conn&&conn.effectiveType?(' · '+conn.effectiveType.toUpperCase()):' · 网络类型读不到');
+  return ['屏幕：'+screen.width+'×'+screen.height+' · 像素比 '+(window.devicePixelRatio||1),
+    '语言：'+(navigator.language||'未知')+' · 时区：'+Intl.DateTimeFormat().resolvedOptions().timeZone,
+    '逻辑核心：'+(navigator.hardwareConcurrency||'读不到')+' · 粗略内存档：'+(navigator.deviceMemory?navigator.deviceMemory+' GB':'读不到'),
+    '电量：'+bat, '网络：'+net];
+}
+function renderDeviceInfo(){
+  const el=$('devInfo'); if(!el) return;
+  el.innerHTML=deviceLines().map(x=>'· '+esc(x)).join('<br>');
+  applyRealBattery(); applyRealSignal();
+  if($('ucPriceIn') && document.activeElement!==$('ucPriceIn')){
+    const c=state.usageCfg||{};
+    $('ucPriceIn').value=c.in||''; $('ucPriceOut').value=c.out||'';
+    $('ucPriceAsr').value=c.asr||''; $('ucBudget').value=c.budget||'';
+  }
+}
+function shareDeviceInfo(){
+  const txt='[分享 关于本机] '+deviceLines().join('；');
+  openApp('chat');
+  $('chatInput').value=txt; syncChatFoot();
+  $('chatInput').focus();
+  setSaveStatus('已把本机状态填进输入框，点发送他才按人设接一句（不多发请求）');
+}
+/* ---------- 6c. 最后活跃时间 / 锁屏通知 / 离开多久 ---------- */
+let _lastTouch=0;
+function touchActive(force){
+  const t=Date.now();
+  if(!force && t-_lastTouch<5000) return;
+  _lastTouch=t; state.lastActive=t; save(LS.lastactive,t);
+}
+function awayInfo(){
+  const t=+state.lastActive||0, ms=Date.now()-t;
+  if(!t || ms<2*60000 || ms>30*86400000) return null;
+  const mins=Math.round(ms/60000), h=Math.floor(mins/60), m=mins%60;
+  return {mins, text: h?('离开了约 '+h+' 小时'+(m?' ' + m +' 分':'')):('离开了约 '+mins+' 分钟')};
+}
+/* 开门那一刻算一次并留在本次会话，之后 touchActive 更新活跃时间也不会把它冲掉 */
+let sessionAway=null;
+function awayHint(){
+  const a=sessionAway;
+  return a ? ('她刚刚'+a.text+'，现在回来了；可以很自然地带一点「回来啦」的语气，别生硬报时长、别提"系统记录"') : '';
+}
+const AWAY_LOCAL = {
+  shy:['…你回来了。','刚还在想你是不是忙去了。'], cool:['回来了。','嗯，你在了。'],
+  sun:['你回来啦！我等了好一会儿～','终于来啦！'],
+  tsun:['…还知道回来啊。','哼，走那么久。'],
+  gentle:['回来了就好，慢慢来。','一直在，先坐会儿。'],
+  playful:['哟，舍得回来啦？','走了那么久，欠我一句～']
+};
+/* 锁屏卡：本地按说话风格生成一句，0 请求；开门后的主动消息会回写最新一句 */
+function makeNotice(){
+  const r=curRole(), a=sessionAway;
+  const pool=(AWAY_LOCAL[(r&&r.voice)]||AWAY_LOCAL.shy);
+  let line = a ? pick(pool) : pick(IDLE_BY_TIME[timeOfDay()]||DAY_LINES.idle);
+  const v=voiceOf(r), ticks=r.catchphrase?[r.catchphrase]:(v.tails||[]);
+  if(ticks.length && Math.random()<0.35) line+=' '+pick(ticks);
+  const n={name:(r&&r.name)||'他', text:line, t:Date.now(), away:a?a.text:''};
+  state.notice=n; save(LS.notice,n);
+  return n;
+}
+function openNoticeChat(){
+  if(state.opts.lockNotice!==false && state.notice){
+    unlock(); setTimeout(()=>{ openApp('chat'); showChatView(); clearUnread(state.cur); },260);
+  }else{
+    unlock(); setTimeout(()=>openApp('calendar'),260);
+  }
+}
+/* ---------- 6d. 分享卡片 ---------- */
+function shareDomain(u){
+  try{ return new URL(u).hostname.replace(/^www\./,''); }catch(e){ return '链接'; }
+}
+function shareBubbleHTML(m){
+  const u=String(m.url||''), src=esc(m.src||'网页'), note=esc(m.note||'');
+  return `<div class="bubble share" onclick="openShare(${esc(JSON.stringify(u))})">
+    <div class="share-top"><span>🔗 ${src}</span><span>↗</span></div>
+    <div class="share-t">${note||'分享给你一个链接'}</div>
+    <div class="share-url">${esc(shareDomain(u)||'')}</div></div>`;
+}
+function openShare(u){
+  if(!u){ alert('这条分享没有链接'); return; }
+  if(!/^https?:\/\//i.test(u)){ alert('这条链接不是 http/https 网址，出于安全没有打开'); return; }
+  window.open(u,'_blank','noopener,noreferrer');
+}
+function sendShare(){
+  const u=($('shareUrl').value||'').trim();
+  if(!u){ alert('先贴一个链接'); return; }
+  if(!/^https?:\/\//i.test(u)){ alert('请贴完整的 http/https 网址（其他协议出于安全不收）'); return; }
+  const msg={who:'me', type:'share', url:u.slice(0,500), src:$('shareSrc').value,
+             note:($('shareNote').value||'').trim().slice(0,120), t:Date.now()};
+  chatsFor(state.cur).push(msg); saveChats(); renderChat(); closeChatPanel();
+  $('shareUrl').value=''; $('shareNote').value='';
+  queueTextReply('[分享 '+msg.src+'：'+shareDomain(u)+'] '+(msg.note||''), msg);
+}
+function initStatusLayer(){
+  sessionAway=awayInfo();                 // 开门这一刻算「离开了多久」，之后活跃了也不冲掉
+  touchActive();
+  if(state.opts.lockNotice!==false && (!state.notice || (Date.now()-(state.notice.t||0))>30*60000)) makeNotice();
+  initRealStatus();
+  ['pointerdown','keydown','touchstart'].forEach(ev=>
+    document.addEventListener(ev,()=>touchActive(),{passive:true}));
+  // 关页面/切后台时补记一次，下次打开才能算准
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) touchActive(true); });
+}
+/* ---------- 6e. 本机文件清单 ---------- */
+function fmtSize(n){
+  n=+n||0;
+  return n>=1048576 ? (n/1048576).toFixed(1)+' MB' : (n>=1024 ? (n/1024).toFixed(0)+' KB' : n+' B');
+}
+function imgRecLabel(k){
+  if(k==='wallpaper') return '手机壁纸';
+  if(k==='chatbg') return '全局聊天背景';
+  if(/^avatar_/.test(k)) return '角色头像';
+  if(/^portrait_/.test(k)) return '角色立绘';
+  if(/^rolebg_/.test(k)) return '角色专属背景';
+  if(/^photo_|^momentimg_|^chatimg_|^memimg_|^giftimg_|^iconimg_|^groupbg_/.test(k)) return '照片 / 配图';
+  if(/^voice_/.test(k)) return '语音';
+  return '本机图片';
+}
+async function renderLocalFiles(){
+  const box=$('fileGroups'); if(!box) return;
+  box.innerHTML='<div class="hint">读取本机文件中…</div>';
+  let imgs=[],stks=[],songs=[],novels=[];
+  try{ [imgs,stks,songs,novels]=await Promise.all([
+    imgAll().catch(()=>[]), stkAll().catch(()=>[]), idbAll().catch(()=>[]), novelAll().catch(()=>[])
+  ]); }catch(e){}
+  const groups=[
+    {id:'img', name:'🖼 图片 / 背景 / 照片 / 语音', list:(imgs||[]).map(r=>({k:r.key, label:imgRecLabel(r.key), size:(r.blob&&r.blob.size)||0}))},
+    {id:'stk', name:'😊 自定义表情包', list:(stks||[]).map(r=>({k:r.key, label:'表情', size:(r.blob&&r.blob.size)||0}))},
+    {id:'song',name:'🎵 我的音乐', list:(songs||[]).map(r=>({k:r.id, label:r.title||r.name||'歌曲', size:(r.blob&&r.blob.size)||0}))},
+    {id:'novel',name:'📖 小说正文', list:(novels||[]).map(r=>({k:r.id, label:r.name||'小说', size:String(r.text||'').length}))}
+  ];
+  let total=0; groups.forEach(g=>g.list.forEach(x=>total+=x.size));
+  $('fileTotal').textContent='共 '+groups.reduce((a,g)=>a+g.list.length,0)+' 项 · 约 '+fmtSize(total);
+  box.innerHTML=groups.map(g=>`
+    <div class="file-group">
+      <div class="file-head"><span>${g.name} <span class="hint">${g.list.length} 项 · ${fmtSize(g.list.reduce((a,x)=>a+x.size,0))}</span></span>
+        ${g.list.length?`<button class="btn ghost mini" onclick="clearFileGroup('${g.id}')">清空</button>`:''}</div>
+      <div class="file-list">${g.list.length?g.list.map(x=>`<div class="file-item"><span class="fi-n">${esc(String(x.label).slice(0,26))} <span style="opacity:.7">${esc(String(x.k).slice(0,22))}</span></span><span>${fmtSize(x.size)}</span><button onclick="delFile('${g.id}','${esc(String(x.k))}')">✕</button></div>`).join(''):'<div class="hint" style="margin:2px 0">（空）</div>'}</div>
+    </div>`).join('');
+}
+async function delFile(gid,k){
+  if(!confirm('从本机删掉这一项？正在被引用的地方会显示不出图。')) return;
+  try{
+    if(gid==='img'){ await imgDel(k); const u=state.images[k]; if(u&&u.startsWith('blob:'))URL.revokeObjectURL(u); delete state.images[k]; }
+    if(gid==='stk'){ await stkDel(k); const u=state.stickerImgs[k]; if(u&&u.startsWith('blob:'))URL.revokeObjectURL(u); delete state.stickerImgs[k]; }
+    if(gid==='song'){ await idbDel(k); }
+    if(gid==='novel'){ await novelTx('readwrite',st=>st.delete(k)); }
+  }catch(e){}
+  renderLocalFiles();
+  if(gid==='img'||gid==='stk') refreshImagesUI && refreshImagesUI();
+}
+async function clearFileGroup(gid){
+  if(!confirm('清空这一组的全部本机文件？')) return;
+  try{
+    if(gid==='img'){ await imgTx('readwrite',st=>st.clear()); Object.keys(state.images).forEach(k=>{const u=state.images[k];if(u&&u.startsWith('blob:'))URL.revokeObjectURL(u);delete state.images[k];}); }
+    if(gid==='stk'){ await stkTx('readwrite',st=>st.clear()); Object.keys(state.stickerImgs).forEach(k=>{const u=state.stickerImgs[k];if(u&&u.startsWith('blob:'))URL.revokeObjectURL(u);delete state.stickerImgs[k];}); }
+    if(gid==='song') await idbClear();
+    if(gid==='novel'){ await novelTx('readwrite',st=>st.clear()); state.novels=[];save(LS.novels,[]);state.curNovel='';save(LS.curnovel,''); }
+  }catch(e){}
+  renderLocalFiles();
+  if(gid==='img'||gid==='stk') refreshImagesUI && refreshImagesUI();
+}
+
+/* ============================================================
+   13e. ★ 批次7：假来电 / 通话页 / 通讯录拨号 / 他的日记
+   不拨真号、不后台常驻；开场剧本 1 次请求，之后她每说一句 1 次（按住说话另 1 次转写）；一次通话句数额度可调（默认 6，可不限），本地模拟不计入
+   ============================================================ */
+function fmtDur(s){
+  s=Math.max(0,Math.floor(+s||0));
+  const m=Math.floor(s/60);
+  return m ? (m+'分'+(s%60?two(s%60)+'秒':'')) : (s+'秒');
+}
+function fmtClock(s){ s=Math.max(0,Math.floor(+s||0)); return two(Math.floor(s/60))+':'+two(s%60); }
+function ringOnce(){
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+    const ac=new AC();
+    [0,.42].forEach(t=>{
+      const o=ac.createOscillator(), g=ac.createGain();
+      o.type='sine'; o.frequency.value=660; g.gain.setValueAtTime(.0001,ac.currentTime+t);
+      g.gain.exponentialRampToValueAtTime(.12,ac.currentTime+t+.03);
+      g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+t+.3);
+      o.connect(g); g.connect(ac.destination); o.start(ac.currentTime+t); o.stop(ac.currentTime+t+.32);
+    });
+    setTimeout(()=>{ try{ ac.close(); }catch(e){} },1100);
+  }catch(e){}
+}
+function startCall(rid, video){
+  const r=state.roles.find(x=>x.id===rid); if(!r) return;
+  if(callNow) hangupCall();
+  state.cur=rid; save(LS.cur,rid); ensureGreeting(rid);
+  callNow={rid, video:!!video, phase:'incoming', lines:[], source:'', timers:[], tick:null, start:0, stream:null, camUrl:''};
+  $('callIncoming').style.display='flex'; $('callActive').style.display='none';
+  $('callFace').innerHTML=avatarHTML(r,132);
+  $('callName').textContent=r.name||'他';
+  $('callState').innerHTML='<span class="call-ring"></span>'+(video?'视频通话邀请':'语音来电');
+  $('callSrc').textContent='纯前端模拟 · 不拨真号 · 接通后可说话';
+  $('callView').classList.add('on');
+  $('callLogView').classList.remove('on');
+  ringOnce();
+}
+function noticeCallBack(){ unlock(); setTimeout(()=>startCall(state.cur,false),520); }  // 等锁屏上滑动画走完，来电页才不被半透明锁屏盖住
+function renderCallActive(){
+  if(!callNow) return;
+  const r=state.roles.find(x=>x.id===callNow.rid)||state.roles[0];
+  $('callIncoming').style.display='none'; $('callActive').style.display='flex';
+  $('callBig').innerHTML=portraitHTML(r,220);
+  $('callName2').textContent=r.name||'他';
+  $('callTimer').textContent='00:00';
+  $('callLines').innerHTML=''; $('callSub').style.display='none';
+  $('callInput').style.display='none'; $('callInput').value='';
+  $('callSendBtn').style.display='none'; $('callTalkBtn').style.display='';
+  $('callTalkBtn').classList.remove('rec'); $('callTalkBtn').textContent='🎤 按住说话';
+  $('callTypeBtn').textContent='⌨️';
+  $('callMute').classList.remove('on'); $('callSpeaker').classList.remove('on');
+  $('callCamTools').style.display=callNow.video?'flex':'none';
+  $('callCamBox').style.display='none';
+  callNow.dialog=[]; callNow.myTurns=0; callNow.busy=false;
+  $('callCost').textContent='你说一句 ≈ 1 次请求（按住说话再多一次转写）· '+callTurnLimitText(callMaxTurns());
+  $('callSrc').textContent='正在生成通话台词…';
+}
+function toggleCallUi(k){
+  const el=$(k==='mute'?'callMute':'callSpeaker'); if(!el) return;
+  el.classList.toggle('on');
+}
+const CALL_LOCAL = {
+  shy:['（轻轻吸了口气）…喂，听得到吗。','嗯，我在。','今天…有没有好好吃饭。','不急，你慢慢说，我听着。'],
+  cool:['喂。','嗯，在。','别站风口。','说完了？我在听。'],
+  sun:['喂喂！听到啦～','今天有没有什么好玩的！','（凑近了点）你那边好安静呀～','我这边一直有空，随时都能讲。'],
+  tsun:['…喂，才不是特意打的。','哼，接得倒挺快。','别误会，就是顺手。','要挂就挂吧…我又不拦你。'],
+  gentle:['喂，慢慢来，不用急。','嗯，我在这儿。','今天累不累，先坐下来。','想说什么都可以，我不赶时间。'],
+  playful:['喂～猜猜我是谁？','（笑了一声）声音听起来不太精神哦。','说吧，今天又有什么要我猜的？','别急着挂，话还没说完呢～']
+};
+function localCallLines(role){ return (CALL_LOCAL[(role&&role.voice)]||CALL_LOCAL.shy).slice(); }
+async function callScript(role, video){
+  if(state.api.key && state.opts.callApi!==false){
+    const extra='你正在和她'+(video?'视频':'语音')+'通话。请完全用这个角色的人设、说话风格、口癖和你们的关系，写一小段通话里你会依次说的话：输出 3~4 行，每行一句，用换行分隔，不要编号、不要旁白、不要解释任务、不要出现动作标记、不要提 AI。';
+    const hint='（写这次'+(video?'视频':'语音')+'通话里你会说的 3~4 句话，一行一句，换行分隔）';
+    const out=await apiText(extra,hint,role,null,'call');
+    if(out){
+      const lines=String(out).replace(/\[\[[\s\S]*?\]\]/g,'').split(/\n+/)
+        .map(x=>x.replace(/^\s*[-•*\d.、)]+\s*/,'').trim()).filter(Boolean).slice(0,5);
+      if(lines.length) return {lines:lines.map(x=>x.slice(0,80)), source:'AI 剧本'};
+    }
+  }
+  return {lines:localCallLines(role), source:'本地模拟'};
+}
+async function answerCall(){
+  if(!callNow || callNow.phase!=='incoming') return;
+  callNow.phase='active'; callNow.start=Date.now();
+  renderCallActive();
+  callNow.tick=setInterval(()=>{
+    if(callNow && callNow.phase==='active') $('callTimer').textContent=fmtClock((Date.now()-callNow.start)/1000);
+  },1000);
+  const r=state.roles.find(x=>x.id===callNow.rid)||state.roles[0];
+  const s=await callScript(r,callNow.video);
+  if(!callNow || callNow.phase!=='active') return;   // 等剧本时挂断了，就别再落字幕
+  callNow.lines=s.lines; callNow.source=s.source;
+  $('callSrc').textContent=s.source==='AI 剧本'?'AI 剧本 · 一次请求':'本地模拟 · 本地话术';
+  let delay=850;
+  s.lines.forEach(line=>{
+    const id=setTimeout(()=>{
+      if(callNow && callNow.phase==='active') callPushLine('role',line,r.name||'他');
+    },delay);
+    callNow.timers.push(id); delay+=2600;
+  });
+}
+/* ---------- 通话里的来回对话 ---------- */
+/* ★ 一次通话里「我说一句」的上限可调：0 = 不限。只数接了 API 的真接话，本地模拟不计入 */
+const CALL_TURN_CHOICES = [
+  {n:6,  d:'6 句（默认，够一次短通话）'},
+  {n:12, d:'12 句'},
+  {n:20, d:'20 句'},
+  {n:0,  d:'不限（想聊多久聊多久）'}
+];
+function callMaxTurns(){
+  const sel=$('callTurnSel');
+  const raw = (sel && sel.value!=='') ? parseInt(sel.value,10) : parseInt(state.opts&&state.opts.callMaxTurns,10);
+  return [0,6,12,20].includes(raw) ? raw : 6;
+}
+function callTurnLimitText(n){
+  return n===0 ? '不限句数' : ('这次最多 '+n+' 句');
+}
+function renderCallTurnHint(){
+  const el=$('callTurnHint'); if(!el) return;
+  const n=callMaxTurns();
+  el.textContent = n===0
+    ? '不限句数：想聊多久聊多久，仍然是你说一句才一次请求，不后台偷跑；本地模拟依旧 0 请求。'
+    : ('当前一次最多 '+n+' 句，说满挂断重打即清零（默认 6 句只是怕一次通话挂太久）。本地模拟不花请求，也不计入这个额度。');
+}
+const CALL_REPLY_LOCAL = {
+  shy:['…嗯，我在听。','（轻轻点头）好。','真的吗…你说。','别急，慢慢讲。'],
+  cool:['嗯。','知道了。','继续。','我在。'],
+  sun:['真的吗！','哇，然后呢～','我听着呢！','好呀好呀～'],
+  tsun:['哼，我听着呢。','才没有在意。','…说下去。','就你话多。'],
+  gentle:['嗯，慢慢来。','我记下了。','别急，我在。','说得对。'],
+  playful:['哦？然后呢～','这句我记下了。','猜你还有下半句。','说得认真起来了？']
+};
+function callPushLine(who, text, name){
+  if(!callNow || callNow.phase!=='active') return;
+  callNow.dialog.push({who, text:String(text||'').slice(0,200)});
+  if(callNow.dialog.length>40) callNow.dialog=callNow.dialog.slice(-40);
+  renderCallLines(name);
+}
+function renderCallLines(name){
+  const box=$('callLines'); if(!box || !callNow) return;
+  const r=state.roles.find(x=>x.id===callNow.rid)||state.roles[0];
+  box.innerHTML=callNow.dialog.slice(-8).map(d=>
+    `<div class="cl-line ${d.who==='me'?'me':''}"><span class="cl-w">${esc(d.who==='me'?'我':(name||r.name||'他'))}</span>${esc(d.text)}</div>`).join('');
+  box.scrollTop=box.scrollHeight;
+}
+function callClearOpening(){
+  if(!callNow) return;
+  (callNow.timers||[]).forEach(t=>clearTimeout(t));
+  callNow.timers=[];
+}
+function callToggleType(){
+  const inp=$('callInput'), type=$('callTypeBtn'), talk=$('callTalkBtn'), send=$('callSendBtn');
+  const on=inp.style.display==='none';
+  inp.style.display=on?'block':'none'; send.style.display=on?'block':'none';
+  talk.style.display=on?'none':''; type.textContent=on?'🎤':'⌨️';
+  if(on) inp.focus();
+}
+function callSendText(){
+  const t=($('callInput').value||'').trim();
+  if(!t) return;
+  $('callInput').value='';
+  callSay(t,'text');
+}
+async function callSay(text, from){
+  if(!callNow || callNow.phase!=='active' || callNow.busy) return;
+  const useApi = !!(state.api.key && state.opts.callApi!==false);
+  const max = callMaxTurns();
+  /* 只封顶「真的发请求」的接话；本地模拟不花 token，不该占额度也不被拦 */
+  if(useApi && max>0 && callNow.myTurns>=max){
+    $('callCost').textContent='这次通话你说满 '+max+' 句啦，挂断再打、或在设置里调高档位';
+    return;
+  }
+  const r=state.roles.find(x=>x.id===callNow.rid)||state.roles[0];
+  if(useApi) callNow.myTurns++;
+  callNow.busy=true;
+  callClearOpening();                       // 你一开口，剩下的开场白就不播了，免得串
+  callPushLine('me',text,r.name||'他');
+  $('callSrc').textContent='正在听你说话…';
+  let reply=null;
+  if(useApi){
+    const extra='你正在和她'+(callNow.video?'视频':'语音')+'通话。她刚说了下面这句话：请用这个角色的人设、说话风格、口癖和你们的关系，回一两句口语化中文，像真的在通话里接话，别写成段落、别解释任务、别用动作标记、别提 AI。';
+    reply=await apiText(extra,'（她在通话里说：'+text.slice(0,160)+'）',r,null,'call');
+    if(reply) reply=String(reply).replace(/\[\[[\s\S]*?\]\]/g,'').trim().slice(0,160);
+  }
+  if(!callNow || callNow.phase!=='active') return;  // 等回复时挂断了
+  if(reply){
+    callPushLine('role',reply,r.name||'他');
+    $('callSrc').textContent='AI 接话 · 每说一句 1 次请求';
+  }else{
+    callPushLine('role',pick(CALL_REPLY_LOCAL[(r&&r.voice)]||CALL_REPLY_LOCAL.shy),r.name||'他');
+    $('callSrc').textContent='本地模拟 · 按他的说话风格接一句';
+  }
+  callNow.busy=false;
+  const n=callNow.myTurns, mx=callMaxTurns();
+  $('callCost').textContent = useApi
+    ? ('你说一句 ≈ 1 次请求 · 这次已说 '+n+' 句'+(mx>0?('（'+callTurnLimitText(mx)+'）'):'（不限句数）'))
+    : '本地模拟 · 0 请求，也不计入句数额度';
+}
+/* 按住说话：独立录音，不碰聊天的 mediaView；松开走已有转写接口 */
+async function callTalkStart(){
+  if(!callNow || callNow.phase!=='active' || callNow.busy) return;
+  const ok = location.protocol==='https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder || !ok){
+    $('callSrc').textContent='这里用不了麦克风；点 ⌨️ 打字说一句也行'; return;
+  }
+  if(!state.api.key || state.opts.voiceASR===false){
+    $('callSrc').textContent='没开语音转写，点 ⌨️ 打字说一句就行'; return;
+  }
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true});
+    if(!callNow || callNow.phase!=='active'){ st.getTracks().forEach(t=>t.stop()); return; }
+    const types=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'];
+    const mt=types.find(t=>MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
+    const rec=mt?new MediaRecorder(st,{mimeType:mt}):new MediaRecorder(st);
+    callNow.talkStream=st; callNow.talkRec=rec; callNow.talkChunks=[];
+    rec.ondataavailable=e=>{ if(e.data && e.data.size) callNow.talkChunks.push(e.data); };
+    rec.onstop=()=>callTalkFinish();
+    rec.start();
+    $('callTalkBtn').classList.add('rec'); $('callTalkBtn').textContent='🔴 松开结束';
+  }catch(e){ $('callSrc').textContent='麦克风没授权，点 ⌨️ 打字说一句也行'; }
+}
+function callTalkStop(){
+  if(callNow && callNow.talkRec && callNow.talkRec.state==='recording'){ try{ callNow.talkRec.stop(); }catch(e){} }
+}
+function stopTalk(){
+  if(!callNow) return;
+  if(callNow.talkStream){ try{ callNow.talkStream.getTracks().forEach(t=>t.stop()); }catch(e){} }
+  callNow.talkStream=null; callNow.talkRec=null; callNow.talkChunks=[];
+  const b=$('callTalkBtn'); if(b){ b.classList.remove('rec'); b.textContent='🎤 按住说话'; }
+}
+async function callTalkFinish(){
+  if(!callNow || callNow.phase!=='active'){ stopTalk(); return; }
+  const chunks=callNow.talkChunks.slice(), type=(callNow.talkRec&&callNow.talkRec.mimeType)||'audio/webm';
+  stopTalk();
+  if(!chunks.length) return;
+  $('callSrc').textContent='正在把你说的话转成文字…（额外一次转写请求）';
+  const txt=await asrTranscribe(new Blob(chunks,{type}));
+  if(!callNow || callNow.phase!=='active') return;
+  if(txt) callSay(txt,'voice');
+  else $('callSrc').textContent='没转写出来，点 ⌨️ 打字说一句也行';
+}
+(function bindCallTalk(){
+  const b=document.getElementById('callTalkBtn'); if(!b) return;
+  b.addEventListener('pointerdown',e=>{ e.preventDefault(); b.setPointerCapture(e.pointerId); callTalkStart(); });
+  b.addEventListener('pointerup',e=>{ e.preventDefault(); callTalkStop(); });
+  b.addEventListener('pointercancel',()=>callTalkStop());
+})();
+/* ---------- 来电：滑动接听 / 滑动挂断 ---------- */
+function bindCallSlide(){
+  /* 整组控件居中：圆钮上朝箭头方向拖 ≥36px 触发，点一下也触发（防拖不动） */
+  [['knobOk','ok'],['knobNo','no']].forEach(([kid,dir])=>{
+    const knob=document.getElementById(kid);
+    if(!knob||knob.dataset.bound) return;
+    knob.dataset.bound='1';
+    let sx=0, dx=0, moving=false;
+    const cap=40;   // 拖动时圆钮最多跟手 40px，不跑出控件组
+    knob.addEventListener('pointerdown',e=>{
+      e.preventDefault(); moving=true; sx=e.clientX; dx=0;
+      knob.setPointerCapture(e.pointerId);
+    });
+    knob.addEventListener('pointermove',e=>{
+      if(!moving) return;
+      dx=e.clientX-sx;
+      const v=dir==='ok'?Math.max(0,Math.min(cap,dx)):Math.min(0,Math.max(-cap,dx));
+      knob.style.transform='translateX('+v+'px)';
+    });
+    const done=e=>{
+      if(!moving) return; moving=false;
+      const d=(typeof e.clientX==='number')?e.clientX-sx:dx;
+      knob.style.transform='';
+      const tapped=Math.abs(d)<8;
+      const pass=dir==='ok' ? d>=36 : d<=-36;
+      if(pass||tapped){ dir==='ok'?answerCall():hangupCall(); }
+    };
+    knob.addEventListener('pointerup',done);
+    knob.addEventListener('pointercancel',()=>{ moving=false; knob.style.transform=''; });
+  });
+}
+function stopCam(){
+  if(!callNow) return;
+  if(callNow.stream){ try{ callNow.stream.getTracks().forEach(t=>t.stop()); }catch(e){} callNow.stream=null; }
+  if(callNow.camUrl){ try{ URL.revokeObjectURL(callNow.camUrl); }catch(e){} callNow.camUrl=''; }
+  const inner=$('callCamInner'); if(inner) inner.innerHTML='';
+}
+function showCamBox(tag){
+  const box=$('callCamBox'); if(!box) return;
+  box.style.display='block'; box.style.right='12px'; box.style.left='auto'; box.style.top='58px';
+  $('callCamTag').textContent=tag||'';
+}
+async function callCamLive(){
+  if(!callNow || callNow.phase!=='active') return;
+  const ok = location.protocol==='https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !ok){
+    $('callCamTag').textContent='';
+    $('callSub').textContent='（这里不是 https，摄像头用不了；可以点「🖼 选张图」当静态小窗）';
+    return;
+  }
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+    if(!callNow || callNow.phase!=='active'){ st.getTracks().forEach(t=>t.stop()); return; }
+    stopCam(); callNow.stream=st;
+    const v=document.createElement('video'); v.autoplay=true; v.muted=true; v.playsInline=true;
+    v.setAttribute('playsinline',''); v.srcObject=st;
+    $('callCamInner').appendChild(v); showCamBox('实时 · 只在本机');
+  }catch(e){
+    $('callSub').textContent='（摄像头没授权或不可用，点「🖼 选张图」可以用静态小窗）';
+  }
+}
+function callCamPick(input){
+  const f=(input.files||[])[0]; input.value='';
+  if(!f || !callNow || callNow.phase!=='active') return;
+  if(!/^image\//.test(f.type)){ return; }
+  stopCam();
+  callNow.camUrl=URL.createObjectURL(f);
+  const im=document.createElement('img'); im.src=callNow.camUrl; im.alt='我的小窗';
+  $('callCamInner').appendChild(im); showCamBox('静态图 · 只在本机');
+}
+function callCamOff(){ stopCam(); $('callCamBox').style.display='none'; }
+/* 小窗拖动：纯本机，松手即停，不落盘 */
+(function bindCamDrag(){
+  const box=document.getElementById('callCamBox'); if(!box) return;
+  let dx=0,dy=0,moving=false;
+  box.addEventListener('pointerdown',e=>{
+    moving=true; dx=e.clientX-box.getBoundingClientRect().left; dy=e.clientY-box.getBoundingClientRect().top;
+    box.setPointerCapture(e.pointerId);
+  });
+  box.addEventListener('pointermove',e=>{
+    if(!moving) return;
+    const s=document.getElementById('screen'); if(!s) return;
+    const b=s.getBoundingClientRect(), r=box.getBoundingClientRect();
+    let x=e.clientX-dx-b.left, y=e.clientY-dy-b.top;
+    x=Math.max(0,Math.min(b.width-r.width,x)); y=Math.max(44,Math.min(b.height-40-r.height,y));
+    box.style.left=x+'px'; box.style.top=y+'px'; box.style.right='auto';
+  });
+  box.addEventListener('pointerup',()=>{moving=false;});
+  box.addEventListener('pointercancel',()=>{moving=false;});
+})();
+function hangupCall(){
+  const el=$('callView');
+  if(!callNow){ el.classList.remove('on'); return; }
+  const c=callNow, dur=c.phase==='active'?Math.floor((Date.now()-c.start)/1000):0;
+  if(c.tick) clearInterval(c.tick);
+  (c.timers||[]).forEach(t=>clearTimeout(t));
+  stopCam(); stopTalk();
+  if(c.phase==='active'){
+    const r=state.roles.find(x=>x.id===c.rid)||state.roles[0];
+    const rec={id:'c_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),
+      rid:c.rid, name:r.name||'他', t:Date.now(), dur, video:c.video,
+      lines:(c.lines||[]).slice(), dialog:(c.dialog||[]).slice(),
+      turns:c.myTurns||0, source:c.source||'本地模拟'};
+    state.calls.push(rec);
+    if(state.calls.length>30) state.calls=state.calls.slice(-30);
+    save(LS.calls,state.calls);
+    chatsFor(c.rid).push({who:'me',type:'call',callId:rec.id,dur,video:c.video,t:Date.now()});
+    saveChats();
+    if(state.cur===c.rid && activeApp()==='chat') renderChat();
+  }
+  callNow=null;
+  el.classList.remove('on'); $('callLogView').classList.remove('on');
+  renderCallRecents();
+}
+function openCallLog(cid){
+  const c=(state.calls||[]).find(x=>x.id===cid);
+  if(!c){ alert('这条通话记录已经不在了（最近通话只留 30 条）'); return; }
+  $('callLogView').classList.add('on');
+  $('callLogView').dataset.cid=c.id;
+  $('callLogTitle').textContent=(c.video?'📹 视频':'📞 语音')+'通话 · '+fmtDur(c.dur)+' · '+(c.source==='AI 剧本'?'AI 剧本':'本地模拟');
+  const dlg=(c.dialog||[]).length ? c.dialog : (c.lines||[]).map(l=>({who:'role',text:l}));
+  $('callLogLines').innerHTML=dlg.length
+    ? dlg.map(d=>`<div class="call-log-line ${d.who==='me'?'mine':''}"><b>${esc(d.who==='me'?'我':(c.name||'他'))}：</b>${esc(d.text)}</div>`).join('')
+    : '<div class="hint">这次没有留下字幕（可能刚接通就挂了）</div>';
+}
+function callLogToMemory(){
+  const cid=$('callLogView').dataset.cid;
+  const c=(state.calls||[]).find(x=>x.id===cid); if(!c) return;
+  const dlg=(c.dialog||[]).length ? c.dialog : (c.lines||[]).map(l=>({who:'role',text:l}));
+  const body=dlg.map(d=>(d.who==='me'?'我':c.name||'他')+'：'+d.text).join(' / ').slice(0,420);
+  const text=(c.video?'视频':'语音')+'通话那天：'+(body||'（接通了，但没说几句）');
+  state.memories.unshift({id:'m_'+Date.now(), date:dateKey(new Date(c.t)), text:text.slice(0,500), imgKey:''});
+  save(LS.memories,state.memories);
+  $('callLogView').classList.remove('on');
+  renderUs(); renderDeskWidgets();
+  setSaveStatus('已把这次通话存进「我们的」回忆卡 💌');
+}
+/* ---------- 他的日记 ---------- */
+const DIARY_LOCAL = {
+  shy:['今天她说累了。我没帮上什么，只记下来，明天记得轻一点说话。','…把那句话又看了一遍。还是不太会接话，但没有走神。'],
+  cool:['今天没太多话。她在就好。','记一句：别让她一个人熬太晚。'],
+  sun:['今天跟她讲了好久的话！开心，明天还想讲～','她笑了吧？我猜的，但今天真的很亮。'],
+  tsun:['才不是特意记的，只是顺手写一句。今天她找我说话了，哼。','明天别让她等太久…才不是担心。'],
+  gentle:['今天慢慢聊了几句。她不必急着变好，我在就好。','记下来：下次先问她累不累。'],
+  playful:['今天逗她了一句，也不知道有没有被瞪。挺好。','欠她一句正经话，改天补上～']
+};
+function localDiary(role){
+  let t=pick(DIARY_LOCAL[(role&&role.voice)]||DIARY_LOCAL.shy);
+  const v=voiceOf(role), ticks=role.catchphrase?[role.catchphrase]:(v.tails||[]);
+  if(ticks.length && Math.random()<0.35) t+=' '+pick(ticks);
+  return t;
+}
+function diarySummary(rid){
+  return chatsFor(rid).slice(-12).map(m=>msgDigest(m).slice(0,36)).join(' / ').slice(0,300);
+}
+async function writeDiary(manual, rid){
+  const r=state.roles.find(x=>x.id===(rid||state.cur))||state.roles[0]; if(!r) return;
+  const dk=dateKey(new Date());
+  const exist=(state.hisDiary||[]).findIndex(x=>x.date===dk && x.rid===r.id);
+  if(exist>=0){
+    if(!manual) return;
+    if(!confirm('今天这篇已经写过了，重写会再花一次请求，继续？')) return;
+  }
+  if(manual) setTextStatus('diaryStatus','正在写…');
+  let text=null, source='AI 写的';
+  if(state.api.key){
+    const extra='你正在写今天的日记，是写给自己看的一小段，不是发给她看的消息：请用你的人设、说话风格与口癖，用第一人称写 1~3 句，自然一点，可以提到今天和她聊过的事、今天的日期或天气，别罗列信息、别写标题、别解释任务、别提 AI。';
+    const hint='（写今天的日记。今天和她聊天的短摘要：'+(diarySummary(r.id)||'今天没怎么聊')+'）';
+    text=await apiText(extra,hint,r,null,'diary');
+    if(text) text=String(text).replace(/\[\[[\s\S]*?\]\]/g,'').trim().slice(0,300);
+  }
+  if(!text){ text=localDiary(r); source='本地日记'; }
+  const rec={id:'d_'+Date.now(), date:dk, rid:r.id, name:r.name||'他', text, source, t:Date.now()};
+  if(exist>=0) state.hisDiary[exist]=rec; else state.hisDiary.push(rec);
+  if(state.hisDiary.length>60) state.hisDiary=state.hisDiary.slice(-60);
+  save(LS.hisdiary,state.hisDiary);
+  renderDiary();
+  setTextStatus('diaryStatus',source==='本地日记'?'写好啦（本地日记，没接 API 或请求失败）':'写好啦，收在下面，可存进回忆卡 💌');
+}
+function renderDiary(){
+  const box=$('diaryList'); if(!box) return;
+  const who=$('diaryWho'); if(who) who.textContent='写给：'+(curRole().name||'他');
+  const arr=(state.hisDiary||[]).slice().reverse();
+  box.innerHTML=arr.length ? arr.map(d=>`
+    <div class="diary-card">
+      <div class="diary-head"><b>${esc(d.date)}</b><span>· ${esc(d.name||'他')}</span><span class="diary-src">${esc(d.source||'')}</span></div>
+      <div class="diary-text">${esc(d.text||'')}</div>
+      <div class="diary-btns"><button onclick="diaryToMemory('${d.id}')">💌 存进回忆</button><button onclick="delDiary('${d.id}')">🗑 删掉</button></div>
+    </div>`).join('') : '<div class="hint">还没有他的日记，点「✎ 让他写今天」</div>';
+}
+function diaryToMemory(id){
+  const d=(state.hisDiary||[]).find(x=>x.id===id); if(!d) return;
+  state.memories.unshift({id:'m_'+Date.now(), date:d.date, text:('他的日记：'+String(d.text).slice(0,450)), imgKey:''});
+  save(LS.memories,state.memories); renderUs(); renderDeskWidgets();
+  setSaveStatus('已存进回忆卡 💌');
+}
+function delDiary(id){
+  if(!confirm('删掉这篇日记？')) return;
+  state.hisDiary=(state.hisDiary||[]).filter(x=>x.id!==id);
+  save(LS.hisdiary,state.hisDiary); renderDiary();
+}
+function checkDiaryAuto(){
+  if(!state.opts.diaryAuto) return;
+  if(new Date().getHours()<21) return;   // 夜里才自动写，页面开着才会触发
+  const dk=dateKey(new Date());
+  if((state.hisDiary||[]).some(x=>x.date===dk)) return;   // 同一天不重复
+  writeDiary(false);
+}
+
+/* ============================================================
+   13f. ★ 批次8：🎮 小游戏（2048 / 五子棋 / 掷骰子 / 真心话大冒险）
+   纯前端规则；默认 0 请求。他"陪玩" = 本地棋力 + 按说话风格的话术池，
+   界面写明「不是 AI」。仅两个可选开关会发请求，且严格按次封顶。
+   ============================================================ */
+function saveGames(){ save(LS.games, state.games); }
+function gameOpt(k,v){ state.games[k]=!!v; saveGames(); }
+function gameVoice(){ return (curRole()&&curRole().voice)||'shy'; }
+function gameSay(text){
+  const r=curRole();
+  $('gameFace').innerHTML=avatarHTML(r,26);
+  $('gameWho').textContent=(r&&r.name)||'他';
+  $('gameLine').textContent=String(text||'');
+}
+/* 按说话风格的话术池：只用于本地模拟，绝不假装是 AI */
+const GAME_LINES = {
+  win2048:{shy:['…这、这个数好厉害。','（眼睛亮了一下）你教的？'],cool:['可以。','嗯，破了。'],
+    sun:['哇！新高啦！','好厉害好厉害～'],tsun:['哼，也就还行。','别得意，我看着呢。'],
+    gentle:['很稳，慢慢来就好。','记下来了，这一局很漂亮。'],playful:['哦？认真起来了～','这下我得记一笔。']},
+  gobWin:{shy:['…我、我居然赢了。','承让了。'],cool:['嗯，我赢了。','这局收了。'],
+    sun:['我赢啦！再来一局～','哇，连成五个了！'],tsun:['哼，才不是运气。','别急，还有下局。'],
+    gentle:['这局我占了先，不急。','下盘换你先。'],playful:['被我抓到咯～','五个啦，认输吗？']},
+  gobLose:{shy:['…你下得很好。','我、我再想想。'],cool:['输了。','你赢了。'],
+    sun:['啊——输啦！再来！','你好强呀～'],tsun:['哼，下一局不会了。','别看我，我没事。'],
+    gentle:['这局你赢了，很好。','我陪你再来一盘。'],playful:['哎呀，被将了一军。','这局算你的～']},
+  gobPut:{shy:['…这里。','我下这儿，可以吗。'],cool:['这手。','嗯。'],sun:['这里这里！','我落这儿～'],
+    tsun:['哼，就这。','看好了。'],gentle:['我放这里。','不急，慢慢下。'],playful:['猜我下哪～','这儿～']},
+  diceWin:{shy:['…运气偏了我一点。','（小声）赢了。'],cool:['嗯，我大。','收下了。'],sun:['我赢啦～','手气不错！'],
+    tsun:['哼，骰子向着我。','别不服气。'],gentle:['这次我先了。','下一把换你。'],playful:['哦？我赢了～','要不要再来？']},
+  diceLose:{shy:['…你运气真好。','下次我再掷。'],cool:['你赢。','嗯。'],sun:['哇你大！','再来再来～'],
+    tsun:['哼，运气而已。','下把赢回来。'],gentle:['这把归你。','不急，还有下一把。'],playful:['让让你～','这局你的。']},
+  diceTie:{shy:['…一样啊。','平了。'],cool:['平。','再来。'],sun:['一样！好巧～'],tsun:['哼，平局。','不算不算。'],
+    gentle:['平了，也好。','再掷一次吧。'],playful:['这么有默契？～','平局，重来～']},
+  tmTruth:{shy:['…这个问题，我小声答：想你的时候比较多。','（顿了顿）最怕你不理我。'],
+    cool:['答了：在意。就两个字。','没什么好瞒的。'],sun:['我最开心的是你找我说话！','当然是你啦～'],
+    tsun:['才、才不是要说这个…好吧，有点想你。','哼，问这种。…有。'],
+    gentle:['慢慢答：最舍不得你熬夜。','有的，一直都有。'],playful:['这题我接了～最想偷偷看你。','答案写你手心啦～']},
+  tmDare:{shy:['…做、做到了。（小声）别笑我。','（照做了，耳尖红了）'],cool:['照做。','嗯，完成了。'],
+    sun:['好！我照做啦～','看我的！'],tsun:['哼，做就做。','别以为我不敢。'],
+    gentle:['好，听你的。','照做了，不急。'],playful:['这有什么难～','做完啦，轮到你咯。']}
+};
+function gameLine(key){ return pick((GAME_LINES[key]||{})[gameVoice()] || GAME_LINES[key].shy); }
+
+/* ---------- 面板切换 ---------- */
+const GAME_TABS=[['2048','2048'],['gobang','五子棋'],['dice','掷骰子'],['truth','真心话']];
+function renderGames(){
+  $('gameTabs').innerHTML=GAME_TABS.map(([k,t])=>
+    `<div class="gtab ${state.games.tab===k?'on':''}" onclick="gameTab('${k}')">${t}</div>`).join('');
+  $('g2048Api').checked=!!state.games.recordApi;
+  $('gobApi').checked=!!state.games.gobangApi;
+  gameTab(state.games.tab, true);
+  if(!$('gameLine').textContent || $('gameLine').textContent==='…') gameSay('选个游戏，一起玩会儿吧。');
+}
+function gameTab(k, noSave){
+  if(!GAME_TABS.some(x=>x[0]===k)) k='2048';
+  state.games.tab=k; if(!noSave) saveGames();
+  document.querySelectorAll('.gtab').forEach((e,i)=>e.classList.toggle('on',GAME_TABS[i][0]===k));
+  GAME_TABS.forEach(([id])=>$('gp-'+id).classList.toggle('on',id===k));
+  g2048Init(); g2048Render();
+  gobInit(); gobDraw();
+  renderDice(); gameSayOnce();
+}
+function gameSayOnce(){
+  const r=curRole(); $('gameFace').innerHTML=avatarHTML(r,26); $('gameWho').textContent=r.name||'他';
+}
+
+/* ============================================================
+   1) 2048：本地合并，破纪录才最多点评一句
+   ============================================================ */
+function g2048Empty(){ return [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]; }
+function g2048Init(){
+  const b=state.games.board;
+  if(!Array.isArray(b)||b.length!==16||b.some(v=>typeof v!=='number')){
+    state.games.board=g2048Empty(); state.games.score=0; state.games.beatFlag=false;
+    g2048Add(); g2048Add(); saveGames();
+  }
+}
+function g2048Add(){
+  const b=state.games.board, free=[];
+  b.forEach((v,i)=>{ if(!v) free.push(i); });
+  if(!free.length) return;
+  b[pick(free)]=Math.random()<.9?2:4;
+}
+function g2048New(){
+  state.games.board=g2048Empty(); state.games.score=0; state.games.beatFlag=false;
+  g2048Add(); g2048Add(); saveGames(); g2048Render();
+  gameSay('新的一局，我看着你。');
+}
+function g2048Render(){
+  const b=state.games.board||g2048Empty();
+  $('g2048Board').innerHTML=b.map(v=>
+    `<div class="g2048-cell ${v?'v'+v:''}">${v||''}</div>`).join('');
+  $('g2048Score').textContent=state.games.score||0;
+  $('g2048Best').textContent=state.games.best||0;
+}
+function g2048Line(line){
+  const a=line.filter(v=>v), out=[]; let gain=0;
+  for(let i=0;i<a.length;i++){
+    if(a[i]===a[i+1]){ const v=a[i]*2; out.push(v); gain+=v; i++; }
+    else out.push(a[i]);
+  }
+  while(out.length<4) out.push(0);
+  return {out,gain};
+}
+function g2048Move(dir){
+  const b=state.games.board; if(!Array.isArray(b)||b.length!==16) return;
+  let gain=0, moved=false;
+  for(let k=0;k<4;k++){
+    let idx=[];
+    if(dir==='left'||dir==='right'){
+      for(let j=0;j<4;j++) idx.push(k*4+j);
+      if(dir==='right') idx.reverse();
+    }else{
+      for(let i=0;i<4;i++) idx.push(i*4+k);
+      if(dir==='down') idx.reverse();
+    }
+    const line=idx.map(i=>b[i]), r=g2048Line(line);
+    if(r.gain) gain+=r.gain;
+    r.out.forEach((v,j)=>{ const i=idx[j]; if(b[i]!==v){ b[i]=v; moved=true; } });
+  }
+  if(!moved) return;
+  const oldBest=state.games.best||0;
+  state.games.score=(state.games.score||0)+gain;
+  if(state.games.score>oldBest) state.games.best=state.games.score;
+  g2048Add(); saveGames(); g2048Render();
+  // 一局只点评一次：第一次超过「进这局时的历史最高」
+  if(state.games.score>oldBest && !state.games.beatFlag){
+    state.games.beatFlag=true; saveGames();
+    g2048Record();
+  }
+  if(!g2048CanMove()) gameSay('格子满了…不过这一局很好看。');
+}
+function g2048CanMove(){
+  const b=state.games.board;
+  if(b.some(v=>!v)) return true;
+  for(let i=0;i<16;i++){
+    const x=i%4,y=Math.floor(i/4);
+    if(x<3&&b[i]===b[i+1]) return true;
+    if(y<3&&b[i]===b[i+4]) return true;
+  }
+  return false;
+}
+async function g2048Record(){
+  const local=gameLine('win2048');
+  if(!(state.api.key && state.games.recordApi)){ gameSay(local); return; }
+  const r=curRole();
+  const extra='她刚在 2048 里破了她自己的最高分（'+state.games.score+'）。请用这个角色的人设、说话风格和口癖， 轻轻夸她一句、一两句口语中文，别解释规则、别提 API、别用动作标记。';
+  const out=await apiText(extra,'（她在小游戏里破了纪录，轻轻接一句）',r,null,'game');
+  gameSay(out ? String(out).replace(/\[\[[\s\S]*?\]\]/g,'').trim().slice(0,120) : local);
+}
+(function bind2048Swipe(){
+  const el=document.getElementById('g2048Board'); if(!el||el.dataset.bound) return;
+  el.dataset.bound='1'; let sx=0,sy=0,on=false;
+  el.addEventListener('pointerdown',e=>{ on=true; sx=e.clientX; sy=e.clientY; });
+  el.addEventListener('pointerup',e=>{
+    if(!on) return; on=false;
+    const dx=e.clientX-sx, dy=e.clientY-sy;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<22) return;
+    g2048Move(Math.abs(dx)>Math.abs(dy) ? (dx>0?'right':'left') : (dy>0?'down':'up'));
+  });
+  el.addEventListener('pointercancel',()=>{on=false;});
+})();
+
+/* ============================================================
+   2) 五子棋 15×15：本地启发式棋力，可选「让他真的想一步」
+   ============================================================ */
+const GOB_N=15;
+function gobInit(){
+  const g=state.games.gobang;
+  if(!g || !Array.isArray(g.board) || g.board.length!==GOB_N*GOB_N || !Array.isArray(g.moves)){
+    state.games.gobang={board:new Array(GOB_N*GOB_N).fill(0), moves:[], over:false, winner:0};
+    saveGames();
+  }
+}
+function gobBoard(){ return state.games.gobang.board; }
+function gobDraw(){
+  const cv=$('gobBoard'); if(!cv) return;
+  const rect=cv.getBoundingClientRect(); if(!rect.width) return;
+  const dpr=window.devicePixelRatio||1, W=rect.width;
+  cv.width=Math.round(W*dpr); cv.height=Math.round(W*dpr);
+  const c=cv.getContext('2d'); c.scale(dpr,dpr);
+  const pad=W/32, step=(W-pad*2)/(GOB_N-1);
+  c.fillStyle='#f6dfb8'; c.fillRect(0,0,W,W);
+  c.strokeStyle='rgba(150,110,70,.55)'; c.lineWidth=1;
+  for(let i=0;i<GOB_N;i++){
+    const p=pad+i*step;
+    c.beginPath(); c.moveTo(pad,p); c.lineTo(W-pad,p); c.stroke();
+    c.beginPath(); c.moveTo(p,pad); c.lineTo(p,W-pad); c.stroke();
+  }
+  [[3,3],[11,3],[3,11],[11,11],[7,7]].forEach(([x,y])=>{
+    c.beginPath(); c.arc(pad+x*step,pad+y*step,2.5,0,7); c.fillStyle='rgba(120,85,55,.6)'; c.fill();
+  });
+  const b=gobBoard(), last=state.games.gobang.moves.slice(-1)[0];
+  b.forEach((v,i)=>{
+    if(!v) return;
+    const x=i%GOB_N,y=Math.floor(i/GOB_N), px=pad+x*step, py=pad+y*step, r=step*.42;
+    const g=c.createRadialGradient(px-r*.3,py-r*.3,r*.15,px,py,r);
+    if(v===1){ g.addColorStop(0,'#66606b'); g.addColorStop(1,'#2f2b34'); }
+    else { g.addColorStop(0,'#ffffff'); g.addColorStop(1,'#ffc2d6'); }
+    c.beginPath(); c.arc(px,py,r,0,7); c.fillStyle=g; c.fill();
+    c.strokeStyle=v===1?'rgba(0,0,0,.25)':'rgba(220,140,170,.5)'; c.lineWidth=1; c.stroke();
+    if(last&&last.x===x&&last.y===y){ c.beginPath(); c.arc(px,py,r*.32,0,7); c.fillStyle='#ff8fae'; c.fill(); }
+  });
+}
+function gobStatusMsg(t, tag){
+  if(t) $('gobMsg').textContent=t;
+  if(tag) $('gobTag').textContent=tag;
+}
+function gobWinAt(b,x,y,who){
+  const dirs=[[1,0],[0,1],[1,1],[1,-1]];
+  for(const [dx,dy] of dirs){
+    let n=1;
+    for(let s=1;s<5;s++){ const nx=x+dx*s,ny=y+dy*s; if(nx<0||ny<0||nx>=GOB_N||ny>=GOB_N||b[ny*GOB_N+nx]!==who) break; n++; }
+    for(let s=1;s<5;s++){ const nx=x-dx*s,ny=y-dy*s; if(nx<0||ny<0||nx>=GOB_N||ny>=GOB_N||b[ny*GOB_N+nx]!==who) break; n++; }
+    if(n>=5) return true;
+  }
+  return false;
+}
+function gobPush(x,y,who){
+  const g=state.games.gobang, b=g.board;
+  b[y*GOB_N+x]=who; g.moves.push({x,y,who});
+  const win=gobWinAt(b,x,y,who);
+  if(win){ g.over=true; g.winner=who; }
+  saveGames(); gobDraw();
+  return win;
+}
+function gobPlace(x,y){
+  const g=state.games.gobang;
+  if(g.over || g.board[y*GOB_N+x]) return;
+  if(gobPush(x,y,1)){
+    gobStatusMsg('你赢啦 🎉','本地棋力 · 不是 AI');
+    gameSay(gameLine('gobLose')); return;
+  }
+  gobStatusMsg('他在想…','本地棋力 · 不是 AI');
+  setTimeout(gobThink, 380+Math.random()*350);
+}
+/* 本地启发式：给每个空点算「我若下」的进攻分 + 「堵她」的防守分 */
+function gobDirScore(b,x,y,who,dx,dy){
+  let n=1, open=0;
+  for(const s of [1,-1]){
+    let k=1;
+    for(;k<5;k++){
+      const nx=x+dx*s*k, ny=y+dy*s*k;
+      if(nx<0||ny<0||nx>=GOB_N||ny>=GOB_N) break;
+      const v=b[ny*GOB_N+nx];
+      if(v===who) n++; else { if(v===0) open++; break; }
+    }
+  }
+  if(n>=5) return 100000;
+  return n*n*12 + open*open*3;
+}
+function gobScore(x,y,who){
+  const b=gobBoard(); let s=0;
+  for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]) s+=gobDirScore(b,x,y,who,dx,dy);
+  return s + (7-Math.abs(x-7)) + (7-Math.abs(y-7));
+}
+function gobLocalPick(){
+  const b=gobBoard(), best=[], N=GOB_N;
+  let top=-1;
+  for(let y=0;y<N;y++) for(let x=0;x<N;x++){
+    if(b[y*N+x]) continue;
+    // 只看已有棋子附近两格，省得全盘 225 点都算
+    let near=false;
+    for(let dy=-2;dy<=2&&!near;dy++) for(let dx=-2;dx<=2;dx++){
+      const nx=x+dx,ny=y+dy;
+      if(nx>=0&&ny>=0&&nx<N&&ny<N&&b[ny*N+nx]){ near=true; break; }
+    }
+    if(!near && b.some(v=>v)) continue;
+    const atk=gobScore(x,y,2), def=gobScore(x,y,1);
+    const v=Math.max(atk*1.05, def*1.12) + Math.random()*6;
+    if(v>top+1e-6){ top=v; best.length=0; best.push([x,y]); }
+    else if(Math.abs(v-top)<1e-6) best.push([x,y]);
+  }
+  return best.length?pick(best):[7,7];
+}
+async function gobThink(){
+  const g=state.games.gobang;
+  if(!g || g.over || !$('app-games').classList.contains('active')) return;
+  let pt=null, tag='本地棋力 · 不是 AI';
+  if(state.api.key && state.games.gobangApi){
+    tag='AI 想一步 · 每步 1 次请求';
+    gobStatusMsg('他在认真想…',tag);
+    const r=curRole(), b=gobBoard();
+    const free=[]; b.forEach((v,i)=>{ if(!v) free.push(i%GOB_N+','+Math.floor(i/GOB_N)); });
+    const extra='你在和她下五子棋（15×15，坐标 0~14）。她执黑先下，你执白。下面这些格子还空着：'+free.slice(0,225).join(' ')+'。只回答一个空位的坐标，格式严格是「x,y」两个数字，不要任何其他文字、不要解释、不要动作标记。';
+    const out=await apiText(extra,'（轮到你落子，只回 x,y）',r,null,'game');
+    const m=String(out||'').match(/(\d{1,2})\s*[,，\s]\s*(\d{1,2})/);
+    if(m){ const x=+m[1],y=+m[2];
+      if(x>=0&&y>=0&&x<GOB_N&&y<GOB_N&&!b[y*GOB_N+x]) pt=[x,y]; }
+    if(!pt) tag='AI 没给合法落点 · 已回退本地棋力';
+  }
+  if(!pt){ pt=gobLocalPick(); if(tag.indexOf('回退')<0) tag='本地棋力 · 不是 AI'; }
+  const [x,y]=pt;
+  if(gobPush(x,y,2)){
+    gobStatusMsg('他赢了，再来一局？',tag);
+    gameSay(gameLine('gobWin')); return;
+  }
+  gobStatusMsg('轮到你 ⚫',tag);
+  gameSay(gameLine('gobPut'));
+}
+function gobNew(){
+  state.games.gobang={board:new Array(GOB_N*GOB_N).fill(0), moves:[], over:false, winner:0};
+  saveGames(); gobDraw(); gobStatusMsg('你先下 ⚫','本地棋力 · 不是 AI');
+  gameSay('这局你先，我不急。');
+}
+function gobUndo(){
+  const g=state.games.gobang, m=g.moves;
+  if(!m.length) return;
+  const n=Math.min(m.length, m.length%2 ? 1 : 2);   // 落回「轮到我」
+  for(let k=0;k<n;k++){ const p=m.pop(); g.board[p.y*GOB_N+p.x]=0; }
+  g.over=false; g.winner=0; saveGames(); gobDraw();
+  gobStatusMsg('轮到你 ⚫','本地棋力 · 不是 AI');
+  gameSay('悔一步，慢慢来。');
+}
+(function bindGobTap(){
+  const cv=document.getElementById('gobBoard'); if(!cv||cv.dataset.bound) return;
+  cv.dataset.bound='1';
+  cv.addEventListener('click',e=>{
+    const r=cv.getBoundingClientRect(); if(!r.width) return;
+    const pad=r.width/32, step=(r.width-pad*2)/(GOB_N-1);
+    const x=Math.round((e.clientX-r.left-pad)/step), y=Math.round((e.clientY-r.top-pad)/step);
+    if(x>=0&&y>=0&&x<GOB_N&&y<GOB_N) gobPlace(x,y);
+  });
+})();
+
+/* ============================================================
+   3) 掷骰子：本地随机，0 请求，战绩随存档走
+   ============================================================ */
+const DICE_FACE=['','⚀','⚁','⚂','⚃','⚄','⚅'];
+function renderDice(){
+  const d=state.games.dice||{};
+  $('diceMeV').textContent=DICE_FACE[d.me||1];
+  $('diceHimV').textContent=DICE_FACE[d.him||1];
+  $('diceHimN').textContent=(curRole().name||'他');
+  const w=d.win||0,l=d.lose||0,t=d.tie||0;
+  $('diceStat').textContent='战绩：你赢 '+w+' · 他赢 '+l+' · 平 '+t;
+}
+function rollDice(){
+  const r=curRole();
+  $('diceMe').classList.add('rolling'); $('diceHim').classList.add('rolling');
+  setTimeout(()=>{
+    const a=1+Math.floor(Math.random()*6), b=1+Math.floor(Math.random()*6);
+    const d=state.games.dice=Object.assign({win:0,lose:0,tie:0},state.games.dice||{});
+    d.me=a; d.him=b;
+    if(a>b){ d.win++; $('diceResult').textContent='你赢啦 '+a+' : '+b; gameSay(gameLine('diceLose')); }
+    else if(a<b){ d.lose++; $('diceResult').textContent=(r.name||'他')+' 赢了 '+a+' : '+b; gameSay(gameLine('diceWin')); }
+    else { d.tie++; $('diceResult').textContent='平局 '+a+' : '+b; gameSay(gameLine('diceTie')); }
+    $('diceMe').classList.remove('rolling'); $('diceHim').classList.remove('rolling');
+    saveGames(); renderDice();
+  },420);
+}
+
+/* ============================================================
+   4) 真心话大冒险：本机题库，0 请求
+   ============================================================ */
+const TM_TRUTH=[
+  '最近一次偷偷开心是因为什么？','你最想和我一起做的一件小事是什么？',
+  '有没有一句话，你打了又删掉？','今天最累的那一刻在想什么？',
+  '你最舍不得我哪一点？','如果明天不用早起，你想怎么过？',
+  '你手机里最舍不得删的一张照片是什么？','上一次真心笑出声是因为谁？',
+  '有没有一个没说出口的愿望？','你最怕我突然不说话的哪一刻？'
+];
+const TM_DARE=[
+  '用最认真的话夸对面一句','学一句对方常说的话',
+  '给对方起一个只有你们知道的小名','立刻发一条只写「在吗」的消息',
+  '把手机里最近一张照片给对方看','对着屏幕笑三秒不许停',
+  '说一句平时绝对不好意思说的话','给对方挑一首歌',
+  '用三个词形容现在的心情','答应对方一件今天就能做到的小事'
+];
+function drawTruth(kind){
+  const k=kind||(Math.random()<.5?'truth':'dare');
+  const q=pick(k==='truth'?TM_TRUTH:TM_DARE);
+  const toHim=Math.random()<.5;
+  const r=curRole();
+  $('tmCard').innerHTML='<div class="tm-who">'+(k==='truth'?'💌 真心话':'🎯 大冒险')+' · 这题给'+(toHim?(r.name||'他'):'你')+'</div>'
+    +'<div class="tm-q">'+esc(q)+'</div>';
+  if(toHim) gameSay(gameLine(k==='truth'?'tmTruth':'tmDare'));
+  else gameSay('这题给你啦，我不偷看。');
+}
+
+/* ============================================================
+   13g. ★ 批次9：桌面重构
+   自由栅格（12 列、卡片尺寸/顺序自排、长按拖拽）、胶囊 dock、真机全屏。
+   ★ 全部做成「开关 + 预设」，默认仍是原来的 4×4 分页；布局只存顺序与尺寸，
+     用 grid dense 自动流排，不写死绝对坐标，天然不重叠、不照搬任何现成桌面。
+   ============================================================ */
+const FREE_DOCK_DEFAULT = ['chat','photos','music','settings'];
+const FREE_SIZES = [[1,1],[2,1],[2,2]];   // 小卡 / 横卡 / 大卡
+function freeCardKey(kind,id){ return kind+':'+id; }
+function freeAppList(){ return iconCfg().filter(i=>!(i.app==='weather'&&state.wx.hidden)); }
+function freeWdgList(){ return (state.widgets||[]).slice(0,3).filter(id=>WIDGETS.some(w=>w.id===id)); }
+function normFreeLayout(raw){
+  if(!raw || !Array.isArray(raw.order)) return normFreeLayout(defaultFreeLayout());
+  const apps=freeAppList(), wdgs=freeWdgList();
+  const valid=new Set(apps.map(i=>freeCardKey('app',i.app)).concat(wdgs.map(id=>freeCardKey('wdg',id))));
+  const seen=new Set(), order=[];
+  // 显式移走的卡记在 hidden 里，别在下面自动补齐时又冒出来
+  const hidden=new Set((Array.isArray(raw&&raw.hidden)?raw.hidden:[]).filter(k=>typeof k==='string'&&valid.has(k)));
+  (Array.isArray(raw&&raw.order)?raw.order:[]).forEach(o=>{
+    if(!o||typeof o.key!=='string') return;
+    if(o.key.startsWith('gap:')){ order.push({key:'gap:'+([1,2].includes(+o.h)?+o.h:1),w:12,h:[1,2].includes(+o.h)?+o.h:1}); return; }
+    if(!valid.has(o.key)||seen.has(o.key)) return;
+    const w=[1,2].includes(+o.w)?+o.w:1, h=[1,2].includes(+o.h)?+o.h:1;
+    if(w===1&&h===2) return;                 // 不支持的竖长卡，回退小卡
+    order.push({key:o.key,w,h}); seen.add(o.key);
+  });
+  // 新装的 App / 新勾的小组件自动补到末尾，旧存档也不会丢东西
+  wdgs.forEach(id=>{ const k=freeCardKey('wdg',id); if(!seen.has(k)&&!hidden.has(k)){ order.push({key:k,w:2,h:2}); seen.add(k); } });
+  apps.forEach(i=>{ const k=freeCardKey('app',i.app); if(!seen.has(k)&&!hidden.has(k)){
+    order.push({key:k,w:i.app==='chat'?2:1,h:i.app==='chat'?2:1}); seen.add(k); } });
+  const dock=(Array.isArray(raw&&raw.dock)?raw.dock:FREE_DOCK_DEFAULT)
+    .filter(a=>apps.some(i=>i.app===a)).slice(0,4);
+  const round=[14,22,30].includes(+(raw&&raw.round))?+(raw.round):22;
+  return {v:2, order, dock:dock.length?dock:FREE_DOCK_DEFAULT.filter(a=>apps.some(i=>i.app===a)), round, hidden:[...hidden]};
+}
+function freeLayout(){
+  // ★ 旧版把卡片塞满的排法自动换成疏落分组（保留 dock / 圆角 / 移走的卡）
+  const L=state.deskLayout;
+  if(L && L.v!==2 && Array.isArray(L.order) && !L.order.some(o=>o&&String(o.key).startsWith('gap:'))){
+    const d=defaultFreeLayout();
+    state.deskLayout=Object.assign({},d,{v:2,dock:L.dock||d.dock,round:L.round||d.round,
+      hidden:(L.hidden||[]).slice()});
+    save(LS.desklayout,state.deskLayout);
+  }
+  return normFreeLayout(state.deskLayout);
+}
+function saveFreeLayout(L){
+  state.deskLayout=normFreeLayout(L||state.deskLayout);
+  save(LS.desklayout,state.deskLayout);
+  return state.deskLayout;
+}
+/* ★ 默认排法：锚点大卡 → 留白 → 三三两两的小卡组 → 留白；横向也不铺满 12 列 */
+function defaultFreeLayout(){
+  const wdgs=freeWdgList(), apps=freeAppList(), order=[];
+  const take=id=>{ const i=apps.findIndex(x=>x.app===id); return i>=0?apps.splice(i,1)[0]:null; };
+  const gap=()=>order.push({key:'gap:1',w:12,h:1});
+  const card=(i,w,h)=>{ if(i) order.push({key:freeCardKey('app',i.app),w:w||1,h:h||1}); };
+  // 第一组：一张内容大卡当视觉锚，旁边留空
+  if(wdgs[0]) order.push({key:freeCardKey('wdg',wdgs[0]),w:2,h:2});
+  card(take('chat'),1,1);
+  gap();
+  // 每组 2~3 张小卡，夹一张横卡，行尾故意空出 3 列
+  const fav=['photos','music','us','tarot','period','novel','games','bills'];
+  fav.forEach(a=>card(take(a),1,1));
+  if(wdgs[1]) order.push({key:freeCardKey('wdg',wdgs[1]),w:2,h:2});
+  gap();
+  apps.forEach((i,k)=>{ if(k===6) gap(); card(i,1,1); });
+  if(wdgs[2]) order.push({key:freeCardKey('wdg',wdgs[2]),w:2,h:2});
+  return {v:2, order,dock:FREE_DOCK_DEFAULT.slice(),round:22,hidden:[]};
+}
+function addFreeGap(){
+  const L=freeLayout(); L.order.push({key:'gap:1',w:12,h:1});
+  saveFreeLayout(L); renderFreeGrid();
+}
+function removeFreeGap(key,el){
+  if(!document.body.classList.contains('freeEdit')) return;
+  const L=freeLayout(), i=L.order.findIndex(o=>o.key===key&&o.key.startsWith('gap:'));
+  if(i<0) return;
+  if(L.order[i].h===1){ L.order[i].h=2; }        // 点一下变高，再点删掉
+  else L.order.splice(i,1);
+  saveFreeLayout(L); renderFreeGrid();
+}
+function resetFreeLayout(){
+  saveFreeLayout(defaultFreeLayout());
+  applyDeskMode(); setSaveStatus('桌面布局已复位 ✦');
+}
+function freeOn(){ return state.opts.freeDesk===true; }
+function fullOn(){ return state.opts.realFull===true; }
+function applyDeskMode(){
+  if(freeOn() && !state.deskLayout) saveFreeLayout(defaultFreeLayout());
+  document.body.classList.toggle('freeDesk',freeOn());
+  document.body.classList.toggle('realFull',fullOn());
+  const g=$('deskFree'); if(g) g.scrollTop=g.scrollTop||0;
+  if(!freeOn()) exitFreeEdit();
+  renderFreeGrid(); renderDock(); renderIconCfg();
+  const hint=$('freeHint');
+  if(hint) hint.textContent=freeOn()?'长按卡片可以拖动排位置、改大小 ✦':'';
+}
+/* ---------- 栅格卡片 ---------- */
+function freeCardHTML(o, edit){
+  const [kind,id]=o.key.split(':');
+  const spanC=o.w===2?6:3, spanR=o.h*2;
+  let inner='', cls='free-card '+(kind==='wdg'?'fc-wdg':'fc-app'), bg='';
+  if(kind==='wdg'){
+    // ★ 小组件 = 真正能读内容的大卡；应用图标一律小小一枚，两者才有大小对比
+    const w=WIDGETS.find(x=>x.id===id); if(!w) return '';
+    let v=''; try{ v=w.get(); }catch(e){ v='暂时读不到'; }
+    inner=`${widgetMini(w.id,true)}<div class="fc-wdeco"></div><div class="fc-wtitle">${esc(w.e+' '+w.name)}</div>
+      <div class="fc-wval">${esc(v)}</div><div class="fc-wfoot">✦ ${esc(w.name)}</div>`;
+    bg='background:linear-gradient(155deg,rgba(255,255,255,.94),'+widgetAccent(w.id)+'55)';
+  }else{
+    // ★ 应用卡去掉大卡外壳，直接复用分页那枚小圆角方块（iconFace），🐷 回到以前的样子
+    const cfg=freeAppList().find(i=>i.app===id); if(!cfg) return '';
+    cls+=' fc-bare';
+    inner=iconFace(cfg)+`<div class="icon-name">${esc(cfg.name)}</div>`;
+    if(state.unread&&cfg.app==='chat'){
+      const n=Object.values(state.unread).reduce((a,b)=>a+b,0);
+      if(n) inner+=`<div class="icon-badge">${n}</div>`;
+    }
+    bg='';
+  }
+  const size=FREE_SIZES.findIndex(s=>s[0]===o.w&&s[1]===o.h);
+  const tools=`<div class="fc-tools">
+      <button class="fc-tool" title="改大小" onclick="event.stopPropagation();cycleFreeSize('${o.key}')">⤢ ${size>=0?(o.w+'×'+o.h):'1×1'}</button>
+      <button class="fc-tool" title="改图标" onclick="event.stopPropagation();editIconFromDesk('${id}')">✎</button>
+      ${kind==='wdg'?`<button class="fc-tool" title="移走这张卡" onclick="event.stopPropagation();removeFreeCard('${o.key}')">×</button>`:''}
+    </div>`;
+  return `<div class="${cls}" data-key="${o.key}" data-w="${o.w}" data-h="${o.h}"
+     data-app="${kind==='app'?id:''}" style="grid-column:span ${spanC};grid-row:span ${spanR};${bg};border-radius:${freeLayout().round}px"
+     onclick="freeCardTap('${o.key}')">${inner}${tools}</div>`;
+}
+function renderFreeGrid(){
+  const box=$('freeGrid'); if(!box) return;
+  if(!freeOn()){ if(!document.body.classList.contains('freeEdit')) box.innerHTML=''; return; }
+  const edit=document.body.classList.contains('freeEdit');
+  box.innerHTML=freeLayout().order.map(o=>o.key.startsWith('gap:')
+    ? `<div class="free-gap" data-key="${o.key}" style="grid-column:span 12;grid-row:span ${o.h}" onclick="event.stopPropagation();removeFreeGap('${o.key}',this)">${edit?'留白 · 点一下删掉/加高':''}</div>`
+    : freeCardHTML(o,edit)).join('');
+}
+function refreshFreeWdgValues(){
+  if(!freeOn()||document.body.classList.contains('freeEdit')) return;
+  const L=freeLayout();
+  document.querySelectorAll('#freeGrid .fc-wdg').forEach(el=>{
+    const id=(el.dataset.key||'').split(':')[1], w=WIDGETS.find(x=>x.id===id);
+    if(!w) return;
+    const v=el.querySelector('.fc-wval'); if(!v) return;
+    let s=''; try{ s=w.get(); }catch(e){ s='暂时读不到'; }
+    v.textContent=s;
+  });
+}
+function freeCardTap(key){
+  if(document.body.classList.contains('freeEdit')) return;   // 编辑态点卡片只选中，不开 App
+  const [kind,id]=key.split(':');
+  if(kind==='app') openApp(id);
+  else{ const w=WIDGETS.find(x=>x.id===id); if(w) openApp(w.app); }
+}
+function cycleFreeSize(key){
+  const L=freeLayout(), o=L.order.find(x=>x.key===key); if(!o) return;
+  const i=FREE_SIZES.findIndex(s=>s[0]===o.w&&s[1]===o.h);
+  const [w,h]=FREE_SIZES[(i+1)%FREE_SIZES.length];
+  o.w=w; o.h=h; saveFreeLayout(L); renderFreeGrid();
+}
+function removeFreeCard(key){
+  const L=freeLayout(); L.order=L.order.filter(x=>x.key!==key);
+  L.hidden=(L.hidden||[]).filter(k=>k!==key).concat([key]);
+  saveFreeLayout(L); renderFreeGrid();
+}
+function enterFreeEdit(){
+  if(!freeOn()) return;
+  document.body.classList.add('freeEdit'); renderFreeGrid();
+}
+function exitFreeEdit(){
+  document.body.classList.remove('freeEdit');
+  const bar=$('fcEditBar');
+  document.querySelectorAll('#freeGrid .free-card').forEach(e=>e.classList.remove('drag','dropbefore'));
+  if(bar) bar.style.display='';
+  if(freeOn()) renderFreeGrid();
+}
+/* ---------- 胶囊 dock ---------- */
+function renderDock(){
+  const box=$('deskDock'); if(!box) return;
+  if(!freeOn()){ box.innerHTML=''; return; }
+  const L=freeLayout(), apps=freeAppList();
+  box.innerHTML=L.dock.map(a=>{
+    const c=apps.find(i=>i.app===a); if(!c) return '';
+    const u=iconImgUrl(a);
+    const badge=(a==='chat'&&Object.values(state.unread||{}).reduce((x,y)=>x+y,0)>0)
+      ?`<div class="icon-badge">${Object.values(state.unread||{}).reduce((x,y)=>x+y,0)}</div>`:'';
+    return `<div class="dock-item" onclick="openApp('${a}')" style="background:${esc(c.bg)};border-radius:${Math.round(L.round*.72)}px">
+      ${u?`<div class="fc-img" style="background-image:url('${esc(u)}');border-radius:inherit"></div>`:esc(c.emoji)}${badge}</div>`;
+  }).join('');
+}
+function setDockAt(i,app){
+  const L=freeLayout();
+  if(!freeAppList().some(x=>x.app===app)||i<0||i>=L.dock.length) return;
+  L.dock[i]=app; saveFreeLayout(L); renderDock(); renderFreeModeCfg();
+}
+/* ---------- 设置面板 ---------- */
+function renderFreeModeCfg(){
+  const box=$('freeModeCfg'); if(!box) return;
+  const L=freeLayout(), apps=freeAppList();
+  box.innerHTML=`<div class="hint" style="margin:6px 0 8px">dock 固定 4 个常用，点开 App 时不用翻栅格；不参与拖动。</div>`
+    + L.dock.map((a,i)=>`<div class="row" style="gap:6px;margin-bottom:6px">
+        <span class="hint" style="margin:0;width:26px">${i+1}</span>
+        <select class="inp" onchange="setDockAt(${i},this.value)">${apps.map(c=>
+          `<option value="${c.app}" ${c.app===a?'selected':''}>${esc(c.emoji+' '+c.name)}</option>`).join('')}</select>
+      </div>`).join('');
+  const r=$('freeRoundSel'); if(r) r.value=String(L.round);
+}
+function applyFreeOpts(){
+  state.opts.freeDesk=$('optFreeDesk')?!!$('optFreeDesk').checked:!!state.opts.freeDesk;
+  state.opts.realFull=$('optRealFull')?!!$('optRealFull').checked:!!state.opts.realFull;
+  save(LS.opts,state.opts);
+  applyDeskMode(); renderFreeModeCfg();
+}
+function setFreeRound(v){
+  const L=freeLayout(); L.round=[14,22,30].includes(+v)?+v:22;
+  saveFreeLayout(L); renderFreeGrid(); renderDock();
+}
+/* ---------- 长按拖拽换位（只在编辑态真正拖动，普通点击照旧开 App） ---------- */
+(function bindFreeDrag(){
+  const grid=document.getElementById('freeGrid'); if(!grid||grid.dataset.bound) return;
+  grid.dataset.bound='1';
+  let key=null, sx=0, sy=0, timer=null, dragging=false, target=null;
+  const clear=()=>{
+    if(timer){clearTimeout(timer);timer=null;}
+    grid.querySelectorAll('.free-card,.free-gap').forEach(e=>e.classList.remove('drag','dropbefore'));
+    dragging=false; target=null; key=null;
+  };
+  const card=e=>e.target&&e.target.closest?e.target.closest('.free-card'):null;
+  grid.addEventListener('pointerdown',e=>{
+    if(!freeOn()) return;
+    const c=card(e); if(!c) return;
+    if(document.body.classList.contains('freeEdit')){
+      // 已在编辑态：立刻可拖，不必再长按
+      key=c.dataset.key; sx=e.clientX; sy=e.clientY; dragging=true;
+      c.classList.add('drag');
+      try{ c.setPointerCapture(e.pointerId); }catch(_){ }
+      return;
+    }
+    key=c.dataset.key; sx=e.clientX; sy=e.clientY;
+    timer=setTimeout(()=>{
+      timer=null; if(!key) return;
+      enterFreeEdit();                 // 重建了 DOM，重新找到这张卡
+      const el=grid.querySelector('.free-card[data-key="'+key+'"]');
+      if(el) el.classList.add('drag');
+      dragging=true;
+    },420);
+  });
+  grid.addEventListener('pointermove',e=>{
+    if(!key) return;
+    if(!dragging){
+      if(Math.abs(e.clientX-sx)>12||Math.abs(e.clientY-sy)>12) clear();  // 交给容器滚动
+      return;
+    }
+    e.preventDefault();
+    const me=grid.querySelector('.free-card[data-key="'+key+'"]');
+    if(me){ me.style.opacity='.35'; }
+    grid.querySelectorAll('.free-card,.free-gap').forEach(c=>c.classList.remove('dropbefore'));
+    target=null;
+    const hit=document.elementFromPoint(e.clientX,e.clientY);
+    const c=hit&&hit.closest?hit.closest('.free-card,.free-gap'):null;
+    if(c&&c.dataset.key!==key){ c.classList.add('dropbefore'); target=c.dataset.key; }
+  });
+  const done=()=>{
+    if(!key) return;
+    const from=key;
+    if(dragging&&target&&target!==from){
+      const L=freeLayout(), i=L.order.findIndex(x=>x.key===from), j=L.order.findIndex(x=>x.key===target);
+      if(i>=0&&j>=0){ const [it]=L.order.splice(i,1); L.order.splice(L.order.findIndex(x=>x.key===target),0,it); }
+      saveFreeLayout(L);
+    }
+    clear(); renderFreeGrid();
+  };
+  grid.addEventListener('pointerup',done);
+  grid.addEventListener('pointercancel',()=>{ clear(); renderFreeGrid(); });
+})();
+
+/* ============================================================
+   13h. ★ 批次10 收尾
+   小组件原创视觉皮肤 / 全局搜索（纯本地 0 请求） / 歌单分组与 m3u 文本
+   ============================================================ */
+
+/* ---------- 小组件视觉皮肤 ----------
+   每个 id 一套纯 CSS 几何小图形：颜色、圆光、方块点阵、弧线、波形柱，
+   不引图片、不靠系统 emoji 字体，任何手机长一样（也不照搬任何现成卡面）。 */
+const WIDGET_SKINS = {
+  weather:{a:'#ffdca8',c:'wm-weather',h:'<div class="wm-glow"></div><div class="wm-sun"></div><div class="num">26°</div>'},
+  todo:{a:'#d9f2d5',c:'wm-todo',h:'<i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i>'},
+  diary:{a:'#ffe1ee',c:'wm-diary',h:'<div class="dbar"></div><div class="dnum">26</div>'},
+  music:{a:'#e6ddff',c:'wm-music',h:'<i></i><i></i><i></i><i></i>'},
+  tarot:{a:'#e8ddff',c:'wm-tarot',h:'<div class="tcard">✦</div>'},
+  memory:{a:'#ffdfe9',c:'wm-memory',h:'<div class="frame">♡</div>'},
+  together:{a:'#ffd2e0',c:'wm-together',h:'<div class="rings"></div><div class="rings r2"></div>'},
+  countdown:{a:'#dcecff',c:'wm-countdown',h:'<div class="arc"></div>'},
+  period:{a:'#ffd9e6',c:'wm-period',h:'<div class="ring"></div><div class="dot"></div>'},
+  chat:{a:'#ffe3ef',c:'wm-chat',h:'<div class="cb a"></div><div class="cb b"></div>'},
+  fortune:{a:'#ffe8cf',c:'wm-fortune',h:'<div class="stick"></div>'}
+};
+function widgetSkin(id){ return WIDGET_SKINS[id]||WIDGET_SKINS.chat; }
+function widgetMini(id, big){
+  const sk=widgetSkin(id);
+  return `<div class="wmini ${sk.c}${big?' big':''}" style="--wm-a:${sk.a}">${sk.h}</div>`;
+}
+function widgetAccent(id){ return widgetSkin(id).a; }
+
+/* ---------- 🔍 全局搜索：一次搜遍本机所有内容，纯本地 0 请求 ---------- */
+function gsCollect(q){
+  const ql=q.toLowerCase(), out=[];
+  const push=(kind,text,jump)=>{
+    if(text==null) return;
+    const s=String(text);
+    if(s.toLowerCase().indexOf(ql)>=0) out.push({kind,text:s.slice(0,240),jump});
+  };
+  (state.roles||[]).forEach(r=>push('角色',r.name+' · '+(r.persona||'').slice(0,120),'role|'+r.id));
+  Object.keys(state.chats||{}).forEach(rid=>{
+    const r=(state.roles||[]).find(x=>x.id===rid), nm=r?(r.name||'他'):'他';
+    (state.chats[rid]||[]).forEach(m=>push('聊天',nm+'：'+(m.text||msgDigest(m)||''),'role|'+rid));
+  });
+  (state.groups||[]).forEach(g=>push('群聊',g.name||'群聊','group|'+g.id));
+  Object.keys(state.groupChats||{}).forEach(gid=>{
+    const g=(state.groups||[]).find(x=>x.id===gid);
+    (state.groupChats[gid]||[]).forEach(m=>{
+      const r=(state.roles||[]).find(x=>x.id===m.who), nm=m.who==='me'?'我':(r?r.name||'他':'他');
+      push('群消息','['+(g?g.name:'群')+'] '+nm+'：'+(m.text||''),'group|'+gid);
+    });
+  });
+  (state.notes||[]).forEach((n,i)=>push('备忘录',n,'app|notes'));
+  Object.keys(state.diary||{}).forEach(k=>push('日历小记',k+' · '+state.diary[k],'app|calendar'));
+  (state.hisDiary||[]).forEach(d=>push('他的日记',d.date+' · '+(d.text||''),'app|us'));
+  (state.memories||[]).forEach(m=>push('回忆卡',m.date+' · '+(m.text||''),'app|us'));
+  (state.todos||[]).forEach(t=>push('待办',t.text,'app|todo'));
+  (state.bills||[]).forEach(b=>push('小金库',(b.note||b.title||'')+' '+(b.amt!=null?b.amt:''),'app|bills'));
+  SONGS.forEach((s,i)=>push('曲库',s.title+' · '+(s.artist||''),'app|music'));
+  (state.playlists||[]).forEach(p=>{ push('歌单',p.name,'app|music');
+    (p.songs||[]).forEach(x=>push('歌单曲目',x.title+' · '+(x.artist||''),'app|music')); });
+  (state.novels||[]).forEach(n=>push('小说',n.title,'app|novel'));
+  (state.worlds||[]).forEach(w=>push('世界书',w.name+' · '+(w.text||w.content||'').slice(0,120),'app|settings'));
+  (state.moments||[]).forEach(m=>push('朋友圈',(m.text||''),'app|moments'));
+  (state.calls||[]).forEach(c=>{
+    (c.dialog||[]).forEach(d=>push('通话字幕',(d.who==='me'?'我':(c.name||'他'))+'：'+(d.text||''),'app|chat'));
+  });
+  (state.tarotLog||[]).forEach(t=>push('塔罗记录',(t.q||'')+' · '+(t.read||t.interpret||''),'app|tarot'));
+  return out;
+}
+function gsMark(s,q){
+  const e=esc(s), eq=esc(q);
+  if(!eq) return e;
+  return e.split(eq).join('<span class="gs-mark">'+eq+'</span>');
+}
+function globalSearch(q){
+  const box=$('gsRes'), stat=$('gsStat'); if(!box) return [];
+  q=(q||'').trim();
+  if(!q){
+    box.innerHTML='<div class="hint" style="text-align:center;padding:14px">输入关键词，一次搜遍角色、聊天、群聊、备忘录、回忆卡、日记、歌单、小说、通话字幕…<br>全部只在本机查找，<b>0 请求、不联网</b>。</div>';
+    if(stat) stat.textContent=''; return [];
+  }
+  const all=gsCollect(q), show=all.slice(0,60);
+  const kinds={}; all.forEach(x=>kinds[x.kind]=(kinds[x.kind]||0)+1);
+  if(stat) stat.textContent='共 '+all.length+' 条'+(all.length>60?'，先显示 60 条':'')+' · '+Object.keys(kinds).map(k=>k+' '+kinds[k]).join(' / ');
+  box.innerHTML=show.length ? show.map(x=>
+    `<div class="gs-item" data-jump="${esc(x.jump)}"><span class="gs-kind">${esc(x.kind)}</span>
+      <span class="gs-txt">${gsMark(x.text,q)}</span><span class="gs-go">›</span></div>`).join('')
+    : '<div class="hint" style="text-align:center;padding:14px">没有找到，换个词试试 🌷</div>';
+  if(!box.dataset.bound){
+    box.dataset.bound='1';
+    box.addEventListener('click',e=>{
+      const it=e.target.closest&&e.target.closest('.gs-item');
+      if(it&&it.dataset.jump) gsExec(it.dataset.jump);
+    });
+  }
+  return all;
+}
+/* jump 是「类型|键」的纯数据，不用 eval，也不碰你的 API */
+function gsExec(code){
+  const i=String(code||'').indexOf('|'); if(i<0) return;
+  const t=code.slice(0,i), k=code.slice(i+1);
+  if(t==='role'){
+    if((state.roles||[]).some(r=>r.id===k)){ state.cur=k; save(LS.cur,k); }
+    openApp('chat');
+  }else if(t==='group'){
+    openApp('chat');
+    try{ showGroupChat(k); }catch(e){ }
+  }else if(t==='app'){
+    openApp(k);
+  }
+}
+
+/* ---------- 🎼 歌单分组 / m3u 文本（只生成本机清单，不下载、不抓平台） ---------- */
+function playlistSongs(){ return state.playlists||[]; }
+function savePlaylists(){ save(LS.playlists,state.playlists); }
+function playlistById(id){ return (state.playlists||[]).find(p=>p.id===id); }
+function newPlaylist(){
+  const el=$('plName'), name=(el&&el.value||'').trim()||('我的歌单 '+((state.playlists||[]).length+1));
+  state.playlists=(state.playlists||[]).concat([{id:'pl_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),name,songs:[]}]);
+  if(el) el.value='';
+  savePlaylists(); renderPlaylists(); setImportStatus('已建歌单「'+name+'」，可以导入 m3u 或从曲库加歌');
+}
+function delPlaylist(id){
+  state.playlists=(state.playlists||[]).filter(p=>p.id!==id);
+  savePlaylists(); renderPlaylists();
+}
+function renamePlaylist(id,v){
+  const p=playlistById(id); if(!p) return;
+  p.name=(v||'').trim()||p.name; savePlaylists();
+}
+function plAddFromSongs(id){
+  const p=playlistById(id); if(!p) return;
+  let n=0;
+  SONGS.filter(s=>s.custom).forEach(s=>{
+    if(!(p.songs||[]).some(x=>x.title===s.title)){ p.songs.push({title:s.title,artist:s.artist||'本机歌曲'}); n++; }
+  });
+  savePlaylists(); renderPlaylists(); setImportStatus('从曲库加进 '+n+' 首到「'+p.name+'」');
+}
+function plRemoveSong(id,i){
+  const p=playlistById(id); if(!p) return;
+  p.songs.splice(i,1); savePlaylists(); renderPlaylists();
+}
+function plPlay(id,i){
+  const p=playlistById(id); if(!p||!p.songs[i]) return;
+  const t=p.songs[i].title, k=SONGS.findIndex(s=>s.title===t);
+  if(k>=0){ selectSong(k); setImportStatus('▶ 正在播《'+t+'》'); }
+  else setImportStatus('《'+t+'》只是清单条目：本机曲库里没有同名音频，不会去联网下载',true);
+}
+/* m3u / m3u8 / 纯文本歌单：#EXTINF:,艺人 - 歌名；其余行取文件名或 URL 末段 */
+function parseM3u(text){
+  const out=[], lines=String(text||'').split(/\r?\n/);
+  let pending=null;
+  lines.forEach(raw=>{
+    const l=raw.trim(); if(!l) return;
+    if(/^#EXTINF/i.test(l)){
+      const c=l.replace(/^#EXTINF\s*:\s*[^,]*,/i,'').trim();
+      const m=c.match(/^(.+?)\s+-\s+(.+)$/);
+      pending={title:(m?m[2]:c)||'未命名', artist:m?m[1]:'歌单导入'};
+      return;
+    }
+    if(l[0]==='#') return;
+    let title=l;
+    if(/^https?:\/\//i.test(l)){ try{ title=decodeURIComponent(new URL(l).pathname.split('/').pop()||l); }catch(e){ title=l.split('/').pop(); } }
+    else title=l.split(/[\\/]/).pop()||l;
+    title=title.replace(/\.[^.]+$/,'').trim();
+    if(!title) return;
+    const obj=pending||{title,artist:'歌单导入'};
+    if(!out.some(x=>x.title===obj.title)) out.push(obj);
+    pending=null;
+  });
+  return out.slice(0,500);
+}
+function m3uInto(name,text){
+  const songs=parseM3u(text);
+  if(!songs.length){ setImportStatus('没解析出曲目，检查是不是 m3u / 一行一个歌名的文本',true); return null; }
+  state.playlists=(state.playlists||[]).concat([{
+    id:'pl_'+Date.now()+'_'+Math.random().toString(36).slice(2,6),
+    name:name||'导入的歌单', songs
+  }]);
+  savePlaylists(); renderPlaylists(); globalRefreshGs();
+  setImportStatus('已导入 '+songs.length+' 条曲目到「'+(name||'导入的歌单')+'」。清单只是看得见的歌名，本机曲库有同名文件才能播，不会联网抓歌');
+  return songs.length;
+}
+function importM3uFile(input){
+  const f=(input.files||[])[0]; input.value='';
+  if(!f){ setImportStatus('已取消，没有改动'); return; }
+  const r=new FileReader();
+  r.onload=()=>m3uInto(f.name.replace(/\.[^.]+$/,''),r.result);
+  r.onerror=()=>setImportStatus('读不出来这个文件',true);
+  r.readAsText(f);
+}
+function importM3uText(){
+  const el=$('plText'); if(!el||!el.value.trim()){ setImportStatus('先粘贴 m3u 内容或一行一个歌名',true); return; }
+  const n=m3uInto(($('plName')&&$('plName').value||'').trim(),el.value);
+  if(n) el.value='';
+}
+function renderPlaylists(){
+  const box=$('plList'); if(!box) return;
+  const arr=state.playlists||[];
+  box.innerHTML=arr.length ? arr.map(p=>`
+    <div class="pl-card">
+      <div class="pl-head">
+        <span>♪</span>
+        <input class="inp" value="${esc(p.name)}" onchange="renamePlaylist('${p.id}',this.value)">
+        <button class="btn ghost mini" onclick="plAddFromSongs('${p.id}')">从曲库加</button>
+        <button class="btn ghost mini" onclick="delPlaylist('${p.id}')">✕</button>
+      </div>
+      <div class="hint" style="margin:4px 0">${p.songs.length} 首 · 点歌名，本机曲库有同名文件才播</div>
+      ${p.songs.slice(0,40).map((s,i)=>`
+        <div class="pl-song ${SONGS.some(x=>x.title===s.title)?'':'pl-none'}" onclick="plPlay('${p.id}',${i})">
+          <span class="pn">${esc(s.title)}</span><span class="pd">${esc(s.artist||'')}</span>
+          <button class="btn ghost mini" onclick="event.stopPropagation();plRemoveSong('${p.id}',${i})">✕</button>
+        </div>`).join('')}
+      ${p.songs.length>40?'<div class="hint">…还有 '+(p.songs.length-40)+' 首</div>':''}
+    </div>`).join('') : '<div class="hint">还没有歌单。可以新建一个，或把 m3u / 歌名清单粘进来 📥</div>';
+}
+function globalRefreshGs(){
+  const el=$('gsInput'); if(el&&el.value.trim()) globalSearch(el.value);
+}
+
+/* ============================================================
    14. 初始化
    ============================================================ */
-renderIcons(); applyWall(); renderDeskClock();
+renderIcons(); applyWall(); renderDeskClock(); bindCallSlide();
+applyDeskMode(); renderFreeModeCfg();   // ★ 批次9：桌面模式、自由栅格与胶囊 dock
+renderPlaylists(); globalSearch('');   // ★ 批次10：歌单卡片与全局搜索空态
 syncChatFoot();   // ★ 输入栏初始态：右边是笑脸，打了字才出「发送」
 $('listenTogether').checked = state.opts.listenTogether!==false;   // 开关初始态与提示词行为一致
 ensureGreeting(state.cur);
+initStatusLayer();
 renderLock(); goHome();
 // 本次标签页会话解锁过就不再重复锁屏；关掉重开会看到锁屏
 let unlocked = false;
 try{ unlocked = sessionStorage.getItem('macaron_unlocked')==='1'; }catch(e){}
 if(unlocked){ $('lockscreen').classList.add('unlocked'); setTimeout(checkProactive,2200); }
+setTimeout(checkDiaryAuto, 6000);
 restoreSongs();   // 异步恢复上次保存的歌曲
 restoreImages();  // 异步恢复自定义背景 / 头像 / 立绘
 restoreStickers(); // 异步恢复自定义表情包（独立表）
