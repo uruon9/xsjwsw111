@@ -6824,11 +6824,56 @@ const GAME_LINES = {
     cool:['答了：在意。就两个字。','没什么好瞒的。'],sun:['我最开心的是你找我说话！','当然是你啦～'],
     tsun:['才、才不是要说这个…好吧，有点想你。','哼，问这种。…有。'],
     gentle:['慢慢答：最舍不得你熬夜。','有的，一直都有。'],playful:['这题我接了～最想偷偷看你。','答案写你手心啦～']},
+  cheat:{shy:['…这、这局算你赢。','（小声）我不说。'],cool:['嗯，你说了算。','记你赢。'],
+    sun:['哇，你偷偷开挂啦！','好啦好啦，这局给你～'],tsun:['哼…才不拆穿你。','别得意，我装没看见。'],
+    gentle:['不急，玩得开心就好。','这局依你。'],playful:['被你抓到小动作咯～','嘘，我不说出去～']},
   tmDare:{shy:['…做、做到了。（小声）别笑我。','（照做了，耳尖红了）'],cool:['照做。','嗯，完成了。'],
     sun:['好！我照做啦～','看我的！'],tsun:['哼，做就做。','别以为我不敢。'],
     gentle:['好，听你的。','照做了，不急。'],playful:['这有什么难～','做完啦，轮到你咯。']}
 };
 function gameLine(key){ return pick((GAME_LINES[key]||{})[gameVoice()] || GAME_LINES[key].shy); }
+
+/* ---------- ★ 批次18：作弊模式 ----------
+   一个默认关的总开关；所有作弊都只改本机棋盘/分数，不进提示词、不发请求、
+   不写进用量看板的请求计数。界面明确标「🃏 作弊」，不假装是正常对局。 */
+function cheatOn(){ return !!state.games.cheat; }
+function cheatToggle(v){
+  state.games.cheat=!!v;
+  if(!state.games.cheat){ delete state.games.next; delete state.games.prev; }
+  saveGames();
+  document.body.classList.toggle('cheatOn',cheatOn());
+  renderCheat();
+  gameSay(cheatOn()?gameLine('cheat'):'好，规规矩矩来。');
+}
+function cheatTag(){ return cheatOn()?' · ✦ 作弊':''; }
+function renderCheat(){
+  const sw=$('cheatOn'), box=$('cheatTools');
+  document.body.classList.toggle('cheatOn',cheatOn());
+  if(sw) sw.checked=cheatOn();
+  if(!box) return;
+  const tab=state.games.tab;
+  if(!cheatOn()){ box.innerHTML=''; return; }
+  if(tab==='2048'){
+    const nx=state.games.next||0;
+    box.innerHTML=`<div class="cheat-hd">✦ 2048 作弊 · 全部只改本机棋盘</div>
+      <button class="cheat-btn" onclick="cheat2048Undo()">↶ 撤销上一步</button>
+      <button class="cheat-btn" onclick="cheat2048Double()">✧ 最大块翻倍</button>
+      <button class="cheat-btn" onclick="cheat2048To2048()">★ 直送 2048</button>
+      <button class="cheat-btn" onclick="cheat2048Clear()">× 清掉小方块</button>
+      <button class="cheat-btn" onclick="cheat2048Next()">◎ 下个数：${nx||'随机'}</button>
+      <div class="cheat-mini">下一块：2 → 4 → 16 → 最大块 → 随机。棋盘满了悄悄腾两格；作弊加分不算破纪录，不会触发请求。</div>`;
+  }else if(tab==='gobang'){
+    box.innerHTML=`<div class="cheat-hd">✦ 五子棋作弊 · 全部只改本机棋盘</div>
+      <button class="cheat-btn" onclick="cheatGobHint()">○ 给我指一步</button>
+      <button class="cheat-btn" onclick="cheatGobFlip()">↺ 他最后一子归我</button>
+      <button class="cheat-btn" onclick="cheatGobUndoHis()">↶ 只悔他一步</button>
+      <button class="cheat-btn" onclick="cheatGobSkip()">⏸ 让他发呆一手</button>
+      <button class="cheat-btn wide" onclick="cheatGobWin()">★ 直接赢这局</button>
+      <div class="cheat-mini">「指一步」只画粉圈、不替你落子；「直接赢」补齐一条线成五连。他仍按人设接一句，0 请求。</div>`;
+  }else{
+    box.innerHTML='<div class="cheat-hd">✦ 作弊已开</div><div class="cheat-mini">掷骰子和真心话没有输赢可改，切到 2048 或五子棋就有按钮啦。</div>';
+  }
+}
 
 /* ---------- 面板切换 ---------- */
 const GAME_TABS=[['2048','2048'],['gobang','五子棋'],['dice','掷骰子'],['truth','真心话']];
@@ -6838,6 +6883,7 @@ function renderGames(){
   $('g2048Api').checked=!!state.games.recordApi;
   $('gobApi').checked=!!state.games.gobangApi;
   gameTab(state.games.tab, true);
+  renderCheat();
   if(!$('gameLine').textContent || $('gameLine').textContent==='…') gameSay('选个游戏，一起玩会儿吧。');
 }
 function gameTab(k, noSave){
@@ -6847,7 +6893,7 @@ function gameTab(k, noSave){
   GAME_TABS.forEach(([id])=>$('gp-'+id).classList.toggle('on',id===k));
   g2048Init(); g2048Render();
   gobInit(); gobDraw();
-  renderDice(); gameSayOnce();
+  renderDice(); gameSayOnce(); renderCheat();
 }
 function gameSayOnce(){
   const r=curRole(); $('gameFace').innerHTML=avatarHTML(r,26); $('gameWho').textContent=r.name||'他';
@@ -6868,7 +6914,8 @@ function g2048Add(){
   const b=state.games.board, free=[];
   b.forEach((v,i)=>{ if(!v) free.push(i); });
   if(!free.length) return;
-  b[pick(free)]=Math.random()<.9?2:4;
+  const nx=cheatOn()?(+state.games.next||0):0;   // 关掉作弊就彻底回到随机出块
+  b[pick(free)]=nx>0?nx:(Math.random()<.9?2:4);
 }
 function g2048New(){
   state.games.board=g2048Empty(); state.games.score=0; state.games.beatFlag=false;
@@ -6893,6 +6940,8 @@ function g2048Line(line){
 }
 function g2048Move(dir){
   const b=state.games.board; if(!Array.isArray(b)||b.length!==16) return;
+  if(cheatOn()) state.games.prev={board:b.slice(),score:state.games.score||0,
+    best:state.games.best||0,beatFlag:!!state.games.beatFlag};
   let gain=0, moved=false;
   for(let k=0;k<4;k++){
     let idx=[];
@@ -6913,11 +6962,14 @@ function g2048Move(dir){
   if(state.games.score>oldBest) state.games.best=state.games.score;
   g2048Add(); saveGames(); g2048Render();
   // 一局只点评一次：第一次超过「进这局时的历史最高」
-  if(state.games.score>oldBest && !state.games.beatFlag){
+  if(state.games.score>oldBest && !state.games.beatFlag && !cheatOn()){
     state.games.beatFlag=true; saveGames();
     g2048Record();
   }
-  if(!g2048CanMove()) gameSay('格子满了…不过这一局很好看。');
+  if(!g2048CanMove()){
+    if(cheatOn() && cheat2048Vent()) gameSay('…悄悄给你腾了两格，接着来。');
+    else gameSay('格子满了…不过这一局很好看。');
+  }
 }
 function g2048CanMove(){
   const b=state.games.board;
@@ -6937,6 +6989,60 @@ async function g2048Record(){
   const out=await apiText(extra,'（她在小游戏里破了纪录，轻轻接一句）',r,null,'game');
   gameSay(out ? String(out).replace(/\[\[[\s\S]*?\]\]/g,'').trim().slice(0,120) : local);
 }
+/* ---------- 2048 作弊（全本地，不触发破纪录点评请求） ---------- */
+function cheat2048Save(msg){
+  saveGames(); g2048Render(); if(msg) gameSay(msg);
+}
+function cheat2048Undo(){
+  const p=state.games.prev;
+  if(!p||!Array.isArray(p.board)||p.board.length!==16){ gameSay('还没有可以撤销的一步'); return; }
+  state.games.board=p.board.slice(); state.games.score=p.score||0;
+  state.games.best=Math.max(p.best||0,state.games.score);
+  state.games.beatFlag=!!p.beatFlag;
+  delete state.games.prev; cheat2048Save('…倒回去了，当作没发生过。');
+}
+function cheat2048Gain(v){
+  state.games.score=(state.games.score||0)+v;
+  if(state.games.score>(state.games.best||0)) state.games.best=state.games.score;
+}
+function cheat2048Double(){
+  const b=state.games.board; if(!Array.isArray(b)) return;
+  let mi=-1,mx=0; b.forEach((v,i)=>{ if(v>mx){mx=v;mi=i;} });
+  if(mi<0){ gameSay('棋盘是空的，先滑一下'); return; }
+  b[mi]=mx*2; cheat2048Gain(mx*2);
+  cheat2048Save('…这块自己长大了。');
+}
+function cheat2048To2048(){
+  const b=state.games.board; if(!Array.isArray(b)) return;
+  let mi=-1,mx=0; b.forEach((v,i)=>{ if(v>mx){mx=v;mi=i;} });
+  const v=Math.max(2048,mx*2||2048);
+  if(mi<0){ const free=b.indexOf(0); if(free<0){ cheat2048Vent(); return; } b[free]=v; }
+  else b[mi]=v;
+  cheat2048Gain(v); cheat2048Save('…2048 直接给你。');
+}
+function cheat2048Clear(){
+  const b=state.games.board; if(!Array.isArray(b)) return;
+  let n=0; b.forEach((v,i)=>{ if(v&&v<=4){ b[i]=0; n++; } });
+  if(!n){ gameSay('没有小方块可清'); return; }
+  cheat2048Save('…小方块收走了，地方宽了点。');
+}
+function cheat2048Next(){
+  const b=state.games.board||[], mx=Math.max(2,...b.filter(v=>v>0));
+  const opts=[2,4,16,mx,0], cur=+state.games.next||0;
+  let i=opts.indexOf(cur); if(i<0) i=3;
+  state.games.next=opts[(i+1)%opts.length];
+  saveGames(); renderCheat();
+  gameSay(state.games.next?'下一块就给 '+state.games.next+'。':'下一块回到随机啦。');
+}
+/* 棋盘满了：清掉数值最小的两块（含空位优先腾），返回是否腾成功 */
+function cheat2048Vent(){
+  const b=state.games.board; if(!Array.isArray(b)) return false;
+  const idx=b.map((v,i)=>({v,i})).filter(x=>x.v>0).sort((a,c)=>a.v-c.v).slice(0,2).map(x=>x.i);
+  if(!idx.length) return false;
+  idx.forEach(i=>b[i]=0); saveGames(); g2048Render();
+  return true;
+}
+
 (function bind2048Swipe(){
   const el=document.getElementById('g2048Board'); if(!el||el.dataset.bound) return;
   el.dataset.bound='1'; let sx=0,sy=0,on=false;
@@ -6990,6 +7096,15 @@ function gobDraw(){
     c.strokeStyle=v===1?'rgba(0,0,0,.25)':'rgba(220,140,170,.5)'; c.lineWidth=1; c.stroke();
     if(last&&last.x===x&&last.y===y){ c.beginPath(); c.arc(px,py,r*.32,0,7); c.fillStyle='#ff8fae'; c.fill(); }
   });
+  // ★ 作弊「指一步」：粉虚线圈，只画不落子
+  const h=state.games.gobang&&state.games.gobang.hint;
+  if(cheatOn()&&Array.isArray(h)&&h.length===2&&!b[h[1]*GOB_N+h[0]]){
+    const hx=pad+h[0]*step, hy=pad+h[1]*step;
+    c.save(); c.setLineDash([4,3]); c.lineWidth=2.5; c.strokeStyle='#ff6f9c';
+    c.beginPath(); c.arc(hx,hy,step*.46,0,7); c.stroke();
+    c.setLineDash([]); c.fillStyle='#ff6f9c'; c.font='700 10px sans-serif'; c.textAlign='center';
+    c.fillText('这里',hx,hy-step*.58); c.restore();
+  }
 }
 function gobStatusMsg(t, tag){
   if(t) $('gobMsg').textContent=t;
@@ -7017,10 +7132,10 @@ function gobPlace(x,y){
   const g=state.games.gobang;
   if(g.over || g.board[y*GOB_N+x]) return;
   if(gobPush(x,y,1)){
-    gobStatusMsg('你赢啦 🎉','本地棋力 · 不是 AI');
+    gobStatusMsg('你赢啦 🎉','本地棋力 · 不是 AI'+cheatTag());
     gameSay(gameLine('gobLose')); return;
   }
-  gobStatusMsg('他在想…','本地棋力 · 不是 AI');
+  gobStatusMsg('他在想…','本地棋力 · 不是 AI'+cheatTag());
   setTimeout(gobThink, 380+Math.random()*350);
 }
 /* 本地启发式：给每个空点算「我若下」的进攻分 + 「堵她」的防守分 */
@@ -7065,7 +7180,12 @@ function gobLocalPick(){
 async function gobThink(){
   const g=state.games.gobang;
   if(!g || g.over || !$('app-games').classList.contains('active')) return;
-  let pt=null, tag='本地棋力 · 不是 AI';
+  if(g.skip>0){
+    g.skip--; saveGames();
+    gobStatusMsg('他发呆了一手 · 轮到你 ⚫','✦ 作弊');
+    gameSay(gameLine('cheat')); return;
+  }
+  let pt=null, tag='本地棋力 · 不是 AI'+cheatTag();
   if(state.api.key && state.games.gobangApi){
     tag='AI 想一步 · 每步 1 次请求';
     gobStatusMsg('他在认真想…',tag);
@@ -7084,12 +7204,12 @@ async function gobThink(){
     gobStatusMsg('他赢了，再来一局？',tag);
     gameSay(gameLine('gobWin')); return;
   }
-  gobStatusMsg('轮到你 ⚫',tag);
+  gobStatusMsg('轮到你 ⚫',tag+cheatTag());
   gameSay(gameLine('gobPut'));
 }
 function gobNew(){
   state.games.gobang={board:new Array(GOB_N*GOB_N).fill(0), moves:[], over:false, winner:0};
-  saveGames(); gobDraw(); gobStatusMsg('你先下 ⚫','本地棋力 · 不是 AI');
+  saveGames(); gobDraw(); gobStatusMsg('你先下 ⚫','本地棋力 · 不是 AI'+cheatTag());
   gameSay('这局你先，我不急。');
 }
 function gobUndo(){
@@ -7097,10 +7217,81 @@ function gobUndo(){
   if(!m.length) return;
   const n=Math.min(m.length, m.length%2 ? 1 : 2);   // 落回「轮到我」
   for(let k=0;k<n;k++){ const p=m.pop(); g.board[p.y*GOB_N+p.x]=0; }
-  g.over=false; g.winner=0; saveGames(); gobDraw();
-  gobStatusMsg('轮到你 ⚫','本地棋力 · 不是 AI');
+  g.over=false; g.winner=0; g.hint=null; saveGames(); gobDraw();
+  gobStatusMsg('轮到你 ⚫','本地棋力 · 不是 AI'+cheatTag());
   gameSay('悔一步，慢慢来。');
 }
+/* ---------- 五子棋作弊（全本地，0 请求） ---------- */
+function cheatGobHint(){
+  const g=state.games.gobang, b=gobBoard();
+  if(g.over){ gameSay('这局已经结束啦'); return; }
+  let best=null, top=-1;
+  for(let y=0;y<GOB_N;y++) for(let x=0;x<GOB_N;x++){
+    if(b[y*GOB_N+x]) continue;
+    const v=gobScore(x,y,1)+Math.random()*2;   // 对她（黑）最有利的一手
+    if(v>top){ top=v; best=[x,y]; }
+  }
+  if(!best) return;
+  g.hint=best; saveGames(); gobDraw();
+  gobStatusMsg('粉圈那一步不错','○ 指一步 · 不替你落子');
+  gameSay('…我指一下，还是你自己下。');
+}
+/* 把他最后一子变成她的：同时修好 moves，悔棋不会乱 */
+function cheatGobFlip(){
+  const g=state.games.gobang;
+  const i=g.moves.findLastIndex?g.moves.findLastIndex(m=>m.who===2):(()=>{for(let k=g.moves.length-1;k>=0;k--)if(g.moves[k].who===2)return k;return -1;})();
+  if(i<0){ gameSay('他还没落子呢'); return; }
+  const m=g.moves[i]; g.board[m.y*GOB_N+m.x]=1; m.who=1;
+  g.hint=null;
+  if(gobWinAt(g.board,m.x,m.y,1)){ g.over=true; g.winner=1;
+    saveGames(); gobDraw(); gobStatusMsg('你赢啦 🎉','✦ 作弊'); gameSay(gameLine('gobLose')); return; }
+  saveGames(); gobDraw(); gobStatusMsg('那颗子归你了','✦ 作弊'); gameSay(gameLine('cheat'));
+}
+function cheatGobUndoHis(){
+  const g=state.games.gobang, m=g.moves;
+  if(!m.length){ gameSay('还没有棋可悔'); return; }
+  let n=0;
+  if(m[m.length-1].who===2) n=1;
+  else if(m.length>1&&m[m.length-2].who===2) n=2;
+  if(!n){ gameSay('他还没落子呢'); return; }
+  while(n--){ const p=m.pop(); g.board[p.y*GOB_N+p.x]=0; }
+  g.over=false; g.winner=0; g.hint=null;
+  saveGames(); gobDraw(); gobStatusMsg('只悔了他那手 · 轮到你 ⚫','✦ 作弊');
+  gameSay('…当作他没下过。');
+}
+function cheatGobSkip(){
+  const g=state.games.gobang;
+  g.skip=(g.skip||0)+1; saveGames();
+  gobStatusMsg('攒了 '+g.skip+' 手发呆','✦ 作弊'); gameSay(gameLine('cheat'));
+}
+/* 直接赢：找一条含她棋子最多的 5 连窗口，把这条线补齐成她的五连 */
+function cheatGobWin(){
+  const g=state.games.gobang, b=gobBoard();
+  if(g.over){ gameSay('这局已经赢啦'); return; }
+  const dirs=[[1,0],[0,1],[1,1],[1,-1]];
+  let best=null, score=-1;
+  for(let y=0;y<GOB_N;y++) for(let x=0;x<GOB_N;x++) for(const [dx,dy] of dirs){
+    const ex=x+dx*4, ey=y+dy*4;
+    if(ex<0||ey<0||ex>=GOB_N||ey>=GOB_N) continue;
+    const cells=[]; let mine=0, blocked=0;
+    for(let s=0;s<5;s++){ const i=(y+dy*s)*GOB_N+(x+dx*s); cells.push(i);
+      if(b[i]===1) mine++; else if(b[i]===2) blocked++; }
+    const sc=mine*3-blocked;
+    if(sc>score){ score=sc; best=cells; }
+  }
+  if(!best) return;
+  const added=[];
+  best.forEach(i=>{ if(b[i]!==1){ b[i]=1; added.push(i); } });
+  // 重建 moves：被顶掉/改色的旧记录按棋盘修正，新增的补在末尾
+  g.moves=g.moves.filter(m=>b[m.y*GOB_N+m.x]!==0).map(m=>({x:m.x,y:m.y,who:b[m.y*GOB_N+m.x]}));
+  const has=new Set(g.moves.map(m=>m.y*GOB_N+m.x));
+  added.forEach(i=>{ if(!has.has(i)) g.moves.push({x:i%GOB_N,y:Math.floor(i/GOB_N),who:1}); });
+  g.over=true; g.winner=1; g.hint=null; g.skip=0;
+  saveGames(); gobDraw();
+  gobStatusMsg('连成五个，你赢啦 🎉','★ 直接赢 · ✦ 作弊');
+  gameSay(gameLine('gobLose'));
+}
+
 (function bindGobTap(){
   const cv=document.getElementById('gobBoard'); if(!cv||cv.dataset.bound) return;
   cv.dataset.bound='1';
@@ -7176,7 +7367,7 @@ function drawTruth(kind){
 const FREE_DOCK_DEFAULT = ['chat','photos','music','settings'];
 const FREE_SIZES = [[1,1],[2,1],[2,2]];   // 小卡 / 横卡 / 大卡
 const FREE_ROWS = 10;                       // ★ 每页固定 10 行，刚好一屏，放不下自动去下一页
-const BUILD_TAG = 'v17 · 拖拽跨页';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
+const BUILD_TAG = 'v18 · 游戏作弊';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
 function freeCardKey(kind,id){ return kind+':'+id; }
 function freeAppList(){ return iconCfg().filter(i=>!(i.app==='weather'&&state.wx.hidden)); }
 function freeWdgList(){ return (state.widgets||[]).slice(0,3).filter(id=>WIDGETS.some(w=>w.id===id)); }

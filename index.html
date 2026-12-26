@@ -849,6 +849,28 @@ body.theme-round-icon .icon-name{text-align:center}
 body.theme-round-icon .icon-badge{top:2px;right:2px}
 body.theme-round-icon .free-card.fc-bare .icon-badge{right:0}
 
+/* ========== 批次18：小游戏作弊模式（默认关，纯本地 0 请求） ========== */
+.cheat-bar{flex:none;margin:0 0 9px}
+.cheat-switch{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.82);
+  border-radius:14px;padding:8px 11px;font-size:11px;font-weight:700;cursor:pointer;
+  box-shadow:0 2px 8px rgba(160,120,140,.10);color:var(--ink)}
+.cheat-switch input{accent-color:var(--accent);width:15px;height:15px}
+.cheat-switch .cheat-tag{margin-left:auto;font-size:9px;font-weight:600;color:var(--sub);opacity:.85}
+.cheat-tools{display:none;flex-wrap:wrap;gap:6px;margin-top:8px;padding:9px;
+  background:linear-gradient(155deg,rgba(255,241,246,.94),rgba(255,255,255,.82));
+  border:1px dashed rgba(190,120,150,.45);border-radius:16px}
+body.cheatOn .cheat-tools{display:flex}
+.cheat-tools .cheat-hd{width:100%;font-size:10px;color:var(--sub);font-weight:700;margin-bottom:2px}
+.cheat-btn{border:none;border-radius:12px;padding:6px 10px;font-size:11px;font-weight:700;
+  background:rgba(255,255,255,.95);color:#b06a82;cursor:pointer;font-family:inherit;
+  box-shadow:0 2px 7px rgba(160,120,140,.16);white-space:nowrap}
+.cheat-btn:active{transform:translateY(1px);background:var(--accent);color:#fff}
+.cheat-btn.wide{background:var(--accent);color:#fff}
+.cheat-mini{font-size:10px;color:var(--sub);width:100%;line-height:1.55;margin-top:2px}
+body.theme-dark .cheat-switch,body.theme-dark .cheat-btn{background:rgba(255,255,255,.14);color:var(--ink)}
+body.theme-dark .cheat-tools{background:rgba(52,40,68,.86);border-color:rgba(255,255,255,.18)}
+body.theme-dark .cheat-btn.wide{background:var(--accent);color:#fff}
+
 /* ========== 批次17：拖到边缘自动翻页 / 圆点投放 ========== */
 /* 跟随手指的拖拽影子：翻页重绘桌面也不会断，pointer-events:none 不挡落点判定 */
 .free-drag-ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:9999;
@@ -1899,6 +1921,12 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
       </div>
       <div class="app-body">
         <div class="game-tabs" id="gameTabs"></div>
+        <!-- ★ 批次18：作弊模式，默认关，纯本地、0 请求 -->
+        <div class="cheat-bar">
+          <label class="cheat-switch"><input type="checkbox" id="cheatOn" onchange="cheatToggle(this.checked)">
+            ✦ 作弊模式<span class="cheat-tag">默认关 · 0 请求</span></label>
+          <div class="cheat-tools" id="cheatTools"></div>
+        </div>
 
         <div class="game-panel" id="gp-2048">
           <div class="g2048-head">
@@ -1912,7 +1940,7 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
             <button onclick="g2048Move('up')">↑</button><button onclick="g2048Move('left')">←</button>
             <button onclick="g2048Move('down')">↓</button><button onclick="g2048Move('right')">→</button>
           </div>
-          <div class="game-note">滑动棋盘或点方向键合并数字。<b>每滑一次都是纯本地计算，0 请求</b>；只有破纪录时他才会按人设点评一句。</div>
+          <div class="game-note">滑动棋盘或点方向键合并数字。<b>每滑一次都是纯本地计算，0 请求</b>；只有破纪录时他才会按人设点评一句。作弊只改本机棋盘，不会触发破纪录请求。</div>
           <label class="game-opt"><input type="checkbox" id="g2048Api" onchange="gameOpt('recordApi',this.checked)"> 破纪录时让他真的写一句（接 API 才生效，且仅破纪录那一次）</label>
         </div>
 
@@ -1923,7 +1951,7 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
             <button class="btn ghost mini" onclick="gobUndo()">↶ 悔棋</button>
             <button class="btn mini" onclick="gobNew()">重开一局</button>
           </div>
-          <div class="game-note">15×15，先连成五子就赢。他默认用<b>本地启发式棋力</b>＋按自己说话风格落一句话，界面写明不是 AI。</div>
+          <div class="game-note">15×15，先连成五子就赢。他默认用<b>本地启发式棋力</b>＋按自己说话风格落一句话，界面写明不是 AI。开着作弊时状态栏会标「✦ 作弊」。</div>
           <label class="game-opt"><input type="checkbox" id="gobApi" onchange="gameOpt('gobangApi',this.checked)"> 让他真的想一步（每步 1 次 API，一局几十步＝几十次请求，不推荐常开）</label>
         </div>
 
