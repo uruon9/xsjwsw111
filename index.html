@@ -703,7 +703,7 @@ body.freeEdit .free-gap{border:1px dashed rgba(160,130,145,.3);border-radius:14p
 .free-card{position:relative;border-radius:22px;overflow:hidden;cursor:pointer;
   background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.6);
   box-shadow:0 3px 10px rgba(160,120,140,.08);display:flex;align-items:center;
-  transition:transform .16s,box-shadow .16s;touch-action:pan-y;user-select:none}
+  transition:transform .16s,box-shadow .16s;touch-action:none;user-select:none}
 .free-card:active{transform:scale(.97)}
 .free-card.fc-app{justify-content:center;flex-direction:column;gap:3px}
 .free-card.fc-wdg{flex-direction:column;align-items:flex-start;justify-content:center;padding:12px 14px;gap:5px}
@@ -731,6 +731,13 @@ body.freeEdit .free-card{animation:fcwiggle .5s ease-in-out infinite alternate;t
 @keyframes fcwiggle{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
 .free-card.drag{opacity:.35;transform:scale(.92)}
 .free-card.dropbefore,.free-gap.dropbefore{box-shadow:inset 4px 0 0 var(--accent),0 5px 16px rgba(160,120,140,.14)}
+/* ★ 直接拖：被拖的那枚浮起来，目标卡轻轻让位，其它卡不动、不整屏晃 */
+#freePages.drag-active .free-card:not(.drag){transition:transform .18s}
+.free-card.dropbefore{transform:translateX(7px)}
+body.freeDragging .free-card.drag{opacity:.35;transform:scale(.94);z-index:9;
+  box-shadow:0 12px 28px rgba(160,120,140,.28)}
+body.freeDragging #freeHint{opacity:.45}
+body.freeDragging .desk-dock{opacity:.6}
 .fc-tools{position:absolute;top:4px;right:4px;display:none;gap:3px;z-index:4}
 body.freeEdit .fc-tools{display:flex}
 .fc-tool{border:none;background:rgba(255,255,255,.92);color:#b06a82;border-radius:9px;
@@ -1817,13 +1824,17 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
             <option value="14">利落（14px）</option><option value="22">柔和（22px，默认）</option><option value="30">圆润（30px）</option>
           </select>
           <div id="freeModeCfg" style="margin-top:10px"></div>
-          <div class="row" style="margin-top:8px"><button class="btn ghost mini" onclick="resetFreeLayout()">恢复默认排法</button></div>
+          <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:7px">
+            <button class="btn ghost mini" onclick="goHome();enterFreeEdit()">✎ 整理桌面（改大小 / 换页 / 留白）</button>
+            <button class="btn ghost mini" onclick="resetFreeLayout()">恢复默认排法</button>
+          </div>
           <div class="hint" style="margin-top:8px">
             · 关掉自由栅格就<b>完全回到原来的 4×4 分页</b>，图标预设、换小图片、小组件勾选都不受影响。<br>
             · 自由栅格里，<b>勾过的小组件会变成能显示内容的大卡</b>，其余是图标卡；布局只记「顺序 + 尺寸 + dock」，随存读档导出导入，旧存档没这个字段就自动生成一份默认排法。<br>
             · <b>和一开始一样是左右滑动分页，一页只放一个手机屏</b>：点圆点或左右滑换页，不再往下无限滚。每页固定 12 列 × 10 行，卡片放不下就自动排到下一页。<br>
+            · <b>改位置就跟手机一样：长按卡片 350ms 直接拖，松手即排好并存盘</b>，不用先进编辑态、不用点「完成」。只有想改尺寸、把卡移到别页、加留白时才点上面「✎ 整理桌面」。<br>
             · 默认排法是<b>疏落分组</b>：一张内容大卡当锚点，两三张小卡一组，组间留一行空白，行尾也故意不铺满——留白和图标一样重要。编辑态里「＋ 留白」可自己加空行，点虚线留白条能加高或删掉；‹ › 换页，卡片上的 ⇥ 能把这张移到下一页。<br>
-            · 长按卡片 420ms 进编辑态（有轻微晃动提示），拖动到另一张卡前面松手即换位；编辑态点卡片不会误开 App，点「完成」退出。<b>不用长按也能正常点开 App</b>。
+            · 整理态里拖动换位、⤢ 改尺寸、‹ › 换页、⇥ 移到下一页、＋ 留白；点「完成」退出。<b>平时不用进整理态，点一下照样正常开 App</b>。
           </div>
         </div>
         <!-- ★ 批次10：全局搜索（设置子页，不占桌面图标，0 请求） -->

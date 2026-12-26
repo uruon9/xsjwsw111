@@ -6958,7 +6958,7 @@ function drawTruth(kind){
 const FREE_DOCK_DEFAULT = ['chat','photos','music','settings'];
 const FREE_SIZES = [[1,1],[2,1],[2,2]];   // 小卡 / 横卡 / 大卡
 const FREE_ROWS = 10;                       // ★ 每页固定 10 行，刚好一屏，放不下自动去下一页
-const BUILD_TAG = 'v11 · 左右分页版';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
+const BUILD_TAG = 'v12 · 直接拖动版';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
 function freeCardKey(kind,id){ return kind+':'+id; }
 function freeAppList(){ return iconCfg().filter(i=>!(i.app==='weather'&&state.wx.hidden)); }
 function freeWdgList(){ return (state.widgets||[]).slice(0,3).filter(id=>WIDGETS.some(w=>w.id===id)); }
@@ -7056,7 +7056,7 @@ function applyDeskMode(){
   if(!freeOn()) exitFreeEdit();
   renderFreeGrid(); renderDock(); renderIconCfg();
   const hint=$('freeHint');
-  if(hint) hint.textContent=freeOn()?'左右滑动换页 · 长按卡片可以拖动排位置、改大小 ✦':'';
+  if(hint) hint.textContent=freeOn()?'左右滑动换页 · 长按卡片直接拖':'';
   const bt=$('buildTag'); if(bt) bt.textContent='当前版本 '+BUILD_TAG;
 }
 /* ---------- ★ 分页装箱：把 order 按「每页 12 列 × 10 行」切成一页一屏 ----------
@@ -7172,6 +7172,7 @@ function refreshFreeWdgValues(){
   });
 }
 function freeCardTap(idx){
+  if(Date.now()-(window._freeDragEnd||0)<350) return;      // 刚拖完这一下不算点开
   if(document.body.classList.contains('freeEdit')) return;   // 编辑态点卡片只选中，不开 App
   const o=freeLayout().order[idx]; if(!o) return;
   const [kind,id]=o.key.split(':');
@@ -7265,17 +7266,20 @@ function setFreeRound(v){
   host.dataset.swipe='1';
   let x0=null,y0=null;
   host.addEventListener('touchstart',e=>{
-    if(!freeOn()||document.body.classList.contains('freeEdit')){ x0=null; return; }
+    if(!freeOn()||document.body.classList.contains('freeEdit')||document.body.classList.contains('freeDragging')){ x0=null; return; }
     if(e.touches[0]){ x0=e.touches[0].clientX; y0=e.touches[0].clientY; }
   },{passive:true});
   host.addEventListener('touchend',e=>{
     if(x0==null||!e.changedTouches[0]) return;
+    if(document.body.classList.contains('freeDragging')){ x0=null; return; }
     const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0;
     x0=null;
     if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.3) setFreePage(state.freePage+(dx<0?1:-1));
   },{passive:true});
 })();
-/* ---------- 长按拖拽换位（只在编辑态真正拖动，普通点击照旧开 App） ---------- */
+/* ---------- ★ 跟手机一样：长按 350ms 直接拖，松手即排好、即存盘 ----------
+   不再要求先「进编辑态 / 点完成」；整屏晃动、工具条、‹›/⇥/＋留白
+   收进设置里的「✎ 整理桌面」，只有想改尺寸/跨页/留白时才用。 */
 (function bindFreeDrag(){
   const grid=document.getElementById('freePages'); if(!grid||grid.dataset.bound) return;
   grid.dataset.bound='1';
@@ -7283,6 +7287,8 @@ function setFreeRound(v){
   const clear=()=>{
     if(timer){clearTimeout(timer);timer=null;}
     grid.querySelectorAll('.free-card,.free-gap').forEach(e=>e.classList.remove('drag','dropbefore'));
+    document.body.classList.remove('freeDragging');
+    grid.classList.remove('drag-active');
     dragging=false; target=null; idx=null;
   };
   const card=e=>e.target&&e.target.closest?e.target.closest('.free-card'):null;
@@ -7290,6 +7296,7 @@ function setFreeRound(v){
     if(!freeOn()) return;
     const c=card(e); if(!c) return;
     if(document.body.classList.contains('freeEdit')){
+      // 整理桌面模式：沿用原来的全套工具
       idx=+c.dataset.idx; sx=e.clientX; sy=e.clientY; dragging=true;
       c.classList.add('drag');
       try{ c.setPointerCapture(e.pointerId); }catch(_){ }
@@ -7299,11 +7306,15 @@ function setFreeRound(v){
     timer=setTimeout(()=>{
       timer=null; if(idx==null) return;
       const keep=idx;
-      enterFreeEdit();                 // 重建了 DOM，重新找到这张卡
       const el=grid.querySelector('.free-card[data-idx="'+keep+'"]');
-      if(el) el.classList.add('drag');
+      if(!el){ clear(); return; }
+      document.body.classList.add('freeDragging');
+      grid.classList.add('drag-active');
+      el.classList.add('drag');
       dragging=true;
-    },420);
+      try{ el.setPointerCapture(e.pointerId); }catch(_){ }
+      try{ if(navigator.vibrate) navigator.vibrate(8); }catch(_){ }
+    },350);
   });
   grid.addEventListener('pointermove',e=>{
     if(idx==null) return;
@@ -7313,7 +7324,7 @@ function setFreeRound(v){
     }
     e.preventDefault();
     const me=grid.querySelector('.free-card[data-idx="'+idx+'"]');
-    if(me){ me.style.opacity='.35'; }
+    if(me){ me.style.opacity='.35'; me.style.transform='scale(.94)'; }
     grid.querySelectorAll('.free-card,.free-gap').forEach(c=>c.classList.remove('dropbefore'));
     target=null;
     const hit=document.elementFromPoint(e.clientX,e.clientY);
@@ -7323,16 +7334,19 @@ function setFreeRound(v){
   const done=()=>{
     if(idx==null) return;
     const from=idx;
+    let moved=false;
     if(dragging&&target!=null&&target!==from){
       const L=freeLayout(), t=L.order[target];
-      if(t){ const [it]=L.order.splice(from,1); L.order.splice(L.order.indexOf(t),0,it); }
+      if(t){ const [it]=L.order.splice(from,1); L.order.splice(L.order.indexOf(t),0,it); moved=true; }
       // 用对象引用做锚点：多个留白条 key 相同也不会插错位置
       saveFreeLayout(L);
     }
+    if(dragging) window._freeDragEnd=Date.now();   // 只有真长按过才冷却，短按后立刻点开不受影响
     clear(); renderFreeGrid();
+    if(moved) setSaveStatus('位置已排好 ✦');
   };
   grid.addEventListener('pointerup',done);
-  grid.addEventListener('pointercancel',()=>{ clear(); renderFreeGrid(); });
+  grid.addEventListener('pointercancel',()=>{ if(dragging) window._freeDragEnd=Date.now(); clear(); renderFreeGrid(); });
 })();
 
 /* ============================================================
