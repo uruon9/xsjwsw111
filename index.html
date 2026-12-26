@@ -61,6 +61,11 @@
 :root{
   --w1:#ffe6ee; --w2:#fff5ea; --w3:#ffdce8;
   --accent:#ff9fb8; --ink:#5b4b52; --sub:#a58e99;
+  --icon-r:20px; --dock-r:18px;   /* ★ 主题风格包可改 */
+  /* ★ 风格包可改：气泡 / 图标描边 / 桌面文字 / 装饰层 / 字体 */
+  --bubble-me:#ffdce6; --bubble-me-ink:#5b4b52;
+  --bubble-role:#fff; --bubble-role-ink:#5b4b52; --bubble-role-border:none;
+  --icon-border:none; --desk-ink:#5b4b52; --deco-img:none; --theme-font:inherit;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
@@ -100,7 +105,7 @@ body{
 .statusbar{
   position:absolute;top:0;left:0;right:0;height:44px;z-index:30;
   display:flex;align-items:center;justify-content:space-between;padding:0 24px;
-  font-size:13px;font-weight:700;color:var(--ink);
+  font-size:13px;font-weight:700;color:var(--desk-ink);
 }
 .sb-right{display:flex;align-items:center;gap:7px}
 .signal{display:flex;align-items:flex-end;gap:2px;height:12px}
@@ -146,7 +151,7 @@ body{
 .wdg-go{font-size:11px;color:var(--accent);flex:none}
 /* ---- ★ 图标自定义卡 ---- */
 .icon-cfg-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px dashed rgba(160,130,145,.25)}
-.icon-cfg-row .app-icon{width:42px;height:42px;border-radius:14px;font-size:20px;flex:none;margin:0;box-shadow:none}
+.icon-cfg-row .app-icon{width:42px;height:42px;border-radius:calc(var(--icon-r) * .7);font-size:20px;flex:none;margin:0;box-shadow:none}
 .icon-cfg-row .inp{width:auto;flex:1;min-width:70px;padding:6px 8px;font-size:11px}
 .icon-cfg-row .inp.emo{flex:0 0 56px;text-align:center}
 .icon-cfg-row input[type=color]{width:34px;height:30px;border:none;background:none;padding:0;cursor:pointer}
@@ -157,16 +162,17 @@ body{
 /* ---- 桌面 ---- */
 #desk{padding:56px 22px 30px}
 .big-clock{font-size:54px;font-weight:300;line-height:1;letter-spacing:-2px;text-shadow:0 3px 12px rgba(255,255,255,.7)}
-.big-date{font-size:13px;color:var(--sub);margin-top:6px;font-weight:600}
+.big-date{font-size:13px;color:var(--desk-ink);opacity:.72;margin-top:6px;font-weight:600}
 .icon-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 10px;margin-top:auto;margin-bottom:14px}
 .icon-item{text-align:center;cursor:pointer;transition:transform .15s}
 .icon-item:active{transform:scale(.9)}
 .app-icon{
-  width:62px;height:62px;margin:0 auto;border-radius:20px;
+  width:62px;height:62px;margin:0 auto;border-radius:var(--icon-r);
   display:flex;align-items:center;justify-content:center;font-size:29px;
   box-shadow:0 6px 16px rgba(160,120,140,.18),inset 0 1px 2px rgba(255,255,255,.8);
+  border:var(--icon-border);
 }
-.icon-name{font-size:11px;margin-top:7px;color:var(--ink);font-weight:600}
+.icon-name{font-size:11px;margin-top:7px;color:var(--desk-ink);font-weight:600}
 /* ★ 桌面图标上传的本地小图片：居中裁方，盖住 emoji，仍保留预设圆角 */
 .app-icon.hasimg{background-size:cover;background-position:center;background-repeat:no-repeat}
 .icon-cfg-row .app-icon.hasimg,.rec-card .app-icon.hasimg{box-shadow:0 3px 10px rgba(160,120,140,.18)}
@@ -207,9 +213,9 @@ select.inp{appearance:none}
 .lock-deco{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 #lockscreen > *:not(.lock-deco){z-index:1}
 #lockscreen.unlocked{transform:translateY(-100%);opacity:0;pointer-events:none}
-.lock-status{width:100%;height:44px;display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;flex:none}
-.lock-time{font-size:68px;font-weight:250;letter-spacing:-3px;line-height:1;margin-top:26px;text-shadow:0 4px 18px rgba(255,255,255,.85)}
-.lock-date{font-size:13px;color:var(--ink);opacity:.72;margin-top:7px;font-weight:600}
+.lock-status{width:100%;height:44px;color:var(--desk-ink);display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;flex:none}
+.lock-time{font-size:68px;font-weight:250;color:var(--desk-ink);letter-spacing:-3px;line-height:1;margin-top:26px;text-shadow:0 4px 18px rgba(255,255,255,.85)}
+.lock-date{font-size:13px;color:var(--desk-ink);opacity:.72;margin-top:7px;font-weight:600}
 .lock-spacer{flex:1}
 /* 通知卡：内容取「今天的小记」，没写就用默认可爱文案 */
 .lock-notice{
@@ -268,8 +274,9 @@ select.inp{appearance:none}
 .msg-row{display:flex;align-items:flex-end;gap:6px;margin:9px 0}
 .msg-row.me{justify-content:flex-end}
 .bubble{max-width:74%;padding:9px 12px;border-radius:18px;font-size:13px;line-height:1.6;box-shadow:0 3px 10px rgba(150,110,130,.12);white-space:pre-wrap;word-break:break-word}
-.msg-row.me .bubble{background:#ffdce6;border-bottom-right-radius:6px}
-.msg-row.role .bubble{border-bottom-left-radius:6px}
+.msg-row.me .bubble{background:var(--bubble-me);color:var(--bubble-me-ink);border-bottom-right-radius:6px}
+.msg-row.role .bubble{background:var(--bubble-role);color:var(--bubble-role-ink);
+  border:var(--bubble-role-border);border-bottom-left-radius:6px}
 .avatar-sm{width:28px;height:28px;border-radius:50%;overflow:hidden;background:#fff;flex:none;box-shadow:0 2px 8px rgba(160,120,140,.14);display:flex;align-items:center;justify-content:center}
 .typing i{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--sub);margin:0 1px;animation:blink 1s infinite}
 .typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
@@ -710,7 +717,7 @@ body.freeEdit .free-gap{border:1px dashed rgba(160,130,145,.3);border-radius:14p
 /* ★ 应用卡：没有大卡外壳，就是分页里那枚小圆角方块 + 名字，图案永不放大 */
 .free-card.fc-bare{background:none !important;border:none;box-shadow:none;
   flex-direction:column;justify-content:center;gap:5px;overflow:visible}
-.free-card.fc-bare .app-icon{width:54px;height:54px;font-size:25px;margin:0;flex:none}
+.free-card.fc-bare .app-icon{width:54px;height:54px;font-size:25px;margin:0;flex:none;border-radius:var(--icon-r)}
 .free-card.fc-bare .icon-name{font-size:10px;margin-top:0;max-width:100%;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .free-card.fc-bare .icon-badge{position:absolute;top:0;right:6px}
@@ -754,13 +761,176 @@ body.freeEdit .fc-editbar{display:flex}
   box-shadow:0 8px 24px rgba(160,120,140,.2);backdrop-filter:blur(12px)}
 body.freeDesk .desk-dock{display:flex}
 body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具条 */
-.dock-item{width:46px;height:46px;border-radius:16px;display:flex;align-items:center;justify-content:center;
+.dock-item{width:46px;height:46px;border-radius:var(--dock-r);border:var(--icon-border);display:flex;align-items:center;justify-content:center;
   font-size:22px;cursor:pointer;transition:transform .15s;position:relative;flex:none}
 .dock-item:active{transform:scale(.88)}
 .dock-item .icon-badge{top:-3px;right:-3px;transform:scale(.85)}
 
 .build-tag{display:inline-block;font-size:9px;font-weight:700;color:#a3657d;background:#ffe9f1;
   border-radius:8px;padding:3px 8px;margin:0 0 8px;letter-spacing:.3px}
+
+
+/* ========== 批次11：精致主题（成品壁纸 + 整套换肤） ========== */
+.theme-group-t{font-size:10px;font-weight:700;color:var(--sub);margin:12px 0 2px;letter-spacing:.5px}
+.theme-list{display:flex;gap:8px;flex-wrap:nowrap;margin:6px 0 4px;
+  overflow-x:auto;padding:2px 2px 7px;scrollbar-width:none}
+.theme-list::-webkit-scrollbar{display:none}
+.theme-item{width:56px;flex:none;text-align:center;cursor:pointer}
+.theme-thumb{width:56px;height:88px;border-radius:15px;background-size:cover;background-position:center;
+  border:2px solid transparent;box-shadow:0 3px 10px rgba(160,120,140,.16);transition:transform .15s,border-color .15s}
+.theme-item.on .theme-thumb{border-color:var(--accent);transform:scale(1.04)}
+.theme-item:active .theme-thumb{transform:scale(.95)}
+.theme-name{font-size:9px;color:var(--sub);margin-top:5px;line-height:1.35}
+.theme-item.on .theme-name{color:var(--accent);font-weight:700}
+/* 主题壁纸下收起 CSS 小装饰，让成品图干干净净 */
+.wallpaper.theme-wall .deco,.wallpaper.theme-wall .polkadots,
+#lockDeco.theme-wall > *{display:none}
+/* 夜色丝绒：把写死的白底磨砂层换成深色半透明，保证文字可读 */
+body.theme-dark .app-body{background:rgba(38,28,52,.62)}
+body.theme-dark .app-head{background:rgba(38,28,52,.72);border-bottom-color:rgba(255,255,255,.10)}
+body.theme-dark .app-foot{background:rgba(38,28,52,.82)}
+body.theme-dark .back-btn{background:rgba(255,255,255,.12);color:var(--ink)}
+body.theme-dark .card{background:rgba(45,34,60,.78);box-shadow:0 6px 18px rgba(10,6,20,.28)}
+body.theme-dark .btn.ghost{background:rgba(60,46,76,.92);color:var(--ink);box-shadow:0 2px 8px rgba(10,6,20,.3)}
+body.theme-dark .inp{background:rgba(58,45,72,.94);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(220,190,215,.22)}
+body.theme-dark .back-btn{background:rgba(58,45,72,.9);color:var(--ink)}
+body.theme-dark .chat-panel{background:rgba(45,34,60,.94);border-top-color:rgba(220,190,215,.2)}
+body.theme-dark .contact-row{background:rgba(52,40,68,.86);box-shadow:0 4px 12px rgba(10,6,20,.24)}
+body.theme-dark .msg-row.role .bubble:not([style]){background:var(--bubble-role);color:var(--bubble-role-ink)}
+body.theme-dark .lock-notice{background:rgba(52,40,68,.82);color:var(--ink)}
+body.theme-dark .lock-time{text-shadow:0 4px 18px rgba(20,10,30,.6)}
+body.theme-dark .lock-quick-btn,body.theme-dark .lock-unlock{background:rgba(60,46,76,.7);color:var(--ink)}
+body.theme-dark .desk-dock{background:rgba(48,36,64,.7);border-color:rgba(220,190,215,.28)}
+body.theme-dark .free-card.fc-wdg{background:linear-gradient(155deg,rgba(64,50,80,.94),rgba(86,58,96,.86));
+  border-color:rgba(220,190,215,.3);color:var(--ink)}
+body.theme-dark .fc-wtitle,body.theme-dark .fc-wval,body.theme-dark .fc-wfoot{color:var(--ink)}
+body.theme-dark .wdg-t,body.theme-dark .wdg-v{color:var(--ink)}
+body.theme-dark .icon-name,body.theme-dark .big-clock,body.theme-dark .big-date{color:var(--desk-ink)}
+body.theme-dark .icon-grid .icon-name{text-shadow:0 1px 4px rgba(20,10,30,.55)}
+/* 图标方块本身是浅色底，图案不能用浅字；跟原味一样保持深墨色 */
+body.theme-dark .app-icon,body.theme-dark .dock-item{color:#5b4b52}
+/* 分页小组件卡改深色磨砂，浅字才读得清 */
+body.theme-dark .wdg{background:rgba(52,40,68,.82);border:1px solid rgba(255,127,173,.30);
+  box-shadow:0 6px 18px rgba(10,6,20,.28)}
+body.theme-dark .lock-notice{background:rgba(52,40,68,.82);color:var(--ink)}
+
+/* ========== 批次14：ins / 少女风「风格包」皮肤 ========== */
+/* 图标圆角由 --icon-r 统一控制：圆角方 / 正圆 / 小圆角胶囊感 */
+.theme-thumb{border:2px solid rgba(255,255,255,.85)}
+/* 细描边卡：拍立得/手账感，白描边 + 极淡阴影，不贴贴纸不加波浪 */
+body.theme-line .card{background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.92);
+  box-shadow:0 4px 14px rgba(160,130,145,.10)}
+body.theme-line .wdg{background:rgba(255,255,255,.74);border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 4px 14px rgba(160,130,145,.10)}
+body.theme-line .btn.ghost,body.theme-line .inp,body.theme-line .back-btn{border:1px solid rgba(200,170,180,.35)}
+body.theme-line .free-card.fc-wdg{border:1px solid rgba(255,255,255,.95);
+  box-shadow:0 4px 14px rgba(160,130,145,.10)}
+body.theme-line .desk-dock{border:1px solid rgba(255,255,255,.7)}
+body.theme-line .contact-row{background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.95)}
+body.theme-line .lock-notice{border:1px solid rgba(255,255,255,.8)}
+/* 磨砂卡：雾灰珍珠，更收敛的哑光 */
+body.theme-frost .card{background:rgba(252,251,250,.82);box-shadow:0 4px 16px rgba(120,120,130,.10)}
+body.theme-frost .wdg{background:rgba(252,251,250,.78)}
+body.theme-frost .free-card.fc-wdg{background:linear-gradient(155deg,rgba(252,251,250,.95),rgba(238,238,242,.9));
+  border-color:rgba(255,255,255,.9)}
+/* 极淡装饰层：格纹 / 细拱线，叠在成品壁纸上但不抢图标 */
+.wallpaper.theme-wall::after,.lock-deco.theme-wall::after{content:"";position:absolute;inset:0;
+  pointer-events:none;opacity:.62;background-image:var(--deco-img);
+  background-size:100% 100%;background-repeat:no-repeat}
+.wallpaper.custom::after{display:none}
+body.theme-deco-grid .wallpaper.theme-wall::after{
+  background-image:linear-gradient(rgba(180,150,135,.07) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(180,150,135,.07) 1px,transparent 1px);background-size:34px 34px}
+body.theme-deco-arch .wallpaper.theme-wall::after{
+  background:radial-gradient(ellipse 140px 240px at 22% 30%,transparent 96%,rgba(255,255,255,.55) 98%,transparent 100%),
+             radial-gradient(ellipse 110px 190px at 78% 62%,transparent 96%,rgba(255,255,255,.4) 98%,transparent 100%)}
+/* 正圆图标：名字居中，徽标位置跟着调 */
+body.theme-round-icon .icon-name{text-align:center}
+body.theme-round-icon .icon-badge{top:2px;right:2px}
+body.theme-round-icon .free-card.fc-bare .icon-badge{right:0}
+
+/* ========== 批次17：拖到边缘自动翻页 / 圆点投放 ========== */
+/* 跟随手指的拖拽影子：翻页重绘桌面也不会断，pointer-events:none 不挡落点判定 */
+.free-drag-ghost{position:fixed;left:0;top:0;pointer-events:none;z-index:9999;
+  opacity:.94;transform:scale(.72);transform-origin:center;
+  box-shadow:0 14px 32px rgba(120,80,110,.30);border-radius:22px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px}
+.free-drag-ghost.fc-wdg{align-items:flex-start;justify-content:center;padding:12px 14px;gap:5px}
+.free-drag-ghost .fc-tools{display:none !important}
+.free-drag-ghost .app-icon{width:54px;height:54px;font-size:25px;margin:0;flex:none}
+.free-drag-ghost .icon-name{font-size:10px;margin-top:0}
+/* 左右边缘感应带：拖动时才出现的小胶囊把手，停留半秒自动翻页 */
+.free-edge-zone{position:absolute;top:44%;width:24px;height:88px;border-radius:16px;
+  z-index:20;pointer-events:none;display:none;align-items:center;justify-content:center;
+  font-size:18px;font-weight:700;color:var(--accent);background:rgba(255,255,255,.42);
+  opacity:.55;transition:opacity .18s,background .18s,transform .18s}
+body.freeDragging .free-edge-zone{display:flex}
+.free-edge-zone.left{left:-3px}
+.free-edge-zone.right{right:-3px}
+.free-edge-zone.hot{opacity:1;background:rgba(255,255,255,.9);color:var(--accent);
+  box-shadow:0 0 0 2px var(--accent),0 6px 18px rgba(160,110,135,.22);transform:scale(1.08)}
+/* 拖动时圆点变成投放区 */
+.free-dots.dot-dropping .desk-dot{transform:scale(1.9);transition:transform .2s;
+  box-shadow:0 3px 10px rgba(160,120,140,.3)}
+.free-dots.dot-dropping .desk-dot.dot-hot{transform:scale(2.6);background:var(--accent);
+  box-shadow:0 0 0 4px rgba(255,255,255,.8),0 4px 14px rgba(160,110,135,.4)}
+.free-drop-tip{position:absolute;left:50%;transform:translateX(-50%);bottom:26px;z-index:10000;
+  background:rgba(255,255,255,.92);color:var(--ink);border-radius:14px;padding:5px 11px;
+  font-size:10px;font-weight:700;white-space:nowrap;box-shadow:0 5px 16px rgba(160,120,140,.2);
+  display:none;pointer-events:none}
+body.freeDragging .free-drop-tip.on{display:block}
+body.theme-dark .free-drop-tip{background:rgba(52,40,68,.94);color:var(--ink)}
+body.theme-dark .free-edge-zone{background:rgba(255,255,255,.12)}
+body.theme-dark .free-edge-zone.hot{background:rgba(255,255,255,.16)}
+
+/* ========== 批次16：设置分类导航 ========== */
+.set-nav{flex:none;display:flex;gap:7px;overflow-x:auto;padding:9px 12px 7px;
+  background:rgba(255,255,255,.62);border-bottom:1px solid rgba(255,255,255,.72);
+  scrollbar-width:none;position:relative;z-index:4}
+.set-nav::-webkit-scrollbar{display:none}
+.set-tab{flex:none;border:none;border-radius:20px;padding:6px 13px;font-size:12px;font-weight:600;
+  background:rgba(255,255,255,.82);color:var(--sub);cursor:pointer;font-family:inherit;
+  box-shadow:0 2px 8px rgba(160,120,140,.10);white-space:nowrap}
+.set-tab.on{background:var(--accent);color:#fff;box-shadow:0 4px 12px rgba(160,110,135,.24)}
+.set-tab:active{transform:scale(.96)}
+.set-nav-sub{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding:5px 14px 2px;background:rgba(255,255,255,.62);font-size:10px;color:var(--sub)}
+.set-nav-sub>#setTabHint{flex:none;max-width:200px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.set-quick{flex:none;display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:none;
+  padding:2px 12px 8px;background:rgba(255,255,255,.62);border-bottom:1px solid rgba(255,255,255,.7)}
+.set-quick::-webkit-scrollbar{display:none}
+.set-quick-t{flex:none;font-size:10px;color:var(--sub);opacity:.8;margin-right:2px}
+.set-quick button{flex:none;border:none;border-radius:12px;padding:3px 8px;font-size:10px;font-weight:600;
+  background:rgba(255,255,255,.86);color:var(--sub);cursor:pointer;font-family:inherit;white-space:nowrap}
+.set-quick button:active{background:var(--accent);color:#fff}
+.set-nav-sub .build-tag{position:static;display:inline;flex:none;background:none;border-radius:0;padding:0;margin:0;font-size:9px;opacity:.8;max-width:170px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.set-card-hidden{display:none !important}
+.set-card-flash{animation:setFlash 1.4s ease}
+@keyframes setFlash{0%,100%{box-shadow:0 6px 18px rgba(160,120,140,.10)}
+  25%,65%{box-shadow:0 0 0 2px var(--accent),0 6px 22px rgba(160,120,140,.22)}}
+/* 暗色主题：导航与副栏跟着磨砂 */
+body.theme-dark .set-nav,body.theme-dark .set-nav-sub,body.theme-dark .set-quick{background:rgba(38,28,52,.62);
+  border-bottom-color:rgba(255,255,255,.10)}
+body.theme-dark .set-tab{background:rgba(255,255,255,.12);color:var(--sub)}
+body.theme-dark .set-quick button{background:rgba(255,255,255,.12);color:var(--sub)}
+body.theme-dark .set-tab.on{background:var(--accent);color:#fff}
+
+/* ========== 批次15：甜软 / 亚文化风格包 ========== */
+body.theme-mono,body.theme-mono .inp,body.theme-mono .btn{font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace}
+body.theme-mono .bubble{letter-spacing:.2px}
+/* 黑底 + 粉边图标：给深色 emoji 一圈柔粉光晕，保证 🖤 之类看得见 */
+body.theme-icon-glow .app-icon{text-shadow:0 0 9px rgba(255,127,173,.85),0 0 3px rgba(255,127,173,.6);
+  box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 0 20px rgba(255,127,173,.14)}
+body.theme-icon-glow .dock-item{text-shadow:0 0 9px rgba(255,127,173,.85)}
+body.theme-icon-glow .free-card.fc-bare .app-icon{text-shadow:0 0 9px rgba(255,127,173,.85)}
+/* 深色主题里，桌面图标名加一点暗影，浅粉字在深壁纸上才清楚 */
+body.theme-dark .icon-grid .icon-name,
+body.theme-dark .free-card.fc-bare .icon-name{text-shadow:0 1px 5px rgba(0,0,0,.55)}
+body.theme-dark .big-clock,body.theme-dark .big-date{text-shadow:0 2px 12px rgba(0,0,0,.45)}
+body.theme-dark .nav-btn{color:rgba(255,220,235,.78)}
+body.theme-dark .nav-btn:active{background:rgba(255,255,255,.18)}
+/* 描边图标下自由栅格裸卡沿用同一形状 */
+body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
 
 /* ========== 批次10：小组件原创视觉皮肤 / 全局搜索 / 歌单 ========== */
 /* 每个小组件一套纯 CSS 几何小图形，不引图片、不靠系统 emoji 字体、不照搬任何现成卡面 */
@@ -1038,6 +1208,9 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
         <div class="free-hint" id="freeHint">长按卡片可以拖动排位置、改大小 ✦</div>
         <!-- ★ 每页只有一屏：横向一页一个 .free-grid，左右滑或点圆点换页，跟一开始的分页桌面一样 -->
         <div id="freePages"><div class="free-page"><div class="free-grid" id="freeGrid"></div></div></div>
+        <div class="free-edge-zone left" id="freeEdgeL">‹</div>
+        <div class="free-edge-zone right" id="freeEdgeR">›</div>
+        <div class="free-drop-tip" id="freeDropTip"></div>
         <div class="desk-dots free-dots" id="freeDots"></div>
       </div>
       <div class="desk-dock" id="deskDock"></div>
@@ -1161,7 +1334,7 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
           <div class="app-title">朋友圈</div>
           <div class="head-box right"><button class="back-btn" onclick="showContacts()">联系人</button></div>
         </div>
-        <div class="app-body">
+      <div class="app-body">
           <div class="card">
             <h3>发一条动态</h3>
             <textarea class="inp" id="momentText" rows="2" placeholder="这一刻的想法…"></textarea>
@@ -1787,19 +1960,37 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
         <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
         <div class="app-title">设置</div><div class="head-box right"></div>
       </div>
+      <!-- ★ 批次16：设置分类导航（横滑胶囊，固定不随内容滚） -->
+      <div class="set-nav" id="setNav"></div>
+      <div class="set-nav-sub"><span id="setTabHint">全部设置</span><span class="build-tag" id="buildTag"></span></div>
+      <div class="set-quick">
+        <span class="set-quick-t">常用</span>
+        <button onclick="gotoSetTitle('API 接口')">API</button>
+        <button onclick="gotoSetTitle('用量看板')">用量</button>
+        <button onclick="gotoSetCard('themeCard')">主题</button>
+        <button onclick="gotoSetTitle('通话 &')">通话</button>
+        <button onclick="gotoSetTitle('桌面布局')">桌面</button>
+        <button onclick="gotoSetCard('gsCard')">🔍 找设置</button>
+      </div>
       <div class="app-body">
-        <div class="card">
+        <div class="card" data-cat="api">
           <h3>当前角色名字</h3>
           <div class="row"><input class="inp" id="setName" placeholder="角色名字"><button class="btn" onclick="saveRoleName()">保存</button></div>
           <div class="hint">修改后聊天页顶部立即生效，并存入 localStorage。</div>
         </div>
-        <div class="card">
+        <div class="card" data-cat="look">
           <h3>壁纸配色与风格</h3>
           <div class="swatches" id="swatches"></div>
           <div class="hint">奶油粉 / 薄荷绿 / 香芋紫 / 晴空蓝 = 马卡龙风；波点草莓 = 可爱风；燕麦与灰粉 = ins 风。装饰全部由 CSS 生成。</div>
         </div>
+        <!-- ★ 批次11：精致少女主题（成品壁纸内联，一选整套换肤） -->
+        <div class="card" id="themeCard" data-cat="look">
+          <h3>🎀 主题风格包（一选整套换）</h3>
+          <div class="theme-groups" id="themeList"></div>
+          <div class="hint">每套 = <b>壁纸(成品图或 CSS 渐变) + 原创装饰 + 配色 + 图标形状/底色/描边/图案 + 气泡 + dock</b>，一选整套换。分 ins / 甜软 / 亚文化三组，横滑看更多。<b>0 请求、不联网</b>；点「原味」或上面渐变色卡回去，自己传的壁纸优先。</div>
+        </div>
         <!-- ★ 桌面外观：图标自定义 + 小组件 -->
-        <div class="card" id="deskCard">
+        <div class="card" id="deskCard" data-cat="desk">
           <h3>桌面图标 · 可以换</h3>
           <span class="label">整套图标风格预设（选完再逐格自定义，自定义优先）</span>
           <select class="inp" id="iconPresetSel" onchange="setIconPreset(this.value)"></select>
@@ -1808,15 +1999,14 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
           <div class="img-status" id="iconCfgStatus"></div>
           <div class="row" style="margin-top:10px"><button class="btn ghost mini" onclick="resetIconCfg()">全部恢复默认</button></div>
         </div>
-        <div class="card">
+        <div class="card" data-cat="desk">
           <h3>桌面小组件</h3>
           <div class="hint">勾几个放到大时钟下面，点小组件会直接打开对应 App；最多 3 个，免得挤到图标。<br>· 11 个小组件各有<b>一套纯 CSS 几何小图形</b>（圆光、方块点阵、弧线、波形柱…），分页小卡与自由栅格大卡都带，不靠系统字体、不引图片，任何手机长一样。</div>
           <div id="wdgCfg" style="margin:8px 0 4px"></div>
         </div>
         <!-- ★ 批次9：桌面布局（自由栅格 / dock / 真机全屏），默认全部关 -->
-        <div class="card" id="freeDeskCard">
+        <div class="card" id="freeDeskCard" data-cat="desk">
           <h3>🖼 桌面布局（可选，默认不动）</h3>
-          <div class="build-tag" id="buildTag"></div>
           <label class="save-check"><input type="checkbox" id="optFreeDesk" onchange="applyFreeOpts()"> <b>自由栅格桌面</b>：不再 2×4 分页，卡片混排、长按拖动换位、⤢ 改大小、底部一条胶囊 dock</label>
           <label class="save-check"><input type="checkbox" id="optRealFull" onchange="applyFreeOpts()"> <b>真机全屏</b>：去掉外面那层手机壳/留白/圆角/阴影，铺满 100dvh，手机浏览器里不再被地址栏挤小</label>
           <span class="label" style="margin-top:10px">卡片圆润度</span>
@@ -1832,13 +2022,14 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
             · 关掉自由栅格就<b>完全回到原来的 4×4 分页</b>，图标预设、换小图片、小组件勾选都不受影响。<br>
             · 自由栅格里，<b>勾过的小组件会变成能显示内容的大卡</b>，其余是图标卡；布局只记「顺序 + 尺寸 + dock」，随存读档导出导入，旧存档没这个字段就自动生成一份默认排法。<br>
             · <b>和一开始一样是左右滑动分页，一页只放一个手机屏</b>：点圆点或左右滑换页，不再往下无限滚。每页固定 12 列 × 10 行，卡片放不下就自动排到下一页。<br>
-            · <b>改位置就跟手机一样：长按卡片 350ms 直接拖，松手即排好并存盘</b>，不用先进编辑态、不用点「完成」。只有想改尺寸、把卡移到别页、加留白时才点上面「✎ 整理桌面」。<br>
+            · <b>改位置就跟手机一样：长按卡片 350ms 直接拖，松手即排好并存盘</b>，不用先进编辑态、不用点「完成」。<br>
+            · <b>拖到另一页</b>：拖到屏幕左右边缘感应带停半秒就自动翻页，松手落在那一页；拖到<b>底部圆点</b>上松手可直接丢到那一页；在最后一页往右边缘拖到底松手，会<b>自然多出一页</b>放它。拖动不会误触发普通左右滑换页。<br>
             · 默认排法是<b>疏落分组</b>：一张内容大卡当锚点，两三张小卡一组，组间留一行空白，行尾也故意不铺满——留白和图标一样重要。编辑态里「＋ 留白」可自己加空行，点虚线留白条能加高或删掉；‹ › 换页，卡片上的 ⇥ 能把这张移到下一页。<br>
             · 整理态里拖动换位、⤢ 改尺寸、‹ › 换页、⇥ 移到下一页、＋ 留白；点「完成」退出。<b>平时不用进整理态，点一下照样正常开 App</b>。
           </div>
         </div>
         <!-- ★ 批次10：全局搜索（设置子页，不占桌面图标，0 请求） -->
-        <div class="card" id="gsCard">
+        <div class="card" id="gsCard" data-cat="data desk">
           <h3>🔍 全局搜索</h3>
           <div class="gs-row">
             <input class="inp" id="gsInput" placeholder="搜一句话、一个名字、一张回忆卡…" oninput="globalSearch(this.value)">
@@ -1846,10 +2037,10 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
           </div>
           <div class="gs-stat" id="gsStat"></div>
           <div class="gs-res" id="gsRes"></div>
-          <div class="hint" style="margin-top:6px">一次搜遍<b>角色设定、每个男主的聊天、群聊与群消息、备忘录、日历小记、他的日记、回忆卡、待办、小金库、曲库与歌单、小说、世界书、朋友圈、通话字幕、塔罗记录</b>；点结果跳到对应页面。全在本机查找，<b>不联网、不进提示词、0 请求</b>，也不改任何内容。</div>
+          <div class="hint" style="margin-top:6px">一次搜遍<b>角色设定、每个男主的聊天、群聊与群消息、备忘录、日历小记、他的日记、回忆卡、待办、小金库、曲库与歌单、小说、世界书、朋友圈、通话字幕、塔罗记录、设置项</b>；点结果跳到对应页面。全在本机查找，<b>不联网、不进提示词、0 请求</b>，也不改任何内容。</div>
         </div>
         <!-- ★ 自定义图片：壁纸 / 聊天背景（全局）；角色头像与立绘移到角色表单里 -->
-        <div class="card">
+        <div class="card" data-cat="look">
           <h3>图片与背景</h3>
           <div class="hint" id="imgCardWho" style="margin:0 0 6px">全局设置 · 壁纸全局；聊天背景是默认兜底，角色有专属背景时优先用角色的</div>
           <span class="label">手机壁纸（桌面 + 锁屏，全局生效）</span>
@@ -1875,7 +2066,7 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
           </div>
         </div>
         <!-- ★ 所有上传入口的类型速查，免得每次翻设置找 -->
-        <div class="card">
+        <div class="card" data-cat="about">
           <h3>📎 能上传哪些文件（速查）</h3>
           <div class="hint" style="margin:0 0 8px">全部<b>只在本机读，不上传服务器</b>；取消选择不会动数据。选错文件会红字提示。</div>
           <div class="hint" style="line-height:1.75">
@@ -1894,7 +2085,7 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
             <b>不行</b>：zip（Pages 不会解压）、.docx / .pdf、加密音频缓存、音乐软件歌单。
           </div>
         </div>
-        <div class="card">
+        <div class="card" data-cat="chat">
           <h3>💞 时间感与聊天小件</h3>
           <label class="save-check"><input type="checkbox" id="optQuietHours" onchange="saveOpts()"> 🌙 <b>安静时段不打扰</b>（这段时间他不主动发消息、不主动发朋友圈，也不看完朋友圈来私聊）</label>
           <div class="row" style="margin:7px 0;align-items:center;flex-wrap:wrap;gap:6px">
@@ -1916,7 +2107,7 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
             · 以上全部纯前端、<b>不额外花 token</b>，配置与未读数随存读档走。
           </div>
         </div>
-        <div class="card">
+        <div class="card" data-cat="api">
           <h3>API 接口（可选，已内置）</h3>
           <span class="label">服务商预设（选完自动填好链接和模型，也可以自己手打）</span>
           <select class="inp" id="apiPreset" onchange="pickApiPreset()"></select>
@@ -1933,7 +2124,7 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
           <div class="hint">· 下拉只是替你填字，<b>改完记得点「保存配置」</b>；两个输入框一直可以自己改，手打时下拉会变成「自定义」。<br>· 调用 /chat/completions，人设 + 说话风格作为 system 提示词，附带最近 N 条历史（在下面「聊天记忆」里调，默认 40）；失败或 CORS 被拦会自动回退本地回复（仍按该角色的风格）。<b>不接 API 也能区分角色</b>，见「角色管理 → 说话风格」。<br>· 预设里只有链接和模型名，<b>不含任何 Key</b>；模型名可能随服务商更新，填错或下架时会自动回退本地回复。<br>· Key 明文存在本机 localStorage，公用电脑慎用。</div>
         </div>
         <!-- ★ 批次6：状态与通知层 -->
-        <div class="card">
+        <div class="card" data-cat="look chat">
           <h3>🔔 锁屏通知 & 真实状态</h3>
           <label class="save-check"><input type="checkbox" id="optLockNotice" onchange="saveOpts()"> ★ <b>锁屏上显示「他来消息了」</b>（点卡片直达聊天；关掉就回到原来那张「今日小记」通知）</label>
           <div class="hint" style="margin:6px 0">纯前端没有后台、不推送、不偷发请求：卡上这句是<b>本地按他说话风格生成</b>的，解锁/开门那一刻才触发那一次主动消息，看起来像"你不在时他发来了"，其实时间戳是当下。能按本机记录的上次活跃时间算出<b>「离开了约 X 小时」</b>，补进他开口的语气里。</div>
@@ -1949,7 +2140,7 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
             · 设备信息只到分辨率/像素比/语言/时区/逻辑核心这种程度，<b>没有 IMEI、序列号、机型、已装 App 列表</b>；想让他接话就用上面那个按钮，几行字进输入框，你点发送他才按人设回一句。
           </div>
         </div>
-        <div class="card">
+        <div class="card" data-cat="data">
           <h3>📊 用量看板（本地估算，不是账单）</h3>
           <div class="usage-hero" id="usageHero"></div>
           <div id="usageBreak"></div>
@@ -1972,7 +2163,7 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
             · 看板默认<b>完全不进提示词</b>，他不知道花了多少钱；你当面说"用量要没了"，他懂的是你的话、按人设心疼你，不是查了账单。天气、抽签、农历、各 App、拍照录音、存读档全程 0 成本，也不计入。
           </div>
         </div>
-        <div class="card">
+        <div class="card" data-cat="call">
           <h3>📞 通话 & 📔 他的日记</h3>
           <label class="save-check"><input type="checkbox" id="optCallApi" onchange="saveOpts()"> 接了 API 时<b>让他写一小段通话剧本</b>（一次通话 1 次请求；关掉就走本地话术，界面标「本地模拟」）</label>
           <span class="label" style="margin-top:10px">一次通话我能说几句（视频 / 语音共用）</span>
@@ -1988,7 +2179,7 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
             · 他的日记在「💞 我们的」里，默认点一次写一次；<b>不进每轮提示词</b>，写那一次才把你填的 API 服务商用上，日记文本留在本机和存档。
           </div>
         </div>
-        <div class="card">
+        <div class="card" data-cat="desk chat">
           <h3>🎮 小游戏（默认 0 请求）</h3>
           <div class="hint" style="margin-top:4px">
             · <b>2048</b>：滑动/方向键合并，每滑一次纯本地计算；<b>只有破纪录那一局最多点评一句</b>，绝不每滑一次发请求。<br>
@@ -1997,14 +2188,14 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
             · 两个可选开关都在小游戏页里，默认关；用量看板会单列「🎮 小游戏」这一类。
           </div>
         </div>
-        <div class="card">
+        <div class="card" data-cat="data about">
           <h3>🗂 本机文件（传过的东西都在哪）</h3>
           <div class="row" style="margin-bottom:6px"><button class="btn ghost mini" onclick="renderLocalFiles()">🔄 刷新</button><span class="hint" id="fileTotal" style="margin:0"></span></div>
           <div id="fileGroups"></div>
           <div class="hint">集中看已存进本机的壁纸/头像/立绘/背景、相册与聊天图、图标小图、表情包、歌曲、小说正文、语音；可单条删，也可按组清空。全部<b>只在本机 IndexedDB</b>，随存读档导出导入；删掉的图片若正被聊天/回忆卡引用，那条会显示不出图。</div>
         </div>
         <!-- ★ 世界书：多套世界观，角色表单里各自绑定一套 -->
-        <div class="card">
+        <div class="card" data-cat="api">
           <h3>世界书 · 世界观管理</h3>
           <div id="worldList"></div>
           <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px">
@@ -2039,7 +2230,7 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
           </div>
           <div class="hint">★ 每套世界观表单里有「<b>这个世界里他怎么称呼我</b>」选填栏：可以写多个称呼和场合（如"朝会叫陛下；私下叫小满、满満"），<b>留空就一律用全局名字</b>，只对绑定它的角色生效，切世界自动失效；接了 API 才由模型按场合选用。<br>★ 想让「我在每个世界观里身份不同」：在各套世界观的「我在这个世界的身份」里写（随绑定的角色切换）；<b>怎么称呼我、我的偏好、生日这些跨世界不变的</b>放在上面「关于我 · 长期记忆」和「我的生日 & 特殊日子」，全局每轮都带，不会串。<br>世界书只写进提示词，管的是「他懂什么设定」，管不了「发几条回几条、多久回」这类聊天时序（那在下面「聊天小开关」里调）。<br>绑定角色的那套世界观默认常驻、每轮都发给 API；关键词只用来决定「别的世界被提及时要不要补一段背景」，以及给想省字数的条目做按需触发。在下面「角色管理」里给每个角色选一套，聊天顶部显示小标签，切换角色 = 切换世界观。</div>
         </div>
-        <div class="card">
+        <div class="card" data-cat="api">
           <h3>关于我 · 长期记忆</h3>
           <span class="label">我的名字 / 他该怎么称呼我</span>
           <div class="row"><input class="inp" id="setMyName" maxlength="12" placeholder="例：小满"><button class="btn mini" onclick="saveMyName()">保存</button></div>
@@ -2051,7 +2242,7 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
           <div class="hint" id="myNameHint"></div>
           <div class="hint">★ 这些写的是<b>你</b>，不是「角色管理 → 人设」里那个写男主的框；名字和偏好会<b>每轮都拼进 API 提示词</b>，所以他能"一直记得你的样子和我们的事"，刷新、换角色、发朋友圈都带着。不接 API 时它是纯设定展示；想让他认出「这是自拍/合照/吃火锅」，在相册里给照片打标签。<br>· 你在<b>朋友圈发的文字</b>最近三条会一起进每轮提示词：他会针对性评论，还常看完就<b>主动来私聊接话</b>；说心情不好会主动安慰，甚至塞个小红包。</div>
         </div>
-        <div class="card">
+        <div class="card" data-cat="chat">
           <h3>🎤 语音 · 他能不能听懂</h3>
           <label class="save-check"><input type="checkbox" id="optVoiceASR" onchange="saveOpts()"> ★ 接了 API 后，<b>把语音转成文字再给他</b>（每条语音额外一次转写请求，他会按你<b>说的内容</b>回复，不是只看到「[语音]」）</label>
           <span class="label" style="margin-top:8px">转写模型名（服务商要支持 /audio/transcriptions）</span>
@@ -2059,7 +2250,7 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
           <div class="img-status" id="asrStatus" style="margin:6px 0 4px"></div>
           <div class="hint">· 录音本身<b>只存在本机</b>，点语音气泡可回放；开了转写才会把这段音频发给你<b>自己填的 API 服务商</b>（OpenAI 兼容的 <code style="font-size:10px">/audio/transcriptions</code>，Bearer 用你的 Key）。<br>· 不是所有服务商都有转写接口、浏览器跨域也可能被拦；<b>失败或没接 API 时不假装听懂</b>，只回一句按他说话风格写的「收到语音」话术，原音照样能播。<br>· 转写成功会把文字显示在小气泡下方，并写进聊天记录，所以之后的上下文和记忆沉淀也能带上。<br>· 纯前端不做本地语音识别（浏览器自带识别在国内多数不可用且要另授权），没接 API 就<b>不会</b>语音转文字。</div>
         </div>
-        <div class="card">
+        <div class="card" data-cat="chat api">
           <h3>聊天记忆 · 接 API 后能记多少</h3>
           <span class="label">每轮带上多少条聊天历史（★ 不再写死 10 条）</span>
           <select class="inp" id="ctxSel" onchange="saveCtx()"></select>
@@ -2069,7 +2260,7 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
           <div class="img-status" id="distillStatus" style="margin:6px 0 4px"></div>
           <div class="hint">· <b>上下文</b>是最近 N 条原文，越多越记得住细节，但每条都算 input token，每次请求更贵；主流模型上下文 32K~128K，几十条中文聊天完全放得下。<br>· 超出窗口的旧话不会真的消失在"设定"里：开了自动沉淀，或点一次「立即沉淀」，会把旧聊天里的喜好、约定、事件提炼成要点追加进长期记忆，<b>每轮随 system 带上</b>，等于永久记忆；你也可以在上面手动写。<br>· 沉淀只在你接了 API 且开了开关时才发生，默认关闭，不会偷偷扣费；失败不影响聊天，会回退本地话术。</div>
         </div>
-        <div class="card">
+        <div class="card" data-cat="chat">
           <h3>我的生日 & 特殊日子</h3>
           <span class="label">我的生日（MM-DD，男主这天会祝我生日快乐）</span>
           <div class="row"><input class="inp" id="setBirthday" placeholder="例：03-15" maxlength="5"><button class="btn mini" onclick="saveBirthday()">保存</button></div>
@@ -2079,7 +2270,7 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
           <div class="hint" id="dayInfoHint"></div>
           <div class="hint">日期可写 <b>MM-DD</b>（每年重复）或 <b>YYYY-MM-DD</b>（只那一年）。<b>农历节日（春节/元宵/端午/七夕/中秋/重阳…）和清明由内嵌数据表自动换算到 2099 年</b>，不用自己加；这里只放你自己的纪念日。<br>· 法定放假 / 调休上班只内置了 2026 年通知（含 2027 春节那一段），所以「休 / 班」角标到那儿为止，之后年份不会自动有。<br>· <b>今日小记</b>是写给你和男主看的日记（会进提示词），不会变成日历格子上的节日标签；想让格子显示名字用上面的「自定义节日」。<br>· 日历格子上会标出节日名、休/班和生日，今天的小记也会一起给男主读。</div>
         </div>
-        <div class="card">
+        <div class="card" data-cat="chat">
           <h3>聊天小开关</h3>
           <label class="save-check"><input type="checkbox" id="optMergeBurst" onchange="saveOpts()"> ★ 连发合并回复（我连着发好几条时，<b>等我说完只回一条</b>，不再一条条刷屏；长按气泡还能「引用」某句话）</label>
           <label class="save-check"><input type="checkbox" id="optListenTogether" checked onchange="saveOpts()"> 🫶 一起听（把正在播放的歌名带给他，不额外花请求；音乐 App 里也有同一个开关）</label>
@@ -2096,7 +2287,7 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
           <div class="hint" style="margin:0 0 6px">· <b>🔗 分享</b>在「＋」面板里：贴小红书/公众号/任意网页链接 + 选来源 + 写一句，生成卡片气泡，点卡片用你自己的浏览器打开原链接；<b>纯前端抓不到帖子正文</b>，他只看到来源、域名和你写的那句，不会假装读过全文。</div>
           <div class="hint">男主的朋友圈：打开「聊天 → 发现 → 朋友圈」或解锁后，他可能自己发一条动态；你发带「🫶 我的自拍」的动态，他会认出你、来评论，还可能用这张图发一条<b>官宣</b>，再来私聊找你。你给他的动态点赞/评论，他也会接话。<br>不用你明说"发红包"：聊到生日、缺钱、加班累了、想要礼物，或说想看照片，他会自己判断；<b>给多少钱由「角色管理 → 编辑角色 → 财力 / 消费观」和人设决定</b>，接了 API 就交给模型按人设现场定，不设固定档位。刚给过钱会有冷静期，不会刷屏。领取后记进「小金库」。</div>
         </div>
-        <div class="card">
+        <div class="card" data-cat="api">
           <h3>角色管理</h3>
           <div id="roleList"></div>
           <button class="btn mini" style="margin-top:10px" onclick="openRoleForm()">＋ 新建角色</button>
@@ -2156,7 +2347,7 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
             </div>
           </div>
         </div>
-        <div class="card">
+        <div class="card" data-cat="chat">
           <h3>聊天记录与锁屏</h3>
           <div class="row" style="flex-wrap:wrap;gap:8px">
             <button class="btn ghost mini" onclick="clearChat(false)">清除当前角色记录</button>
@@ -2167,7 +2358,7 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
           <div class="hint">清除记录后该角色会重新出现开场白；备忘录、日历小记、角色数据不受影响。</div>
         </div>
         <!-- ★ 存读档：换浏览器 / 换设备时手动搬存档，纯前端单文件即可完成 -->
-        <div class="card">
+        <div class="card" data-cat="data about">
           <h3>存读档 · 换设备用</h3>
           <div class="row" style="flex-wrap:wrap;gap:8px">
             <button class="btn" onclick="exportSave()">导出存档文件</button>
@@ -2179,7 +2370,7 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
           <div class="hint" style="color:#c2728c;font-weight:600">🔒 存档文件里是全量聊天、图片和（勾选时）API Key，只自己保管：<b>别提交进 GitHub 仓库、别发群里</b>。部署时仓库里只需要 index.html、core.js、content.js 这 3 个文件。</div>
           <div class="img-status" id="saveStatus">教程：老设备点「导出」→ 把文件传到新设备 → 新设备打开同一个 html → 这里点「导入」</div>
           <div class="hint">
-            · 存档包含：角色与聊天记录、备忘录、日历小记、待办、小金库、抽签、壁纸配色、自定义图片、导入的歌曲、天气缓存、世界书与群聊、小说正文与回忆卡、塔罗抽牌记录，以及<b>用量看板的本地流水与单价、锁屏通知、上次活跃时间、通话记录与字幕、他的日记</b>。<br>
+            · 存档包含：角色与聊天记录、备忘录、日历小记、待办、小金库、抽签、壁纸配色、<b>精致主题</b>、自定义图片、导入的歌曲、天气缓存、世界书与群聊、小说正文与回忆卡、塔罗抽牌记录，以及<b>用量看板的本地流水与单价、锁屏通知、上次活跃时间、通话记录与字幕、他的日记</b>。<br>
             · 导入是<b>覆盖</b>当前存档，导入完成会自动刷新页面；歌曲和图片多时存档文件会比较大。<br>
             · ⚠️ 勾选带上 API 时，存档文件里是<b>明文 API Key</b>，别发群里、别传公开仓库，用完妥善保管。
           </div>

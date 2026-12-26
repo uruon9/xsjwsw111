@@ -564,7 +564,7 @@ const LS = {
   proactive:'macaron_proactive_log', momentlog:'macaron_moment_log',
   memory:'macaron_memory', phototags:'macaron_photo_tags', giftlog:'macaron_gift_log',
   distill:'macaron_distill', myname:'macaron_my_name',
-  period:'macaron_period',
+  period:'macaron_period', settab:'macaron_set_tab',
   together:'macaron_together', lastchat:'macaron_last_chat', unread:'macaron_unread',
   novels:'macaron_novels', curnovel:'macaron_cur_novel', memories:'macaron_memories',
   groups:'macaron_groups', curgroup:'macaron_cur_group', groupchats:'macaron_group_chats',
@@ -572,7 +572,7 @@ const LS = {
   lastactive:'macaron_last_active', notice:'macaron_lock_notice',
   usage:'macaron_usage_log', usagecfg:'macaron_usage_cfg',
   calls:'macaron_calls', hisdiary:'macaron_his_diary', games:'macaron_games', desklayout:'macaron_desk_layout',
-  playlists:'macaron_playlists', freepage:'macaron_free_page'
+  playlists:'macaron_playlists', freepage:'macaron_free_page', theme:'macaron_theme'
 };
 function load(k, fallback){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):fallback; }catch(e){ return fallback; } }
 function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -633,6 +633,7 @@ const state = {
   deskLayout: load(LS.desklayout,null),       // ★ 自由栅格桌面布局（顺序/尺寸/dock/圆角）
   playlists: load(LS.playlists,[]),          // ★ 歌单分组 / m3u 清单（只存歌名文本）
   freePage: Math.max(0,parseInt(load(LS.freepage,0),10)||0), // ★ 自由栅格当前页
+  theme: load(LS.theme,''),                  // ★ 精致主题 id，'' = 原味马卡龙
   games: Object.assign({best:0, board:null, score:0, gobang:null, dice:{me:0,him:0},
     tab:'2048', gobangApi:false, recordApi:false}, load(LS.games,{})), // ★ 小游戏进度与开关
   appStack: [],                         // App 间返回历史（运行时，不落盘）
@@ -878,10 +879,18 @@ setInterval(()=>{ renderDeskClock(); tickTimer(); if(++_wdgTick%15===0){ renderD
 const DESK_PER_PAGE = 8;
 /* ★ 图标配置 = 内置 ICONS + 用户覆盖的 {emoji,name,bg}，按 app 名合并 */
 function iconCfg(){
-  const p=presetOf();
-  return ICONS.map(i=>Object.assign({}, i,
-    {emoji:(p.emoji||{})[i.app]||i.emoji, bg:presetBg(p,i.app), radius:p.radius},
-    (state.iconCfg||{})[i.app]||{}));
+  const p=presetOf(), t=curTheme();
+  return ICONS.map((i,idx)=>{
+    const own=(state.iconCfg||{})[i.app]||{};
+    const base=Object.assign({}, i,
+      {emoji:(p.emoji||{})[i.app]||i.emoji, bg:presetBg(p,i.app), radius:p.radius});
+    if(t){
+      // ★ 风格包的底色/图案：只在这一格没被用户单独改过时生效
+      if(!own.bg && t.iconBgs && t.iconBgs.length) base.bg=t.iconBgs[idx%t.iconBgs.length];
+      if(!own.emoji && t.emoji && t.emoji[i.app]) base.emoji=t.emoji[i.app];
+    }
+    return Object.assign(base, own);
+  });
 }
 /* ★ 图标外观：有上传的小图片就用图（居中裁方），否则用预设/自定义 emoji + 底色 */
 function iconImgKey(app){ return 'icon_'+app; }
@@ -889,7 +898,10 @@ function iconImgUrl(app){ return state.images[iconImgKey(app)] || ''; }
 function iconFace(cfg, extra){
   const u=iconImgUrl(cfg.app), r=cfg.radius||20;
   const bg=u ? `url('${esc(u)}') center/cover no-repeat` : cfg.bg;
-  return `<div class="app-icon${u?' hasimg':''}" ${extra||''} style="background:${bg};border-radius:${r}px">${u?'':esc(cfg.emoji)}</div>`;
+  // ★ 主题风格包的图标形状：只在用户没为这一格单独调过圆角时生效（自定义优先）
+  const own=(state.iconCfg||{})[cfg.app];
+  const rr=(curTheme()&&!(own&&own.radius)) ? 'var(--icon-r)' : r+'px';
+  return `<div class="app-icon${u?' hasimg':''}" ${extra||''} style="background:${bg};border-radius:${rr}">${u?'':esc(cfg.emoji)}</div>`;
 }
 function setIconImgStatus(msg, warn){
   const el=$('iconCfgStatus'); if(!el) return;
@@ -1190,23 +1202,157 @@ function applyWall(){
   $('lockDeco').innerHTML = html;   // 锁屏用同一套装饰，跟着壁纸风格变
   applyWallImage();                 // ★ 有自定义壁纸图片时覆盖渐变与装饰
 }
+/* ---------- ★ 批次15：原创 SVG 装饰层 ----------
+   小爱心 / 叶片 / 蝴蝶结 / 十字架 / 蕾丝边 / 像素荧光方块，全部代码画出，
+   不引图片、不靠 emoji 字体渲染、不联网，任何手机长一样。 */
+function themeDecoSvg(t){
+  const k=t&&t.deco; if(!k||['none','grid','arch'].includes(k)) return '';
+  const c=(t.decoColor||t.accent);
+  const H =(x,y,s,o)=>`<path d="M0 5 C-9 -3 -7 -10 0 -4 C7 -10 9 -3 0 5 Z" transform="translate(${x} ${y}) scale(${s})" fill="${c}" opacity="${o}"/>`;
+  const D =(x,y,r,o)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${o}"/>`;
+  const LF=(x,y,s,r,o)=>`<path d="M0 0 C9 -8 16 -4 16 -4 C16 6 6 11 0 0 Z" transform="translate(${x} ${y}) rotate(${r}) scale(${s})" fill="${c}" opacity="${o}"/>`;
+  const CR=(x,y,s,o)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}" opacity="${o}"><rect x="-1.2" y="-7" width="2.4" height="14" rx="1"/><rect x="-5" y="-1.2" width="10" height="2.4" rx="1"/></g>`;
+  const BW=(x,y,s,o)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}" opacity="${o}"><path d="M0 0 L-12 -6 L-12 6 Z"/><path d="M0 0 L12 -6 L12 6 Z"/><circle cx="0" cy="0" r="3"/></g>`;
+  const WV=(y,o)=>`<path d="M0 ${y} q 24 -9 48 0 t 48 0 t 48 0 t 48 0 t 48 0 t 48 0 t 48 0 t 48 0" fill="none" stroke="${c}" stroke-width="1.4" opacity="${o}"/>`;
+  let a=[];
+  if(k==='hearts'){
+    a=[H(46,132,.9,.30),H(328,96,.62,.26),H(286,268,.52,.22),H(70,392,.75,.24),
+       H(330,500,.6,.22),H(52,640,.85,.26),H(250,704,.5,.2),
+       D(120,88,3,.3),D(356,210,4,.26),D(196,330,2.6,.3),D(300,420,3.2,.24),
+       D(140,520,3,.28),D(340,672,3.6,.24),D(88,730,2.4,.3)];
+  }else if(k==='leaves'){
+    a=[LF(40,140,.9,-24,.28),LF(320,110,.7,36,.24),LF(270,290,.6,12,.22),
+       LF(72,420,.85,-42,.26),LF(334,530,.7,60,.22),LF(52,650,.9,18,.26),LF(240,720,.55,-30,.2),
+       D(140,96,3,.3),D(352,220,4,.24),D(200,350,2.6,.28),D(308,430,3.2,.22),
+       D(130,540,3,.28),D(340,680,3.4,.24),D(96,748,2.4,.3)];
+  }else if(k==='lace'){
+    // 蕾丝边：上下两排小半圆 + 小爱心 / 蝴蝶结 / 十字架
+    for(let x=12;x<390;x+=26) a.push(`<circle cx="${x}" cy="9" r="7" fill="none" stroke="${c}" stroke-width="1.1" opacity=".32"/>`);
+    for(let x=12;x<390;x+=26) a.push(`<circle cx="${x}" cy="771" r="7" fill="none" stroke="${c}" stroke-width="1.1" opacity=".32"/>`);
+    a=a.concat([H(58,148,.8,.28),H(322,116,.6,.24),H(292,318,.5,.2),H(64,470,.72,.24),
+       H(330,596,.6,.22),H(48,690,.75,.24),
+       BW(160,240,.7,.26),BW(268,430,.55,.22),BW(120,590,.6,.24),
+       CR(340,250,.7,.26),CR(52,348,.8,.24),CR(306,690,.6,.22),
+       D(210,90,2.6,.3),D(120,400,3,.24),D(240,540,2.4,.28),D(348,430,3,.24)]);
+  }else if(k==='pixel'){
+    for(let x=0;x<=390;x+=26) a.push(`<path d="M${x} 0 V780" stroke="${c}" stroke-width=".6" opacity=".10"/>`);
+    for(let y=0;y<=780;y+=26) a.push(`<path d="M0 ${y} H390" stroke="${c}" stroke-width=".6" opacity=".10"/>`);
+    const g='#7CFF6B';
+    [[52,120],[330,88],[286,300],[70,430],[340,560],[46,690],[220,730],[180,220],[310,470],[120,610]].forEach((q,i)=>
+      a.push(`<rect x="${q[0]}" y="${q[1]}" width="${i%3?9:13}" height="${i%3?9:13}" rx="1" fill="${i%4?c:g}" opacity=".5"/>`));
+    [[100,180],[260,380],[160,500],[300,650]].forEach(q=>a.push(D(q[0],q[1],2.4,.45)));
+  }
+  let svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 780" preserveAspectRatio="none">${a.join('')}</svg>`;
+  // 深色壁纸上把装饰提亮一点，小爱心/蝴蝶结/十字架才看得见
+  if(t.dark) svg=svg.replace(/opacity="([\d.]+)"/g,(m,v)=>`opacity="${Math.min(.78,parseFloat(v)*2.1)}"`);
+  return `url('data:image/svg+xml,${encodeURIComponent(svg)}')`;
+}
+
 // 自定义壁纸：桌面壁纸层 + 锁屏同步换图，装饰隐藏、叠白纱保证文字可读
+function curTheme(){ return (typeof THEMES!=='undefined'&&THEMES.find(x=>x.id===state.theme))||null; }
+/* 自定义壁纸：桌面壁纸层 + 锁屏同步换图，装饰隐藏、叠白纱保证文字可读
+   ★ 优先级：自己传的图 > 主题成品壁纸 > 上面的渐变色卡 */
 function applyWallImage(){
   const u = imgUrl('wallpaper');
-  const wp=$('wallpaper'), lk=$('lockscreen');
+  const wp=$('wallpaper'), lk=$('lockscreen'), t=curTheme();
   if(u){
     wp.style.backgroundImage = `linear-gradient(rgba(255,255,255,.18),rgba(255,255,255,.18)),url("${u}")`;
     wp.style.backgroundSize = 'cover,cover';
     wp.style.backgroundPosition = 'center,center';
-    wp.classList.add('custom'); $('lockDeco').classList.add('custom');
+    wp.classList.add('custom'); wp.classList.remove('theme-wall');
+    $('lockDeco').classList.add('custom'); $('lockDeco').classList.remove('theme-wall');
     lk.style.backgroundImage = `linear-gradient(rgba(255,255,255,.3),rgba(255,255,255,.3)),url("${u}")`;
     lk.style.backgroundSize = 'cover,cover';
     lk.style.backgroundPosition = 'center,center';
   }else{
-    wp.style.backgroundImage=''; wp.style.backgroundSize=''; wp.style.backgroundPosition='';
     wp.classList.remove('custom'); $('lockDeco').classList.remove('custom');
-    lk.style.backgroundImage=''; lk.style.backgroundSize=''; lk.style.backgroundPosition='';
+    if(t){
+      wp.classList.add('theme-wall'); $('lockDeco').classList.add('theme-wall');
+      if(t.wall){
+        wp.style.backgroundImage = `url("${t.wall}")`;
+        wp.style.backgroundSize='cover'; wp.style.backgroundPosition='center';
+        lk.style.backgroundImage = `url("${t.wall}")`;
+        lk.style.backgroundSize='cover'; lk.style.backgroundPosition='center';
+      }else if(t.grad){
+        // CSS 渐变壁纸：桌面用 --w1/--w2/--w3，锁屏用同一条渐变
+        const g=`linear-gradient(160deg,${t.grad[0]},${t.grad[1]||t.grad[0]} 55%,${t.grad[2]||t.grad[1]||t.grad[0]})`;
+        wp.style.backgroundImage=''; wp.style.backgroundSize=''; wp.style.backgroundPosition='';
+        lk.style.backgroundImage=g; lk.style.backgroundSize='cover'; lk.style.backgroundPosition='center';
+      }
+    }else{
+      wp.classList.remove('theme-wall'); $('lockDeco').classList.remove('theme-wall');
+      wp.style.backgroundImage=''; wp.style.backgroundSize=''; wp.style.backgroundPosition='';
+      lk.style.backgroundImage=''; lk.style.backgroundSize=''; lk.style.backgroundPosition='';
+    }
   }
+}
+/* ---------- ★ 批次11：一选整套换肤（静态成品壁纸，0 请求） ---------- */
+function applyTheme(){
+  const t=curTheme(), rt=document.documentElement.style, cl=document.body.classList;
+  ['theme-dark','theme-elegant','theme-line','theme-frost','theme-round-icon',
+   'theme-deco-grid','theme-deco-arch','theme-mono','theme-icon-glow'].forEach(x=>cl.remove(x));
+  ['--bubble-me','--bubble-me-ink','--bubble-role','--bubble-role-ink','--bubble-role-border',
+   '--icon-border','--deco-img','--desk-ink'].forEach(k=>rt.removeProperty(k));
+  if(t){
+    cl.add('theme-elegant');
+    if(t.dark) cl.add('theme-dark');
+    if(t.cardStyle==='line'||t.cardStyle==='frost') cl.add('theme-'+t.cardStyle);
+    if(t.iconR==='50%') cl.add('theme-round-icon');
+    if(t.deco==='grid'||t.deco==='arch') cl.add('theme-deco-'+t.deco);
+    if(t.mono) cl.add('theme-mono');
+    if(t.iconBorder) cl.add('theme-icon-glow');
+    rt.setProperty('--accent',t.accent); rt.setProperty('--ink',t.ink); rt.setProperty('--sub',t.sub);
+    rt.setProperty('--desk-ink',t.deskInk||t.ink);
+    rt.setProperty('--icon-r',t.iconR); rt.setProperty('--dock-r',t.dockR);
+    if(t.iconBorder) rt.setProperty('--icon-border',t.iconBorder);
+    if(t.bubbleMe){
+      rt.setProperty('--bubble-me',t.bubbleMe); rt.setProperty('--bubble-me-ink',t.bubbleMeInk||t.ink);
+      rt.setProperty('--bubble-role',t.bubbleRole||'#fff'); rt.setProperty('--bubble-role-ink',t.bubbleRoleInk||t.ink);
+      rt.setProperty('--bubble-role-border',t.bubbleRoleBorder||'none');
+    }
+    const deco=themeDecoSvg(t); if(deco) rt.setProperty('--deco-img',deco);
+    if(t.grad){
+      rt.setProperty('--w1',t.grad[0]); rt.setProperty('--w2',t.grad[1]||t.grad[0]);
+      rt.setProperty('--w3',t.grad[2]||t.grad[1]||t.grad[0]);
+    }
+  }else{
+    rt.removeProperty('--ink'); rt.removeProperty('--sub');
+    rt.setProperty('--icon-r','20px'); rt.setProperty('--dock-r','18px');
+    applyWall();                        // 恢复原味渐变与 CSS 装饰
+  }
+  applyWallImage(); applyChatBackground();
+  renderThemeCfg();
+  renderIcons(); renderDock();          // 图标底色/emoji/描边、dock 圆角跟着风格包走
+}
+function setTheme(id){
+  state.theme=(id&&(typeof THEMES!=='undefined')&&THEMES.some(x=>x.id===id))?id:'';
+  save(LS.theme,state.theme);
+  applyTheme(); renderSwatches();
+  setSaveStatus(state.theme?'已换成「'+curTheme().name+'」✦':'已回到原味马卡龙 ✦');
+}
+function themeThumb(t){
+  const base=t.wall?`url('${t.wall}')`
+    :`linear-gradient(160deg,${t.grad[0]},${t.grad[2]||t.grad[1]||t.grad[0]})`;
+  const deco=themeDecoSvg(t);
+  const layers=deco?`${base},${deco}`:base;
+  const sizes=deco?'cover,cover':'cover';
+  const dots=(t.iconBgs||[t.accent]).slice(0,3).map((c,i)=>
+    `<i style="position:absolute;bottom:7px;left:${8+i*9}px;width:6px;height:6px;border-radius:50%;
+      background:${c};box-shadow:0 0 0 1px rgba(255,255,255,.9)"></i>`).join('');
+  return `<div class="theme-thumb" style="position:relative;background-image:${layers};background-size:${sizes}">${dots}</div>`;
+}
+function renderThemeCfg(){
+  const box=$('themeList'); if(!box||typeof THEMES==='undefined') return;
+  const item=(id,name,thumb,on)=>`<div class="theme-item ${on?'on':''}" onclick="setTheme('${id}')">
+      ${thumb}<div class="theme-name">${esc(name)}</div></div>`;
+  const origin=item('','原味马卡龙',
+    `<div class="theme-thumb" style="background:linear-gradient(160deg,#ffe6ee,#fff5ea 55%,#ffdce8)"></div>`,!state.theme);
+  const groups=[['ins','ins · 精致'],['sweet','甜软系'],['sub','亚文化系']];
+  box.innerHTML=`<div class="theme-group-t">基础</div><div class="theme-list">${origin}</div>`+groups.map(([g,title])=>{
+    const list=THEMES.filter(t=>(t.group||'ins')===g);
+    return `<div class="theme-group-t">${title}</div><div class="theme-list">`
+      +list.map(t=>item(t.id,t.name,themeThumb(t),state.theme===t.id)).join('')+'</div>';
+  }).join('');
 }
 
 /* ============================================================
@@ -3713,8 +3859,11 @@ function applyChatBackground(){
   const pt=imgUrl('portrait',curRole());
   const layers=[], sizes=[], positions=[];
   if(pt){ layers.push(`url("${pt}")`); sizes.push('auto 52%'); positions.push('right 2px bottom 10px'); }
-  const veil = bg ? '.62' : '.48';       // 有背景图时白纱稍厚，保证气泡可读
-  layers.push(`linear-gradient(rgba(255,255,255,${veil}),rgba(255,255,255,${veil}))`);
+  // ★ 暗色风格包用深色磨砂纱，别把深色壁纸压成中性灰
+  const dk=!!(curTheme()&&curTheme().dark);
+  const veil = bg ? (dk?'.42':'.62') : (dk?'.55':'.48');
+  const rgb = dk ? '18,12,24' : '255,255,255';
+  layers.push(`linear-gradient(rgba(${rgb},${veil}),rgba(${rgb},${veil}))`);
   sizes.push('auto'); positions.push('center');
   if(bg){ layers.push(`url("${bg}")`); sizes.push('cover'); positions.push('center'); }
   el.style.backgroundImage   = layers.join(',');
@@ -3892,15 +4041,82 @@ function commitPendingImgs(id){
 /* ============================================================
    13. 设置 App 与角色管理
    ============================================================ */
+/* ---------- ★ 批次16：设置分类导航 ----------
+   纯 UI 筛选：只把卡片显示/隐藏，不动任何开关逻辑、不改存档数据。
+   一张卡可属于多个分类（data-cat 空格分隔），在两边都能找到；
+   上次选的分类存本机，下次进设置直接回到那一类。0 请求。 */
+const SET_TABS=[
+  {id:'all', name:'全部'}, {id:'look',name:'外观'},
+  {id:'chat',name:'聊天'}, {id:'call',name:'通话与日记'},
+  {id:'desk',name:'桌面'}, {id:'data',name:'数据与用量'},
+  {id:'api', name:'API 与角色'}, {id:'about',name:'关于'}
+];
+function setCards(){
+  const b=$('app-settings'); if(!b) return [];
+  const list=[...b.querySelectorAll('.app-body > .card[data-cat]')];
+  list.forEach((c,i)=>{ if(!c.id) c.id='setCard'+i; });
+  return list;
+}
+/* 按标题关键词跳到某张设置卡（设置里几张常找的卡没有写死 id） */
+function gotoSetTitle(kw){
+  const c=setCards().find(x=>{const h=x.querySelector('h3');return h&&h.textContent.indexOf(kw)>=0;});
+  if(c) gotoSetCard(c.id);
+}
+function curSetTab(){
+  const v=load(LS.settab,'all');
+  return SET_TABS.some(t=>t.id===v)?v:'all';
+}
+function renderSetTabs(){
+  const box=$('setNav'); if(!box) return;
+  const cur=curSetTab();
+  box.innerHTML=SET_TABS.map(t=>`<button class="set-tab ${t.id===cur?'on':''}"
+    onclick="setSetTab('${t.id}')">${esc(t.name)}</button>`).join('');
+  const h=$('setTabHint'), n=setCards().filter(c=>cur==='all'||c.dataset.cat.split(/\s+/).includes(cur)).length;
+  if(h) h.textContent = cur==='all' ? '共 '+setCards().length+' 张设置卡 · 点标签只看一类'
+    : (SET_TABS.find(t=>t.id===cur)||{}).name+' · '+n+' 项';
+  // 让当前标签在横滑栏里可见
+  const on=box.querySelector('.set-tab.on');
+  if(on&&on.scrollIntoView) try{ on.scrollIntoView({block:'nearest',inline:'center'}); }catch(e){ }
+}
+function setSetTab(id, noScroll){
+  const v=SET_TABS.some(t=>t.id===id)?id:'all';
+  save(LS.settab,v);
+  applySetTab(); renderSetTabs();
+  const body=$('app-settings').querySelector('.app-body');
+  if(body&&!noScroll) body.scrollTop=0;
+}
+function applySetTab(){
+  const cur=curSetTab();
+  setCards().forEach(c=>{
+    const ok = cur==='all' || c.dataset.cat.split(/\s+/).includes(cur);
+    c.classList.toggle('set-card-hidden',!ok);
+  });
+  renderSetTabs();
+}
+/* 从全局搜索跳到某张设置卡：先切到含它的分类，再滚过去并高亮一下 */
+function gotoSetCard(id){
+  const c=$(id)||document.getElementById(id); if(!c) return;
+  const cats=(c.dataset.cat||'').split(/\s+/).filter(Boolean);
+  const cur=curSetTab();
+  if(!cats.includes(cur)) setSetTab(cats[0]||'all',true);
+  openApp('settings');
+  const body=$('app-settings').querySelector('.app-body');
+  document.querySelectorAll('.set-card-flash').forEach(x=>x.classList.remove('set-card-flash'));
+  c.classList.remove('set-card-hidden');
+  void c.offsetWidth; c.classList.add('set-card-flash');
+  if(body) body.scrollTop=Math.max(0,c.offsetTop-body.offsetTop-10);
+}
+
 function renderSettings(){
   $('setName').value = curRole().name;
   $('apiKey').value = state.api.key||''; $('apiBase').value = state.api.base||''; $('apiModel').value = state.api.model||'';
   renderApiPresets();
   $('rfTheme').innerHTML = PORTRAIT_THEMES.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
   $('rfVoice').innerHTML = VOICE_PRESETS.map(v=>`<option value="${v.id}">${v.name}</option>`).join('');
-  renderSwatches(); renderRoleList(); renderDots(); renderThemePreview(); renderVoiceDesc(); updateImageCard();
+  renderSwatches(); renderThemeCfg(); renderRoleList(); renderDots(); renderThemePreview(); renderVoiceDesc(); updateImageCard();
   renderWorldList(); renderWorldOptions(); renderOpts(); renderIconPresetUI(); renderIconCfg(); renderWdgCfg();
   $('wxRestoreBtn').style.display = state.wx.hidden ? 'inline-block' : 'none';
+  applySetTab();
 }
 function renderSwatches(){
   $('swatches').innerHTML = WALLS.map(w=>`
@@ -3909,6 +4125,7 @@ function renderSwatches(){
 }
 function setWall(id){
   state.wall=id; save(LS.wall,id);
+  if(state.theme){ state.theme=''; save(LS.theme,''); applyTheme(); }  // 点渐变色卡 = 回原味
   if(state.images.wallpaper){          // 换渐变配色 = 回到内置壁纸
     URL.revokeObjectURL(state.images.wallpaper); delete state.images.wallpaper;
     imgDel('wallpaper').catch(()=>{}); setImgStatus('已恢复渐变壁纸');
@@ -4166,7 +4383,8 @@ async function exportSave(){
       [LS.groupchats]:state.groupChats, [LS.groupchit]:state.groupChit,
       [LS.tarotlog]:state.tarotLog,
       [LS.calls]:state.calls, [LS.hisdiary]:state.hisDiary, [LS.games]:state.games,
-      [LS.desklayout]:state.deskLayout, [LS.playlists]:state.playlists, [LS.freepage]:state.freePage
+      [LS.desklayout]:state.deskLayout, [LS.playlists]:state.playlists, [LS.freepage]:state.freePage,
+      [LS.theme]:state.theme
     };
     Object.keys(snap).forEach(k=>{ if(!(k in pack.ls)) pack.ls[k]=JSON.stringify(snap[k]); });
     if(!includeApi) delete pack.ls[LS.api];   // 不勾就完全不带 Key，也不删新设备已有配置
@@ -6958,7 +7176,7 @@ function drawTruth(kind){
 const FREE_DOCK_DEFAULT = ['chat','photos','music','settings'];
 const FREE_SIZES = [[1,1],[2,1],[2,2]];   // 小卡 / 横卡 / 大卡
 const FREE_ROWS = 10;                       // ★ 每页固定 10 行，刚好一屏，放不下自动去下一页
-const BUILD_TAG = 'v12 · 直接拖动版';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
+const BUILD_TAG = 'v17 · 拖拽跨页';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
 function freeCardKey(kind,id){ return kind+':'+id; }
 function freeAppList(){ return iconCfg().filter(i=>!(i.app==='weather'&&state.wx.hidden)); }
 function freeWdgList(){ return (state.widgets||[]).slice(0,3).filter(id=>WIDGETS.some(w=>w.id===id)); }
@@ -7056,7 +7274,7 @@ function applyDeskMode(){
   if(!freeOn()) exitFreeEdit();
   renderFreeGrid(); renderDock(); renderIconCfg();
   const hint=$('freeHint');
-  if(hint) hint.textContent=freeOn()?'左右滑动换页 · 长按卡片直接拖':'';
+  if(hint) hint.textContent=freeOn()?'左右滑换页 · 长按直接拖 · 拖到边缘/圆点可跨页':'';
   const bt=$('buildTag'); if(bt) bt.textContent='当前版本 '+BUILD_TAG;
 }
 /* ---------- ★ 分页装箱：把 order 按「每页 12 列 × 10 行」切成一页一屏 ----------
@@ -7158,8 +7376,11 @@ function renderFreeGrid(){
           :freeCardHTML(it.o,edit,it.idx,it.r,it.c,it.cw,it.rh)).join('')}</div></div>`;
   }).join('');
   const dots=$('freeDots');
-  if(dots) dots.innerHTML=Array.from({length:n},(_,k)=>
-    `<div class="desk-dot ${k===cur?'on':''}" onclick="setFreePage(${k})"></div>`).join('');
+  if(dots){
+    dots.innerHTML=Array.from({length:n},(_,k)=>
+      `<div class="desk-dot ${k===cur?'on':''}" data-dp="${k}" onclick="setFreePage(${k})"></div>`).join('');
+    dots.classList.toggle('dot-dropping',document.body.classList.contains('freeDragging'));
+  }
 }
 function refreshFreeWdgValues(){
   if(!freeOn()||document.body.classList.contains('freeEdit')) return;
@@ -7229,7 +7450,7 @@ function renderDock(){
     const u=iconImgUrl(a);
     const badge=(a==='chat'&&Object.values(state.unread||{}).reduce((x,y)=>x+y,0)>0)
       ?`<div class="icon-badge">${Object.values(state.unread||{}).reduce((x,y)=>x+y,0)}</div>`:'';
-    return `<div class="dock-item" onclick="openApp('${a}')" style="background:${esc(c.bg)};border-radius:${Math.round(L.round*.72)}px">
+    return `<div class="dock-item" onclick="openApp('${a}')" style="background:${esc(c.bg)};border-radius:var(--dock-r)">
       ${u?`<div class="fc-img" style="background-image:url('${esc(u)}');border-radius:inherit"></div>`:esc(c.emoji)}${badge}</div>`;
   }).join('');
 }
@@ -7277,6 +7498,78 @@ function setFreeRound(v){
     if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.3) setFreePage(state.freePage+(dx<0?1:-1));
   },{passive:true});
 })();
+/* ---------- ★ 批次17：跨页放置 ----------
+   把 order 里 fromIdx 那张卡挪到第 pageK 页开头；页码会重新装箱，
+   所以落完后再按 key 找它真正落在哪一页，并把当前页指过去。 */
+function freeInsertToPage(fromIdx,pageK){
+  const L=freeLayout(), pages=freePagesOf();
+  if(fromIdx<0||fromIdx>=L.order.length) return false;
+  const key=L.order[fromIdx].key;
+  const [it]=L.order.splice(fromIdx,1);
+  const k=Math.max(0,Math.min(+pageK||0,Math.max(0,pages.length-1)));
+  const p=pages[k]||[];
+  // 插到这一页的第一张卡之前：卡就落在你看见的那屏，不会顺延溢出到下一页
+  // pages 里的 idx 是「移除前」的 order 下标，splice 之后要往前挪一位
+  let at=L.order.length;
+  if(p.length){ at=p[0].idx; if(at>fromIdx) at--; }
+  else if(k===0) at=0;
+  L.order.splice(Math.max(0,Math.min(at,L.order.length)),0,it);
+  saveFreeLayout(L);
+  const np=freePagesOf();
+  const pi=np.findIndex(pp=>pp.some(x=>x.o.key===key));
+  state.freePage=Math.max(0,Math.min(pi<0?np.length-1:pi,np.length-1));
+  save(LS.freepage,state.freePage);
+  renderFreeGrid();
+  return true;
+}
+/* 在最后一页往右拖到底：用整行留白把当前页余下的行占满，卡片自然落到新一页 */
+function freeAppendNewPage(fromIdx){
+  const L=freeLayout(), pages=freePagesOf();
+  if(fromIdx<0||fromIdx>=L.order.length) return false;
+  const key=L.order[fromIdx].key;
+  const [it]=L.order.splice(fromIdx,1);
+  // 先把「移走这张卡之后」的装箱算一遍，看最后一页还剩几行
+  const probe=normFreeLayout({v:3,order:L.order,dock:L.dock,round:L.round,hidden:(L.hidden||[]).concat([key])});
+  const saved=state.deskLayout; state.deskLayout=probe;
+  const pp=freePagesOf(); state.deskLayout=saved;
+  const last=pp[pp.length-1]||[];
+  let maxRow=0; last.forEach(x=>{ maxRow=Math.max(maxRow,x.r+x.rh-1); });
+  let need=Math.max(0,FREE_ROWS-maxRow);
+  while(need>0){ const h=Math.min(2,need); L.order.push({key:'gap:'+h,w:12,h}); need-=h; }
+  L.order.push(it);
+  saveFreeLayout(L);
+  const np=freePagesOf();
+  const pi=np.findIndex(p=>p.some(x=>x.o.key===key));
+  state.freePage=Math.max(0,Math.min(pi<0?np.length-1:pi,np.length-1));
+  save(LS.freepage,state.freePage);
+  renderFreeGrid();
+  return true;
+}
+/* 拖动时的视觉件：跟手影子、边缘感应带、圆点投放提示 */
+function freeDragGhostOn(el){
+  freeDragGhostOff();
+  const r=el.getBoundingClientRect(), g=el.cloneNode(true);
+  g.removeAttribute('id'); g.classList.add('free-drag-ghost');
+  g.classList.remove('drag','dropbefore');
+  g.style.width=r.width+'px'; g.style.height=r.height+'px';
+  g.style.setProperty('background','linear-gradient(155deg,rgba(255,255,255,.96),rgba(255,240,246,.94))','important');
+  g.style.border=getComputedStyle(el).border;
+  g.style.borderRadius=el.style.borderRadius;
+  document.body.appendChild(g);
+  return {g,r};
+}
+function freeDragGhostOff(){
+  document.querySelectorAll('.free-drag-ghost').forEach(x=>x.remove());
+  const l=$('freeEdgeL'), r=$('freeEdgeR'), tip=$('freeDropTip'), d=$('freeDots');
+  if(l) l.classList.remove('hot'); if(r) r.classList.remove('hot');
+  if(tip){ tip.classList.remove('on'); tip.textContent=''; }
+  if(d){ d.classList.remove('dot-dropping'); d.querySelectorAll('.dot-hot').forEach(x=>x.classList.remove('dot-hot')); }
+}
+function freeTip(txt){
+  const tip=$('freeDropTip'); if(!tip) return;
+  tip.textContent=txt||''; tip.classList.toggle('on',!!txt);
+}
+
 /* ---------- ★ 跟手机一样：长按 350ms 直接拖，松手即排好、即存盘 ----------
    不再要求先「进编辑态 / 点完成」；整屏晃动、工具条、‹›/⇥/＋留白
    收进设置里的「✎ 整理桌面」，只有想改尺寸/跨页/留白时才用。 */
@@ -7284,14 +7577,39 @@ function setFreeRound(v){
   const grid=document.getElementById('freePages'); if(!grid||grid.dataset.bound) return;
   grid.dataset.bound='1';
   let idx=null, sx=0, sy=0, timer=null, dragging=false, target=null;
+  let ghost=null, gr=null, startPage=0, dotTarget=null, edgeNew=false;
+  let edgeTimer=null, edgeAt=0, lastFlip=0;
+  const EDGE=30, HOLD=520, COOL=760;
+  const clearEdge=()=>{ if(edgeTimer){clearTimeout(edgeTimer);edgeTimer=null;} };
   const clear=()=>{
-    if(timer){clearTimeout(timer);timer=null;}
+    if(timer){clearTimeout(timer);timer=null;} clearEdge();
     grid.querySelectorAll('.free-card,.free-gap').forEach(e=>e.classList.remove('drag','dropbefore'));
     document.body.classList.remove('freeDragging');
     grid.classList.remove('drag-active');
-    dragging=false; target=null; idx=null;
+    freeDragGhostOff();
+    dragging=false; target=null; idx=null; ghost=null; gr=null;
+    dotTarget=null; edgeNew=false; startPage=0;
   };
   const card=e=>e.target&&e.target.closest?e.target.closest('.free-card'):null;
+  /* 翻页会重绘 #freePages，但 pointer capture 挂在 grid 本身，事件不会断；
+     重绘后把新页里的那张卡重新标成 .drag，影子继续跟手。 */
+  const flip=(dir)=>{
+    lastFlip=Date.now();
+    if(dir>0 && state.freePage>=freePageCount()-1){ edgeNew=true; freeTip('松手 → 多出一页放它'); return; }
+    if(dir<0 && state.freePage<=0) return;
+    setFreePage(state.freePage+dir);
+    const el=grid.querySelector('.free-card[data-idx="'+idx+'"]');
+    if(el){ el.classList.add('drag'); el.style.opacity='.35'; el.style.transform='scale(.94)'; }
+    freeTip('第 '+(state.freePage+1)+' / '+freePageCount()+' 页 · 松手落下');
+  };
+  const armEdge=(dir)=>{
+    clearEdge();
+    edgeTimer=setTimeout(()=>{
+      edgeTimer=null;
+      if(!dragging||Date.now()-lastFlip<COOL) return;
+      flip(dir);
+    },HOLD);
+  };
   grid.addEventListener('pointerdown',e=>{
     if(!freeOn()) return;
     const c=card(e); if(!c) return;
@@ -7299,7 +7617,7 @@ function setFreeRound(v){
       // 整理桌面模式：沿用原来的全套工具
       idx=+c.dataset.idx; sx=e.clientX; sy=e.clientY; dragging=true;
       c.classList.add('drag');
-      try{ c.setPointerCapture(e.pointerId); }catch(_){ }
+      try{ grid.setPointerCapture(e.pointerId); }catch(_){ }
       return;
     }
     idx=+c.dataset.idx; sx=e.clientX; sy=e.clientY;
@@ -7311,9 +7629,12 @@ function setFreeRound(v){
       document.body.classList.add('freeDragging');
       grid.classList.add('drag-active');
       el.classList.add('drag');
-      dragging=true;
-      try{ el.setPointerCapture(e.pointerId); }catch(_){ }
+      dragging=true; startPage=state.freePage; lastFlip=0;
+      const q=freeDragGhostOn(el); ghost=q.g; gr=q.r;
+      try{ grid.setPointerCapture(e.pointerId); }catch(_){ }
+      const d=$('freeDots'); if(d) d.classList.add('dot-dropping');
       try{ if(navigator.vibrate) navigator.vibrate(8); }catch(_){ }
+      freeTip('拖到左右边缘翻页 · 拖到圆点丢到那页');
     },350);
   });
   grid.addEventListener('pointermove',e=>{
@@ -7325,25 +7646,66 @@ function setFreeRound(v){
     e.preventDefault();
     const me=grid.querySelector('.free-card[data-idx="'+idx+'"]');
     if(me){ me.style.opacity='.35'; me.style.transform='scale(.94)'; }
+    if(ghost&&gr) ghost.style.transform='translate('+(e.clientX-gr.width/2)+'px,'+(e.clientY-gr.height/2-64)+'px) scale(.72)';
     grid.querySelectorAll('.free-card,.free-gap').forEach(c=>c.classList.remove('dropbefore'));
-    target=null;
+    target=null; dotTarget=null;
     const hit=document.elementFromPoint(e.clientX,e.clientY);
+    // 圆点投放优先：手指落在某个圆点上
+    const dot=hit&&hit.closest?hit.closest('.desk-dot[data-dp]'):null;
+    if(dot){
+      dotTarget=+dot.dataset.dp;
+      const d=$('freeDots'); if(d) d.querySelectorAll('.dot-hot').forEach(x=>x.classList.remove('dot-hot'));
+      dot.classList.add('dot-hot');
+      freeTip('松手 → 丢到第 '+(dotTarget+1)+' 页');
+      clearEdge(); edgeNew=false;
+      const L=$('freeEdgeL'),R=$('freeEdgeR'); if(L)L.classList.remove('hot'); if(R)R.classList.remove('hot');
+      return;
+    }
+    const d=$('freeDots'); if(d) d.querySelectorAll('.dot-hot').forEach(x=>x.classList.remove('dot-hot'));
     const c=hit&&hit.closest?hit.closest('.free-card,.free-gap'):null;
     if(c&&+c.dataset.idx!==idx){ c.classList.add('dropbefore'); target=+c.dataset.idx; }
+    // 边缘感应带：相对桌面区域，停留 HOLD 毫秒自动翻页
+    const r=grid.getBoundingClientRect(), L=$('freeEdgeL'), R=$('freeEdgeR');
+    const inL=e.clientX<=r.left+EDGE, inR=e.clientX>=r.right-EDGE;
+    if(L) L.classList.toggle('hot',inL); if(R) R.classList.toggle('hot',inR);
+    if(inL||inR){
+      const dir=inL?-1:1;
+      if(!edgeTimer) armEdge(dir);
+      if(dir>0 && state.freePage>=freePageCount()-1){
+        edgeNew=true; freeTip('松手 → 多出一页放它');
+      }else if(!target){
+        freeTip(inL?'‹ 停一下翻到上一页':'停一下翻到下一页 ›');
+      }
+    }else{
+      clearEdge(); edgeNew=false;
+      if(!target) freeTip('拖到左右边缘翻页 · 拖到圆点丢到那页');
+    }
   });
   const done=()=>{
     if(idx==null) return;
-    const from=idx;
-    let moved=false;
-    if(dragging&&target!=null&&target!==from){
-      const L=freeLayout(), t=L.order[target];
-      if(t){ const [it]=L.order.splice(from,1); L.order.splice(L.order.indexOf(t),0,it); moved=true; }
-      // 用对象引用做锚点：多个留白条 key 相同也不会插错位置
-      saveFreeLayout(L);
+    const from=idx, sp=startPage, dt=dotTarget, tg=target, np=edgeNew;
+    let moved=false, msg='';
+    if(dragging){
+      clearEdge();
+      if(dt!=null){ moved=freeInsertToPage(from,dt); msg='已丢到第 '+(dt+1)+' 页 ✦'; }
+      else if(np && state.freePage>=freePageCount()-1){ moved=freeAppendNewPage(from); msg='已多出一页放好 ✦'; }
+      else if(tg!=null && tg!==from){
+        const L=freeLayout(), t=L.order[tg];
+        if(t){
+          const [it]=L.order.splice(from,1);
+          let at=L.order.indexOf(t);
+          // 拖到「紧挨着的下一张」前面本来等于没动：改成放到它后面，两卡互换
+          if(tg===from+1) at=at+1;
+          L.order.splice(at,0,it);
+          saveFreeLayout(L); moved=true; msg='位置已排好 ✦';
+        }
+      }
+      else if(state.freePage!==sp){ moved=freeInsertToPage(from,state.freePage); msg='已放到第 '+(state.freePage+1)+' 页 ✦'; }
     }
     if(dragging) window._freeDragEnd=Date.now();   // 只有真长按过才冷却，短按后立刻点开不受影响
-    clear(); renderFreeGrid();
-    if(moved) setSaveStatus('位置已排好 ✦');
+    clear();
+    if(!moved) renderFreeGrid();
+    if(msg) setSaveStatus(msg);
   };
   grid.addEventListener('pointerup',done);
   grid.addEventListener('pointercancel',()=>{ if(dragging) window._freeDragEnd=Date.now(); clear(); renderFreeGrid(); });
@@ -7391,6 +7753,11 @@ function gsCollect(q){
     (state.chats[rid]||[]).forEach(m=>push('聊天',nm+'：'+(m.text||msgDigest(m)||''),'role|'+rid));
   });
   (state.groups||[]).forEach(g=>push('群聊',g.name||'群聊','group|'+g.id));
+  // ★ 设置项：搜卡标题，点结果直接切到那一类并滚到那张卡
+  (typeof setCards==='function'?setCards():[]).forEach(c=>{
+    const h=c.querySelector('h3');
+    if(h) push('设置项',h.textContent.trim().replace(/\s+/g,' '),'set|'+c.id);
+  });
   Object.keys(state.groupChats||{}).forEach(gid=>{
     const g=(state.groups||[]).find(x=>x.id===gid);
     (state.groupChats[gid]||[]).forEach(m=>{
@@ -7425,7 +7792,7 @@ function globalSearch(q){
   const box=$('gsRes'), stat=$('gsStat'); if(!box) return [];
   q=(q||'').trim();
   if(!q){
-    box.innerHTML='<div class="hint" style="text-align:center;padding:14px">输入关键词，一次搜遍角色、聊天、群聊、备忘录、回忆卡、日记、歌单、小说、通话字幕…<br>全部只在本机查找，<b>0 请求、不联网</b>。</div>';
+    box.innerHTML='<div class="hint" style="text-align:center;padding:14px">输入关键词，一次搜遍角色、聊天、群聊、备忘录、回忆卡、日记、歌单、小说、通话字幕、设置项…<br>全部只在本机查找，<b>0 请求、不联网</b>。</div>';
     if(stat) stat.textContent=''; return [];
   }
   const all=gsCollect(q), show=all.slice(0,60);
@@ -7456,6 +7823,8 @@ function gsExec(code){
     try{ showGroupChat(k); }catch(e){ }
   }else if(t==='app'){
     openApp(k);
+  }else if(t==='set'){
+    if(typeof gotoSetCard==='function') gotoSetCard(k);
   }
 }
 
@@ -7570,7 +7939,7 @@ function globalRefreshGs(){
 /* ============================================================
    14. 初始化
    ============================================================ */
-renderIcons(); applyWall(); renderDeskClock(); bindCallSlide();
+renderIcons(); applyWall(); applyTheme(); renderDeskClock(); bindCallSlide();
 applyDeskMode(); renderFreeModeCfg();   // ★ 批次9：桌面模式、自由栅格与胶囊 dock
 renderPlaylists(); globalSearch('');   // ★ 批次10：歌单卡片与全局搜索空态
 syncChatFoot();   // ★ 输入栏初始态：右边是笑脸，打了字才出「发送」
