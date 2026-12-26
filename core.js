@@ -572,7 +572,7 @@ const LS = {
   lastactive:'macaron_last_active', notice:'macaron_lock_notice',
   usage:'macaron_usage_log', usagecfg:'macaron_usage_cfg',
   calls:'macaron_calls', hisdiary:'macaron_his_diary', games:'macaron_games', desklayout:'macaron_desk_layout',
-  playlists:'macaron_playlists'
+  playlists:'macaron_playlists', freepage:'macaron_free_page'
 };
 function load(k, fallback){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):fallback; }catch(e){ return fallback; } }
 function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -632,6 +632,7 @@ const state = {
   hisDiary: load(LS.hisdiary,[]),            // ★ 他的日记 {id,date,rid,name,text,source,t}
   deskLayout: load(LS.desklayout,null),       // ★ 自由栅格桌面布局（顺序/尺寸/dock/圆角）
   playlists: load(LS.playlists,[]),          // ★ 歌单分组 / m3u 清单（只存歌名文本）
+  freePage: Math.max(0,parseInt(load(LS.freepage,0),10)||0), // ★ 自由栅格当前页
   games: Object.assign({best:0, board:null, score:0, gobang:null, dice:{me:0,him:0},
     tab:'2048', gobangApi:false, recordApi:false}, load(LS.games,{})), // ★ 小游戏进度与开关
   appStack: [],                         // App 间返回历史（运行时，不落盘）
@@ -4165,7 +4166,7 @@ async function exportSave(){
       [LS.groupchats]:state.groupChats, [LS.groupchit]:state.groupChit,
       [LS.tarotlog]:state.tarotLog,
       [LS.calls]:state.calls, [LS.hisdiary]:state.hisDiary, [LS.games]:state.games,
-      [LS.desklayout]:state.deskLayout, [LS.playlists]:state.playlists
+      [LS.desklayout]:state.deskLayout, [LS.playlists]:state.playlists, [LS.freepage]:state.freePage
     };
     Object.keys(snap).forEach(k=>{ if(!(k in pack.ls)) pack.ls[k]=JSON.stringify(snap[k]); });
     if(!includeApi) delete pack.ls[LS.api];   // 不勾就完全不带 Key，也不删新设备已有配置
@@ -6956,6 +6957,7 @@ function drawTruth(kind){
    ============================================================ */
 const FREE_DOCK_DEFAULT = ['chat','photos','music','settings'];
 const FREE_SIZES = [[1,1],[2,1],[2,2]];   // 小卡 / 横卡 / 大卡
+const FREE_ROWS = 10;                       // ★ 每页固定 10 行，刚好一屏，放不下自动去下一页
 function freeCardKey(kind,id){ return kind+':'+id; }
 function freeAppList(){ return iconCfg().filter(i=>!(i.app==='weather'&&state.wx.hidden)); }
 function freeWdgList(){ return (state.widgets||[]).slice(0,3).filter(id=>WIDGETS.some(w=>w.id===id)); }
@@ -6981,15 +6983,21 @@ function normFreeLayout(raw){
   const dock=(Array.isArray(raw&&raw.dock)?raw.dock:FREE_DOCK_DEFAULT)
     .filter(a=>apps.some(i=>i.app===a)).slice(0,4);
   const round=[14,22,30].includes(+(raw&&raw.round))?+(raw.round):22;
-  return {v:2, order, dock:dock.length?dock:FREE_DOCK_DEFAULT.filter(a=>apps.some(i=>i.app===a)), round, hidden:[...hidden]};
+  return {v:3, order, dock:dock.length?dock:FREE_DOCK_DEFAULT.filter(a=>apps.some(i=>i.app===a)), round, hidden:[...hidden]};
 }
 function freeLayout(){
   // ★ 旧版把卡片塞满的排法自动换成疏落分组（保留 dock / 圆角 / 移走的卡）
   const L=state.deskLayout;
-  if(L && L.v!==2 && Array.isArray(L.order) && !L.order.some(o=>o&&String(o.key).startsWith('gap:'))){
-    const d=defaultFreeLayout();
-    state.deskLayout=Object.assign({},d,{v:2,dock:L.dock||d.dock,round:L.round||d.round,
-      hidden:(L.hidden||[]).slice()});
+  if(L && Array.isArray(L.order) && L.v!==3){
+    const keys=(L.order||[]).map(o=>o&&o.key);
+    if(!keys.some(k=>String(k).startsWith('gap:'))){
+      // 最早那版「把缝隙全填满」的布局 → 换成疏落分组
+      const d=defaultFreeLayout();
+      state.deskLayout=Object.assign({},d,{dock:L.dock||d.dock,round:L.round||d.round,
+        hidden:(L.hidden||[]).slice()});
+    }else{
+      state.deskLayout=Object.assign({},L,{v:3});   // 你自己排过的，一律不动
+    }
     save(LS.desklayout,state.deskLayout);
   }
   return normFreeLayout(state.deskLayout);
@@ -7014,20 +7022,23 @@ function defaultFreeLayout(){
   fav.forEach(a=>card(take(a),1,1));
   if(wdgs[1]) order.push({key:freeCardKey('wdg',wdgs[1]),w:2,h:2});
   gap();
-  apps.forEach((i,k)=>{ if(k===6) gap(); card(i,1,1); });
+  apps.forEach(i=>card(i,1,1));
   if(wdgs[2]) order.push({key:freeCardKey('wdg',wdgs[2]),w:2,h:2});
-  return {v:2, order,dock:FREE_DOCK_DEFAULT.slice(),round:22,hidden:[]};
+  return {v:3, order,dock:FREE_DOCK_DEFAULT.slice(),round:22,hidden:[]};
 }
 function addFreeGap(){
-  const L=freeLayout(); L.order.push({key:'gap:1',w:12,h:1});
+  const L=freeLayout(), pages=freePagesOf(), p=pages[state.freePage]||[];
+  // 加在「当前这一页」末尾，别的页不受影响
+  const at=p.length?p[p.length-1].idx+1:L.order.length;
+  L.order.splice(at,0,{key:'gap:1',w:12,h:1});
   saveFreeLayout(L); renderFreeGrid();
 }
-function removeFreeGap(key,el){
+function removeFreeGap(idx){
   if(!document.body.classList.contains('freeEdit')) return;
-  const L=freeLayout(), i=L.order.findIndex(o=>o.key===key&&o.key.startsWith('gap:'));
-  if(i<0) return;
-  if(L.order[i].h===1){ L.order[i].h=2; }        // 点一下变高，再点删掉
-  else L.order.splice(i,1);
+  const L=freeLayout(), o=L.order[idx];
+  if(!o||!String(o.key).startsWith('gap:')) return;
+  if(o.h===1){ o.h=2; }        // 点一下变高，再点删掉
+  else L.order.splice(idx,1);
   saveFreeLayout(L); renderFreeGrid();
 }
 function resetFreeLayout(){
@@ -7040,16 +7051,56 @@ function applyDeskMode(){
   if(freeOn() && !state.deskLayout) saveFreeLayout(defaultFreeLayout());
   document.body.classList.toggle('freeDesk',freeOn());
   document.body.classList.toggle('realFull',fullOn());
-  const g=$('deskFree'); if(g) g.scrollTop=g.scrollTop||0;
+  const g=$('deskFree'); if(g) g.scrollTop=0;
   if(!freeOn()) exitFreeEdit();
   renderFreeGrid(); renderDock(); renderIconCfg();
   const hint=$('freeHint');
-  if(hint) hint.textContent=freeOn()?'长按卡片可以拖动排位置、改大小 ✦':'';
+  if(hint) hint.textContent=freeOn()?'左右滑动换页 · 长按卡片可以拖动排位置、改大小 ✦':'';
+}
+/* ---------- ★ 分页装箱：把 order 按「每页 12 列 × 10 行」切成一页一屏 ----------
+   模拟 CSS grid 的 auto-flow:row（非 dense）游标行为：
+   从上一张卡结束处继续找空位，不回退、不填缝，所以故意留白会真的留着。
+   每张卡显式给出 grid-column/grid-row 起点，浏览器不用再自己猜位置。 */
+function freeSpan(o){
+  const gap=String(o.key).startsWith('gap:');
+  return {gap, cw:gap?12:(o.w===2?6:3), rh:gap?o.h:o.h*2};
+}
+function freePagesOf(){
+  const order=freeLayout().order, pages=[];
+  let cur=[], cells=new Set(), r=0, c=0;
+  const k=(rr,cc)=>rr+'_'+cc;
+  const place=(o,idx)=>{
+    const {cw,rh}=freeSpan(o);
+    let guard=0;
+    while(guard++<400){
+      if(c+cw>12){ c=0; r++; }
+      if(r+rh>FREE_ROWS){                 // 这一页放不下 → 收页，换一屏
+        pages.push(cur); cur=[]; cells=new Set(); r=0; c=0; continue;
+      }
+      let ok=true;
+      for(let rr=r;rr<r+rh;rr++) for(let cc=c;cc<c+cw;cc++) if(cells.has(k(rr,cc))) ok=false;
+      if(ok){
+        for(let rr=r;rr<r+rh;rr++) for(let cc=c;cc<c+cw;cc++) cells.add(k(rr,cc));
+        cur.push({o,idx,r:r+1,c:c+1,cw,rh});
+        c+=cw; if(c>=12){ c=0; r++; }
+        return;
+      }
+      c++; if(c+cw>12){ c=0; r++; }       // 被占：游标前进（非 dense，不回头）
+    }
+  };
+  order.forEach((o,idx)=>place(o,idx));
+  if(cur.length||!pages.length) pages.push(cur);
+  return pages;
+}
+function freePageCount(){ return freePagesOf().length; }
+function setFreePage(k){
+  const n=freePageCount(); if(!n) return;
+  state.freePage=((k%n)+n)%n; save(LS.freepage,state.freePage);
+  renderFreeGrid();
 }
 /* ---------- 栅格卡片 ---------- */
-function freeCardHTML(o, edit){
+function freeCardHTML(o, edit, idx, r, c, cw, rh){
   const [kind,id]=o.key.split(':');
-  const spanC=o.w===2?6:3, spanR=o.h*2;
   let inner='', cls='free-card '+(kind==='wdg'?'fc-wdg':'fc-app'), bg='';
   if(kind==='wdg'){
     // ★ 小组件 = 真正能读内容的大卡；应用图标一律小小一枚，两者才有大小对比
@@ -7059,7 +7110,7 @@ function freeCardHTML(o, edit){
       <div class="fc-wval">${esc(v)}</div><div class="fc-wfoot">✦ ${esc(w.name)}</div>`;
     bg='background:linear-gradient(155deg,rgba(255,255,255,.94),'+widgetAccent(w.id)+'55)';
   }else{
-    // ★ 应用卡去掉大卡外壳，直接复用分页那枚小圆角方块（iconFace），🐷 回到以前的样子
+    // ★ 应用卡去掉大卡外壳，直接复用分页那枚小圆角方块（iconFace），图案永不放大
     const cfg=freeAppList().find(i=>i.app===id); if(!cfg) return '';
     cls+=' fc-bare';
     inner=iconFace(cfg)+`<div class="icon-name">${esc(cfg.name)}</div>`;
@@ -7071,26 +7122,46 @@ function freeCardHTML(o, edit){
   }
   const size=FREE_SIZES.findIndex(s=>s[0]===o.w&&s[1]===o.h);
   const tools=`<div class="fc-tools">
-      <button class="fc-tool" title="改大小" onclick="event.stopPropagation();cycleFreeSize('${o.key}')">⤢ ${size>=0?(o.w+'×'+o.h):'1×1'}</button>
+      <button class="fc-tool" title="改大小" onclick="event.stopPropagation();cycleFreeSize(${idx})">⤢ ${size>=0?(o.w+'×'+o.h):'1×1'}</button>
       <button class="fc-tool" title="改图标" onclick="event.stopPropagation();editIconFromDesk('${id}')">✎</button>
-      ${kind==='wdg'?`<button class="fc-tool" title="移走这张卡" onclick="event.stopPropagation();removeFreeCard('${o.key}')">×</button>`:''}
+      <button class="fc-tool" title="移到下一页" onclick="event.stopPropagation();moveFreeCardPage(${idx},1)">⇥</button>
+      ${kind==='wdg'?`<button class="fc-tool" title="移走这张卡" onclick="event.stopPropagation();removeFreeCard(${idx})">×</button>`:''}
     </div>`;
-  return `<div class="${cls}" data-key="${o.key}" data-w="${o.w}" data-h="${o.h}"
-     data-app="${kind==='app'?id:''}" style="grid-column:span ${spanC};grid-row:span ${spanR};${bg};border-radius:${freeLayout().round}px"
-     onclick="freeCardTap('${o.key}')">${inner}${tools}</div>`;
+  return `<div class="${cls}" data-key="${o.key}" data-idx="${idx}" data-w="${o.w}" data-h="${o.h}"
+     data-app="${kind==='app'?id:''}" style="grid-column:${c} / span ${cw};grid-row:${r} / span ${rh};${bg};border-radius:${freeLayout().round}px"
+     onclick="freeCardTap(${idx})">${inner}${tools}</div>`;
+}
+function freeGapHTML(o,edit,idx,r,c,cw,rh){
+  return `<div class="free-gap" data-key="${o.key}" data-idx="${idx}"
+    style="grid-column:${c} / span ${cw};grid-row:${r} / span ${rh}"
+    onclick="event.stopPropagation();removeFreeGap(${idx})">${edit?'留白 · 点一下删掉/加高':''}</div>`;
 }
 function renderFreeGrid(){
-  const box=$('freeGrid'); if(!box) return;
-  if(!freeOn()){ if(!document.body.classList.contains('freeEdit')) box.innerHTML=''; return; }
-  const edit=document.body.classList.contains('freeEdit');
-  box.innerHTML=freeLayout().order.map(o=>o.key.startsWith('gap:')
-    ? `<div class="free-gap" data-key="${o.key}" style="grid-column:span 12;grid-row:span ${o.h}" onclick="event.stopPropagation();removeFreeGap('${o.key}',this)">${edit?'留白 · 点一下删掉/加高':''}</div>`
-    : freeCardHTML(o,edit)).join('');
+  const host=$('freePages'); if(!host) return;
+  if(!freeOn()){
+    if(!document.body.classList.contains('freeEdit')) host.innerHTML='<div class="free-page"><div class="free-grid" id="freeGrid"></div></div>';
+    const d0=$('freeDots'); if(d0) d0.innerHTML='';
+    return;
+  }
+  const pages=freePagesOf(), n=pages.length;
+  state.freePage=Math.min(Math.max(0,state.freePage),n-1);
+  save(LS.freepage,state.freePage);
+  const edit=document.body.classList.contains('freeEdit'), cur=state.freePage;
+  host.innerHTML=pages.map((items,i)=>{
+    const off=i-cur;
+    return `<div class="free-page" data-page="${i}" style="transform:translateX(${off*100}%);
+      ${Math.abs(off)>1?'visibility:hidden;':''}${i===cur?'':'pointer-events:none'}">
+      <div class="free-grid" ${i===cur?'id="freeGrid"':''}>${items.map(it=>
+        it.o.key.startsWith('gap:')?freeGapHTML(it.o,edit,it.idx,it.r,it.c,it.cw,it.rh)
+          :freeCardHTML(it.o,edit,it.idx,it.r,it.c,it.cw,it.rh)).join('')}</div></div>`;
+  }).join('');
+  const dots=$('freeDots');
+  if(dots) dots.innerHTML=Array.from({length:n},(_,k)=>
+    `<div class="desk-dot ${k===cur?'on':''}" onclick="setFreePage(${k})"></div>`).join('');
 }
 function refreshFreeWdgValues(){
   if(!freeOn()||document.body.classList.contains('freeEdit')) return;
-  const L=freeLayout();
-  document.querySelectorAll('#freeGrid .fc-wdg').forEach(el=>{
+  document.querySelectorAll('#freePages .fc-wdg').forEach(el=>{
     const id=(el.dataset.key||'').split(':')[1], w=WIDGETS.find(x=>x.id===id);
     if(!w) return;
     const v=el.querySelector('.fc-wval'); if(!v) return;
@@ -7098,22 +7169,41 @@ function refreshFreeWdgValues(){
     v.textContent=s;
   });
 }
-function freeCardTap(key){
+function freeCardTap(idx){
   if(document.body.classList.contains('freeEdit')) return;   // 编辑态点卡片只选中，不开 App
-  const [kind,id]=key.split(':');
+  const o=freeLayout().order[idx]; if(!o) return;
+  const [kind,id]=o.key.split(':');
   if(kind==='app') openApp(id);
   else{ const w=WIDGETS.find(x=>x.id===id); if(w) openApp(w.app); }
 }
-function cycleFreeSize(key){
-  const L=freeLayout(), o=L.order.find(x=>x.key===key); if(!o) return;
+function cycleFreeSize(idx){
+  const L=freeLayout(), o=L.order[idx]; if(!o||o.key.startsWith('gap:')) return;
   const i=FREE_SIZES.findIndex(s=>s[0]===o.w&&s[1]===o.h);
   const [w,h]=FREE_SIZES[(i+1)%FREE_SIZES.length];
   o.w=w; o.h=h; saveFreeLayout(L); renderFreeGrid();
 }
-function removeFreeCard(key){
-  const L=freeLayout(); L.order=L.order.filter(x=>x.key!==key);
-  L.hidden=(L.hidden||[]).filter(k=>k!==key).concat([key]);
+function removeFreeCard(idx){
+  const L=freeLayout(), o=L.order[idx]; if(!o) return;
+  L.order.splice(idx,1);
+  L.hidden=(L.hidden||[]).filter(k=>k!==o.key).concat([o.key]);
   saveFreeLayout(L); renderFreeGrid();
+}
+/* 编辑态：把这张卡挪到相邻一页的开头（最后一页再 ⇥ 就自然多出一页） */
+function moveFreeCardPage(idx,dir){
+  const L=freeLayout(), pages=freePagesOf();
+  if(idx<0||idx>=L.order.length||!pages.length) return;
+  const pi=pages.findIndex(p=>p.some(it=>it.idx===idx));
+  const ti=pi+dir;
+  let at;
+  if(ti>=pages.length) at=L.order.length;
+  else if(ti<0) at=0;
+  else at=pages[ti].length?pages[ti][0].idx:L.order.length;
+  const [it]=L.order.splice(idx,1);
+  if(at>idx) at--;
+  L.order.splice(at,0,it);
+  saveFreeLayout(L);
+  state.freePage=Math.min(Math.max(0,ti),freePagesOf().length-1);
+  renderFreeGrid();
 }
 function enterFreeEdit(){
   if(!freeOn()) return;
@@ -7122,7 +7212,7 @@ function enterFreeEdit(){
 function exitFreeEdit(){
   document.body.classList.remove('freeEdit');
   const bar=$('fcEditBar');
-  document.querySelectorAll('#freeGrid .free-card').forEach(e=>e.classList.remove('drag','dropbefore'));
+  document.querySelectorAll('#freePages .free-card').forEach(e=>e.classList.remove('drag','dropbefore'));
   if(bar) bar.style.display='';
   if(freeOn()) renderFreeGrid();
 }
@@ -7167,57 +7257,74 @@ function setFreeRound(v){
   const L=freeLayout(); L.round=[14,22,30].includes(+v)?+v:22;
   saveFreeLayout(L); renderFreeGrid(); renderDock();
 }
+/* ---------- 左右滑换页（跟一开始的分页桌面同一套手感） ---------- */
+(function bindFreeSwipe(){
+  const host=document.getElementById('deskFree'); if(!host||host.dataset.swipe) return;
+  host.dataset.swipe='1';
+  let x0=null,y0=null;
+  host.addEventListener('touchstart',e=>{
+    if(!freeOn()||document.body.classList.contains('freeEdit')){ x0=null; return; }
+    if(e.touches[0]){ x0=e.touches[0].clientX; y0=e.touches[0].clientY; }
+  },{passive:true});
+  host.addEventListener('touchend',e=>{
+    if(x0==null||!e.changedTouches[0]) return;
+    const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0;
+    x0=null;
+    if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.3) setFreePage(state.freePage+(dx<0?1:-1));
+  },{passive:true});
+})();
 /* ---------- 长按拖拽换位（只在编辑态真正拖动，普通点击照旧开 App） ---------- */
 (function bindFreeDrag(){
-  const grid=document.getElementById('freeGrid'); if(!grid||grid.dataset.bound) return;
+  const grid=document.getElementById('freePages'); if(!grid||grid.dataset.bound) return;
   grid.dataset.bound='1';
-  let key=null, sx=0, sy=0, timer=null, dragging=false, target=null;
+  let idx=null, sx=0, sy=0, timer=null, dragging=false, target=null;
   const clear=()=>{
     if(timer){clearTimeout(timer);timer=null;}
     grid.querySelectorAll('.free-card,.free-gap').forEach(e=>e.classList.remove('drag','dropbefore'));
-    dragging=false; target=null; key=null;
+    dragging=false; target=null; idx=null;
   };
   const card=e=>e.target&&e.target.closest?e.target.closest('.free-card'):null;
   grid.addEventListener('pointerdown',e=>{
     if(!freeOn()) return;
     const c=card(e); if(!c) return;
     if(document.body.classList.contains('freeEdit')){
-      // 已在编辑态：立刻可拖，不必再长按
-      key=c.dataset.key; sx=e.clientX; sy=e.clientY; dragging=true;
+      idx=+c.dataset.idx; sx=e.clientX; sy=e.clientY; dragging=true;
       c.classList.add('drag');
       try{ c.setPointerCapture(e.pointerId); }catch(_){ }
       return;
     }
-    key=c.dataset.key; sx=e.clientX; sy=e.clientY;
+    idx=+c.dataset.idx; sx=e.clientX; sy=e.clientY;
     timer=setTimeout(()=>{
-      timer=null; if(!key) return;
+      timer=null; if(idx==null) return;
+      const keep=idx;
       enterFreeEdit();                 // 重建了 DOM，重新找到这张卡
-      const el=grid.querySelector('.free-card[data-key="'+key+'"]');
+      const el=grid.querySelector('.free-card[data-idx="'+keep+'"]');
       if(el) el.classList.add('drag');
       dragging=true;
     },420);
   });
   grid.addEventListener('pointermove',e=>{
-    if(!key) return;
+    if(idx==null) return;
     if(!dragging){
-      if(Math.abs(e.clientX-sx)>12||Math.abs(e.clientY-sy)>12) clear();  // 交给容器滚动
+      if(Math.abs(e.clientX-sx)>12||Math.abs(e.clientY-sy)>12) clear();  // 交给左右滑页
       return;
     }
     e.preventDefault();
-    const me=grid.querySelector('.free-card[data-key="'+key+'"]');
+    const me=grid.querySelector('.free-card[data-idx="'+idx+'"]');
     if(me){ me.style.opacity='.35'; }
     grid.querySelectorAll('.free-card,.free-gap').forEach(c=>c.classList.remove('dropbefore'));
     target=null;
     const hit=document.elementFromPoint(e.clientX,e.clientY);
     const c=hit&&hit.closest?hit.closest('.free-card,.free-gap'):null;
-    if(c&&c.dataset.key!==key){ c.classList.add('dropbefore'); target=c.dataset.key; }
+    if(c&&+c.dataset.idx!==idx){ c.classList.add('dropbefore'); target=+c.dataset.idx; }
   });
   const done=()=>{
-    if(!key) return;
-    const from=key;
-    if(dragging&&target&&target!==from){
-      const L=freeLayout(), i=L.order.findIndex(x=>x.key===from), j=L.order.findIndex(x=>x.key===target);
-      if(i>=0&&j>=0){ const [it]=L.order.splice(i,1); L.order.splice(L.order.findIndex(x=>x.key===target),0,it); }
+    if(idx==null) return;
+    const from=idx;
+    if(dragging&&target!=null&&target!==from){
+      const L=freeLayout(), t=L.order[target];
+      if(t){ const [it]=L.order.splice(from,1); L.order.splice(L.order.indexOf(t),0,it); }
+      // 用对象引用做锚点：多个留白条 key 相同也不会插错位置
       saveFreeLayout(L);
     }
     clear(); renderFreeGrid();

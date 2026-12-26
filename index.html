@@ -676,18 +676,26 @@ body.realFull .phone{width:100vw;max-width:none;height:100dvh;max-height:none;
   border-radius:0;padding:0;box-shadow:none;background:transparent}
 body.realFull .screen{border-radius:0}
 /* 自由栅格容器 */
+/* ★ 一页一屏：不再纵向滚动，改成横向分页容器 */
 #deskFree{position:absolute;left:0;right:0;top:56px;bottom:106px;z-index:15;display:none;
-  overflow-y:auto;overflow-x:hidden;padding:2px 14px 10px;touch-action:pan-y}
-body.freeDesk #deskFree{display:block;top:96px}
+  overflow:hidden;padding:2px 14px 10px;touch-action:pan-y}
+body.freeDesk #deskFree{display:flex;flex-direction:column;top:96px}
 body.freeDesk #deskPages,body.freeDesk .desk-widgets{display:none}
+#freePages{flex:1;min-height:0;overflow:hidden;position:relative}
+.free-page{position:absolute;left:0;top:0;width:100%;height:100%;padding:0 6px;
+  transition:transform .3s cubic-bezier(.22,.7,.25,1),opacity .25s;will-change:transform}
+.free-dots{flex:none;height:22px;align-items:center;justify-content:center;display:flex;gap:7px;
+  position:relative;z-index:18}
+body:not(.freeDesk) .free-dots{display:none}
 /* 自由模式下时钟收成顶部两行小字，不再压住第一排卡片 */
 body.freeDesk .big-clock{font-size:22px;letter-spacing:0;text-shadow:none;height:25px}
 body.freeDesk .big-date{font-size:11px;margin-top:0;height:16px}
 body.freeDesk #desk{padding-bottom:0}
 .free-hint{font-size:10px;color:var(--sub);text-align:center;margin:2px 0 9px;opacity:.9;line-height:1.6}
 /* ★ 疏落排版：12 列但故意不铺满，用留白行分组；关掉 dense，缝隙就是缝隙 */
-.free-grid{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:38px;gap:11px;
-  grid-auto-flow:row;align-content:start;padding:4px 6px 16px}
+/* 12 列 × 10 行固定铺满这一屏；每张卡的位置由装箱算法显式给定，不会跨页溢出 */
+.free-grid{display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(10,minmax(0,1fr));
+  gap:11px;grid-auto-flow:row;height:100%;width:100%;padding:2px 0 6px}
 .free-gap{grid-column:span 12;grid-row:span 1;pointer-events:none}
 body.freeEdit .free-gap{border:1px dashed rgba(160,130,145,.3);border-radius:14px;
   pointer-events:auto;display:flex;align-items:center;justify-content:center;
@@ -718,7 +726,7 @@ body.freeEdit .free-gap{border:1px dashed rgba(160,130,145,.3);border-radius:14p
 .fc-wfoot{font-size:9px;color:var(--accent);opacity:.75;margin-top:auto;padding-bottom:2px;z-index:1}
 .fc-img{position:absolute;inset:0;background-size:cover;background-position:center;background-repeat:no-repeat}
 /* 编辑态 */
-body.freeEdit .free-grid{padding-bottom:20px}
+body.freeEdit .free-grid{padding-bottom:10px}
 body.freeEdit .free-card{animation:fcwiggle .5s ease-in-out infinite alternate;touch-action:none}
 @keyframes fcwiggle{from{transform:rotate(-.7deg)}to{transform:rotate(.7deg)}}
 .free-card.drag{opacity:.35;transform:scale(.92)}
@@ -1018,11 +1026,15 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
       <!-- ★ 批次9：自由栅格桌面（默认关，设置里开；卡片顺序/尺寸/dock 随存档走） -->
       <div id="deskFree">
         <div class="free-hint" id="freeHint">长按卡片可以拖动排位置、改大小 ✦</div>
-        <div class="free-grid" id="freeGrid"></div>
+        <!-- ★ 每页只有一屏：横向一页一个 .free-grid，左右滑或点圆点换页，跟一开始的分页桌面一样 -->
+        <div id="freePages"><div class="free-page"><div class="free-grid" id="freeGrid"></div></div></div>
+        <div class="desk-dots free-dots" id="freeDots"></div>
       </div>
       <div class="desk-dock" id="deskDock"></div>
       <div class="fc-editbar" id="fcEditBar">
         <span>拖动换位 · ⤢ 改大小</span>
+        <button class="btn ghost mini" onclick="setFreePage(state.freePage-1)">‹</button>
+        <button class="btn ghost mini" onclick="setFreePage(state.freePage+1)">›</button>
         <button class="btn ghost mini" onclick="addFreeGap()">＋ 留白</button>
         <button class="btn mini" onclick="exitFreeEdit()">完成</button>
         <button class="btn ghost mini" onclick="resetFreeLayout()">复位</button>
@@ -1805,7 +1817,8 @@ body.freeEdit .desk-dock{display:none}   /* 编辑态 dock 让位给底部工具
           <div class="hint" style="margin-top:8px">
             · 关掉自由栅格就<b>完全回到原来的 4×4 分页</b>，图标预设、换小图片、小组件勾选都不受影响。<br>
             · 自由栅格里，<b>勾过的小组件会变成能显示内容的大卡</b>，其余是图标卡；布局只记「顺序 + 尺寸 + dock」，随存读档导出导入，旧存档没这个字段就自动生成一份默认排法。<br>
-            · 默认排法是<b>疏落分组</b>：一张内容大卡当锚点，两三张小卡一组，组间留一行空白，行尾也故意不铺满——留白和图标一样重要。编辑态里「＋ 留白」可自己加空行，点虚线留白条能加高或删掉。<br>
+            · <b>和一开始一样是左右滑动分页，一页只放一个手机屏</b>：点圆点或左右滑换页，不再往下无限滚。每页固定 12 列 × 10 行，卡片放不下就自动排到下一页。<br>
+            · 默认排法是<b>疏落分组</b>：一张内容大卡当锚点，两三张小卡一组，组间留一行空白，行尾也故意不铺满——留白和图标一样重要。编辑态里「＋ 留白」可自己加空行，点虚线留白条能加高或删掉；‹ › 换页，卡片上的 ⇥ 能把这张移到下一页。<br>
             · 长按卡片 420ms 进编辑态（有轻微晃动提示），拖动到另一张卡前面松手即换位；编辑态点卡片不会误开 App，点「完成」退出。<b>不用长按也能正常点开 App</b>。
           </div>
         </div>
