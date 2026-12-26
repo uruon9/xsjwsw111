@@ -25,7 +25,7 @@
     4. 通用工具、导航、时钟
     5. 壁纸（★ 风格装饰都在这里）
     6. 锁屏
-    7. 聊天 App（对话 / 联系人 双视图 / ★ 按角色区分的本地回复）
+    7. 聊天 App（微信四栏：会话列表/对话、通讯录、发现、我 / ★ 按角色区分的本地回复）
     8. 相册 App
     9. 备忘录 App
    10. 音乐 App（★ 内置合成 + 我的音乐：本机文件 / 直链，IndexedDB 持久保存）
@@ -298,8 +298,8 @@ select.inp{appearance:none}
 .lb-cap{color:#fff;font-size:15px;font-weight:700}
 #portraitView{position:absolute;inset:0;z-index:55;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(80,60,72,.5);backdrop-filter:blur(8px)}
 #portraitView.on{display:flex}
-#pvContent{max-width:80%;max-height:66%;display:flex;align-items:center;justify-content:center}
-#pvContent img,#pvContent svg{max-width:100%;max-height:60vh;object-fit:contain;border-radius:20px}
+#pvContent{max-width:84%;max-height:76%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+#pvContent img,#pvContent svg{max-width:100%;max-height:46vh;object-fit:contain;border-radius:20px}
 #pvName{color:#fff;font-size:16px;font-weight:700}
 /* ---- 9. 备忘录 ---- */
 .note-item{background:rgba(255,255,255,.92);border-radius:16px;padding:11px 13px;margin-bottom:9px;font-size:13px;line-height:1.6;white-space:pre-wrap;cursor:pointer;box-shadow:0 3px 10px rgba(160,120,140,.10)}
@@ -849,6 +849,193 @@ body.theme-round-icon .icon-name{text-align:center}
 body.theme-round-icon .icon-badge{top:2px;right:2px}
 body.theme-round-icon .free-card.fc-bare .icon-badge{right:0}
 
+/* ========== 批次24：会话列表更像真微信 ========== */
+/* 对话/群会话页：底部四栏消失，输入栏直接落到底 */
+#app-chat.in-conv .wx-tabbar{display:none}
+.cl-title-num{font-size:12px;font-weight:600;color:var(--sub);margin-left:2px}
+.cl-login{display:flex;align-items:center;gap:8px;margin:-4px 0 10px;padding:9px 12px;
+  border-radius:14px;background:rgba(255,255,255,.6);font-size:11px;color:var(--sub);
+  box-shadow:0 2px 8px rgba(160,120,140,.08)}
+.cl-login.off{display:none}
+.cl-login .cl-lg{flex:1}
+.cl-login button{border:none;background:transparent;font-size:15px;color:var(--sub);cursor:pointer;padding:0 3px}
+.cl-search{display:none;margin-bottom:8px}
+.cl-search.on{display:block}
+.cl-plus{display:none;margin-bottom:10px;padding:5px;border-radius:15px;background:rgba(255,255,255,.86);
+  box-shadow:0 6px 18px rgba(160,120,140,.14)}
+.cl-plus.on{display:block}
+.cl-plus button{display:flex;width:100%;align-items:center;gap:9px;border:none;background:transparent;
+  padding:9px 10px;font-size:12px;font-weight:600;color:var(--ink);font-family:inherit;cursor:pointer;border-radius:11px}
+.cl-plus button:active{background:rgba(255,214,229,.5)}
+.cl-row.pinned{background:rgba(255,255,255,.42)}
+.cl-mute{font-size:13px;opacity:.55}
+.cl-section{font-size:10px;color:var(--sub);font-weight:700;letter-spacing:1px;margin:12px 2px 4px}
+/* 通讯录顶部功能行（群聊在这，跟真微信一样） */
+.wx-entries{background:rgba(255,255,255,.66);border-radius:18px;padding:2px 12px;margin-bottom:12px;
+  box-shadow:0 4px 14px rgba(160,120,140,.09)}
+.wx-entry{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid rgba(160,130,145,.12);cursor:pointer}
+.wx-entry:last-child{border-bottom:none}
+.wx-entry:active{opacity:.6}
+.we-ico{flex:none;width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:17px}
+.we-group{background:linear-gradient(150deg,#d8efe0,#cfe8ff)}
+.we-phone{background:linear-gradient(150deg,#ffe8cf,#ffd9e6)}
+.wx-entry b{font-size:13px;color:var(--ink);flex:none;min-width:62px}
+.we-sub{flex:1;min-width:0;font-size:10px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-theme{background:linear-gradient(145deg,#ffe1ea,#e8ddff)}
+.dc-theme::after{content:'';position:absolute;inset:8px;border-radius:50%;border:1.5px solid rgba(255,255,255,.95)}
+body.theme-dark .cl-login,body.theme-dark .wx-entries,body.theme-dark .cl-plus{background:rgba(52,40,68,.8)}
+body.theme-dark .wx-entry,body.theme-dark .cl-plus button{border-bottom-color:rgba(255,255,255,.10)}
+body.theme-dark .wx-entry b,body.theme-dark .cl-plus button{color:var(--ink)}
+body.theme-dark .cl-row.pinned{background:rgba(255,255,255,.06)}
+
+/* ========== 批次23：微信式四栏 + 「我」资料卡 ========== */
+/* 底部四栏：纯 UI 平级切换，不压返回栈、0 请求，与三键 / dock 不重叠 */
+.wx-tabbar{flex:none;display:flex;gap:2px;padding:6px 4px 7px;z-index:6;
+  background:rgba(255,255,255,.92);border-top:1px solid rgba(160,130,145,.2);
+  backdrop-filter:blur(10px)}
+.wx-tab{position:relative;flex:1;border:none;background:transparent;border-radius:12px;
+  padding:4px 0 5px;font-size:10px;font-weight:600;color:var(--sub);font-family:inherit;
+  display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.wx-ico{font-size:20px;line-height:1.15;opacity:.72}
+.wx-tab.on{color:var(--accent)}
+.wx-tab.on .wx-ico{opacity:1;transform:translateY(-1px)}
+.wx-tab:active{transform:scale(.95)}
+.wx-dot{position:absolute;top:1px;right:calc(50% - 22px);min-width:15px;height:15px;line-height:15px;
+  border-radius:9px;background:#f4536f;color:#fff;font-size:9px;font-style:normal;font-weight:700;
+  text-align:center;padding:0 3px;box-shadow:0 2px 6px rgba(244,83,111,.4)}
+/* 「微信」栏：会话列表 */
+.cl-row{display:flex;align-items:center;gap:11px;padding:11px 4px;border-bottom:1px solid rgba(160,130,145,.12);cursor:pointer}
+.cl-row:active{background:rgba(255,255,255,.5)}
+.cl-row.cur .cl-name{color:var(--accent)}
+.cl-av{position:relative;flex:none;width:46px;height:46px;border-radius:14px;overflow:visible;
+  display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.7);box-shadow:0 3px 10px rgba(160,120,140,.13)}
+.cl-av img,.cl-av svg{border-radius:14px}
+.cl-av-group{background:linear-gradient(155deg,#ffe1ea,#e8ddff);color:#a87590;font-size:14px;font-weight:700}
+.cl-dot{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;line-height:17px;border-radius:9px;
+  background:#f4536f;color:#fff;font-size:9px;font-style:normal;font-weight:700;text-align:center;padding:0 4px}
+.cl-mid{flex:1;min-width:0}
+.cl-name{font-size:13px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:5px}
+.cl-last{font-size:11px;color:var(--sub);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-time{flex:none;font-size:10px;color:var(--sub);align-self:flex-start;padding-top:3px}
+/* 「发现」栏 */
+.dc-item{display:flex;align-items:center;gap:11px;padding:13px 4px;border-bottom:1px solid rgba(160,130,145,.12);cursor:pointer}
+.dc-item:active{background:rgba(255,255,255,.5)}
+.dc-item b{font-size:13px;color:var(--ink);flex:none;min-width:62px}
+.dc-sub{flex:1;min-width:0;font-size:10px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dc-arrow{font-size:18px;color:var(--sub);opacity:.6;line-height:1}
+.dc-ico{flex:none;width:26px;height:26px;border-radius:9px;position:relative}
+.dc-moments{background:linear-gradient(145deg,#ffd9e6,#e6ddff)}
+.dc-moments::after{content:'';position:absolute;inset:7px;border-radius:50%;border:1.5px solid rgba(255,255,255,.9)}
+.dc-groups{background:linear-gradient(145deg,#d9f0e4,#cfeeff)}
+.dc-groups::after{content:'';position:absolute;left:6px;top:8px;width:14px;height:9px;border-radius:5px;
+  background:rgba(255,255,255,.9);box-shadow:0 -5px 0 -3px rgba(255,255,255,.9)}
+.dc-phone{background:linear-gradient(145deg,#ffe8cf,#ffd9e6)}
+.dc-phone::after{content:'';position:absolute;inset:7px;border:1.5px solid rgba(255,255,255,.9);border-radius:50%}
+/* 「我」栏：一张像真的本人的名片 */
+.me-hero{position:relative;margin:2px 0 14px;border-radius:24px;padding:26px 16px 20px;overflow:hidden;
+  display:flex;align-items:flex-end;gap:12px;min-height:140px;
+  background:linear-gradient(150deg,#fff1f4 0%,#ffe4ec 42%,#f0e6ff 100%);
+  box-shadow:0 10px 26px rgba(180,130,155,.18)}
+.me-hero-glow{position:absolute;right:-30px;top:-55px;width:170px;height:170px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.85),rgba(255,255,255,0) 68%)}
+.me-hero-ring{position:absolute;left:-38px;bottom:-70px;width:180px;height:180px;border-radius:50%;
+  border:1.5px solid rgba(255,255,255,.7);box-shadow:0 0 0 22px rgba(255,255,255,.14)}
+.me-av{position:relative;flex:none;width:66px;height:66px;border-radius:22px;cursor:pointer;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.86);
+  border:3px solid rgba(255,255,255,.95);box-shadow:0 6px 18px rgba(170,120,145,.24)}
+.me-av img{width:100%;height:100%;object-fit:cover}
+.me-av-flower{position:relative;width:30px;height:30px}
+.me-av-flower::before,.me-av-flower::after{content:'';position:absolute;inset:0;border-radius:50%;
+  background:linear-gradient(150deg,#ffb6c9,#f3c8e8)}
+.me-av-flower::before{transform:translateX(-8px) scale(.8)}
+.me-av-flower::after{transform:translateX(8px) scale(.8)}
+.me-av-flower{background:linear-gradient(150deg,#ffc9d8,#e8d3ff);border-radius:50%;
+  box-shadow:inset 0 0 0 6px rgba(255,255,255,.65)}
+.me-hero-txt{position:relative;flex:1;min-width:0;padding-bottom:3px}
+.me-nick{font-size:19px;font-weight:800;color:#6b4b5c;letter-spacing:.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me-wxid{font-size:10px;color:#a58194;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me-qr-wrap{position:relative;flex:none;padding:5px;background:rgba(255,255,255,.82);border-radius:9px;margin-bottom:3px}
+.me-qr{width:38px;height:38px;display:grid;grid-template-columns:repeat(11,1fr);gap:0}
+.me-qr i{display:block;background:transparent}
+.me-qr i.on{background:#7d5f70}
+.me-sign{display:flex;align-items:center;gap:7px;margin:0 2px 13px;padding:9px 13px;border-radius:15px;
+  background:rgba(255,255,255,.72);font-size:11px;color:var(--sub);line-height:1.6;
+  box-shadow:0 3px 12px rgba(160,120,140,.09)}
+.me-sign span{font-size:13px;color:var(--accent);opacity:.8}
+.me-card{padding:13px 14px}
+.me-field{display:flex;align-items:center;gap:9px;margin-top:8px}
+.me-field>span{flex:none;width:48px;font-size:11px;color:var(--sub);font-weight:600}
+.me-field .inp{flex:1;min-width:0;padding:7px 10px;font-size:12px;border-radius:11px}
+.me-link{display:flex;align-items:center;justify-content:space-between;padding:11px 3px;
+  border-bottom:1px solid rgba(160,130,145,.12);font-size:12px;font-weight:600;color:var(--ink);cursor:pointer}
+.me-link:last-child{border-bottom:none}
+.me-link:active{opacity:.6}
+/* 暗色主题 */
+body.theme-dark .wx-tabbar{background:rgba(38,28,52,.9);border-top-color:rgba(255,255,255,.10)}
+body.theme-dark .me-hero{background:linear-gradient(150deg,#3a2a46,#4a3048 48%,#3a3358);box-shadow:0 10px 26px rgba(10,6,20,.34)}
+body.theme-dark .me-nick{color:var(--ink)}
+body.theme-dark .me-wxid{color:rgba(255,220,235,.72)}
+body.theme-dark .me-av{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4)}
+body.theme-dark .me-qr-wrap{background:rgba(255,255,255,.86)}
+body.theme-dark .me-sign{background:rgba(52,40,68,.8)}
+body.theme-dark .cl-row,body.theme-dark .dc-item,body.theme-dark .me-link{border-bottom-color:rgba(255,255,255,.10)}
+body.theme-dark .cl-av{background:rgba(255,255,255,.12)}
+body.theme-dark .cl-name{color:var(--ink)}
+body.theme-dark .cl-last,body.theme-dark .dc-sub{color:var(--sub)}
+
+/* ========== 批次22：独立「📞 电话」App（三 tab，像真手机一样） ========== */
+.phone-panel.off{display:none}
+#app-phone .app-body{padding:14px}
+.phone-tabbar{flex:none;display:flex;background:rgba(255,255,255,.9);border-top:1px solid rgba(160,130,145,.18);
+  padding:7px 6px 9px;gap:4px}
+.ph-tab{flex:1;border:none;background:transparent;border-radius:13px;padding:5px 2px 6px;
+  font-size:10px;font-weight:700;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+.ph-tab span{font-size:19px;line-height:1.15}
+.ph-tab.on{color:var(--accent);background:rgba(255,214,229,.5)}
+.ph-tab:active{transform:scale(.96)}
+#phoneDial .dial-num{font-size:27px;letter-spacing:4px;min-height:42px;line-height:42px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px}
+#phoneDial .dial-pad{grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;max-width:300px;margin-left:auto;margin-right:auto}
+#phoneDial .dial-pad button{font-size:22px;padding:13px 0;border-radius:18px;box-shadow:0 3px 10px rgba(160,120,140,.13)}
+#phoneDial .dial-actions{display:flex;gap:8px;margin-top:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+#phoneDial .dial-actions .btn{min-width:82px}
+#phoneDial .dial-cand{text-align:center;margin-top:14px;line-height:2}
+#phoneRecents .card,#phoneContacts .card{margin-bottom:10px}
+.ph-empty{text-align:center;padding:20px 8px;color:var(--sub);font-size:11px;line-height:1.9}
+body.theme-dark .phone-tabbar{background:rgba(38,28,52,.82);border-top-color:rgba(255,255,255,.10)}
+body.theme-dark .ph-tab.on{background:rgba(255,127,173,.18)}
+body.theme-dark .dial-pad button{background:rgba(255,255,255,.13);color:var(--ink)}
+body.theme-dark .dial-pad button:active{background:rgba(255,127,173,.28)}
+body.theme-dark .contact-tel{background:rgba(255,255,255,.10)}
+.pv-tel .btn.mini{font-size:11px;padding:5px 9px}
+.pv-tel .hint{flex:0 0 100%;text-align:center;font-size:10px}
+
+/* ========== 批次21：可自定义号码 ========== */
+.contact-tel{display:inline-block;font-size:10px;line-height:1.5;color:var(--sub);
+  background:rgba(255,255,255,.42);border:1px solid rgba(160,130,145,.18);
+  border-radius:7px;padding:1px 6px;margin:2px 0;cursor:pointer;letter-spacing:.4px}
+.contact-tel:active{background:rgba(255,255,255,.8);transform:scale(.97)}
+.pv-tel{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;
+  background:rgba(255,255,255,.86);border-radius:16px;padding:9px 11px;box-shadow:0 4px 16px rgba(90,60,80,.14)}
+.pv-tel-n{flex:0 0 100%;text-align:center;font-size:17px;font-weight:700;letter-spacing:1.5px;color:var(--ink);margin-bottom:2px}
+#portraitView .hint{color:var(--sub)}
+
+/* ========== 批次20：聊天子视图互斥兜底 ==========
+   就算以后新增视图忘了关别人，也只显示第一个亮着的，绝不上下叠成一屏 */
+#app-chat > :is(.chat-view,.contacts-view):not(.off) ~ :is(.chat-view,.contacts-view):not(.off){display:none}
+
+/* ========== 批次19：自由摆位（钉在格子里的卡） ========== */
+.fc-pin{position:absolute;top:3px;left:5px;font-size:10px;line-height:1;color:var(--accent);
+  opacity:.55;pointer-events:none;display:none;z-index:3}
+body.freeEdit .fc-pin{display:block}
+/* 真机全屏：网页自带的那层状态栏/三键是「模拟件」，浏览器工具栏去不掉；
+   把底部固定偏移按实际可视区算，别再让 dock 和三键挤成一坨 */
+body.realFull .statusbar{background:transparent}
+body.realFull .homebar{background:rgba(255,255,255,.82)}
+body.realFull .desk-dock{bottom:38px}
+body.realFull #deskFree{bottom:108px}
+body.realFull .free-drop-tip{bottom:30px}
+
 /* ========== 批次18：小游戏作弊模式（默认关，纯本地 0 请求） ========== */
 .cheat-bar{flex:none;margin:0 0 9px}
 .cheat-switch{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.82);
@@ -1255,7 +1442,7 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
           <div class="chat-head-role" onclick="toggleRolePicker()">
             <div class="head-avatar" id="chatAvatar"></div><span id="chatName"></span><span class="caret">▾</span>
           </div>
-          <div class="head-box right"><button class="back-btn" onclick="startCall(state.cur,false)" title="语音通话">📞</button><button class="back-btn" onclick="startCall(state.cur,true)" title="视频通话">📹</button><button class="back-btn" onclick="toggleChatSearch()" title="聊天内搜索">🔍</button><button class="back-btn" onclick="showContacts()">发现</button></div>
+          <div class="head-box right"><button class="back-btn" onclick="toggleChatSearch()" title="聊天内搜索">🔍</button><button class="back-btn" onclick="showContacts()">通讯录</button></div>
           <div id="rolePicker"></div>
         </div>
         <div id="chatSearchBar">
@@ -1275,6 +1462,8 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
             <button class="btn ghost chat-tab" onclick="panelTab('transfer')">💸 转账</button>
             <button class="btn ghost chat-tab" onclick="panelTab('gift')">🎁 送礼</button>
             <button class="btn ghost chat-tab" onclick="panelTab('share')">🔗 分享</button>
+            <button class="btn ghost chat-tab" onclick="panelCall(false)">📞 语音通话</button>
+            <button class="btn ghost chat-tab" onclick="panelCall(true)">📹 视频通话</button>
             <button class="btn ghost chat-tab" onclick="pokeRole()">💌 戳一下（让TA主动发）</button>
           </div>
           <!-- ★ 分享卡：只带链接 + 来源 + 你写的一句，不抓正文 -->
@@ -1344,7 +1533,7 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
       <div class="contacts-view off" id="contactsView">
         <div class="app-head">
           <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
-          <div class="app-title">联系人</div>
+          <div class="app-title">通讯录</div>
           <div class="head-box right"><button class="back-btn" onclick="showGroups()">👥 群聊</button><button class="back-btn" onclick="showMoments()">朋友圈</button></div>
         </div>
         <div class="app-body" id="contactList"></div>
@@ -1445,6 +1634,43 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
           <span class="hint" id="gcHint" style="margin:0;flex:1;min-width:130px"></span>
         </div>
       </div>
+      <!-- ============ 批次23：微信式四栏的三个新视图 ============ -->
+      <!-- 栏 1 的另一层：会话列表（点底部「微信」回到这里） -->
+      <div class="contacts-view off" id="chatListView">
+        <div class="app-head">
+          <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
+          <div class="app-title" id="clHeadTitle">微信</div>
+          <div class="head-box right"><button class="back-btn" onclick="toggleClSearch()" title="搜会话">🔍</button><button class="back-btn" onclick="toggleClPlus()" title="更多">＋</button></div>
+        </div>
+        <div class="app-body">
+          <div class="cl-login" id="clLogin"><span>🖥</span><span class="cl-lg">本机网页版已登录 · 仅模拟</span><button onclick="closeClLogin()">×</button></div>
+          <div class="cl-search" id="clSearch"><input class="inp" id="clSearchInput" placeholder="搜索会话…" oninput="renderChatList()"></div>
+          <div class="cl-plus" id="clPlus">
+            <button onclick="clPlusGo('group')">👥 发起群聊</button>
+            <button onclick="clPlusGo('phone')">📞 打电话</button>
+            <button onclick="clPlusGo('me')">♡ 我的资料</button>
+          </div>
+          <div id="chatListBody"></div>
+        </div>
+      </div>
+      <!-- 栏 3：发现 -->
+      <div class="contacts-view off" id="discoverView">
+        <div class="app-head">
+          <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
+          <div class="app-title">发现</div><div class="head-box right"></div>
+        </div>
+        <div class="app-body" id="discoverList"></div>
+      </div>
+      <!-- 栏 4：我 -->
+      <div class="contacts-view off" id="meView">
+        <div class="app-head">
+          <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
+          <div class="app-title">我</div><div class="head-box right"></div>
+        </div>
+        <div class="app-body" id="meBody"></div>
+      </div>
+      <!-- 底部四栏 -->
+      <div class="wx-tabbar" id="wxTabBar"></div>
     </div>
 
     <!-- ============ 8. 相册 ============ -->
@@ -1983,6 +2209,39 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
       </div>
     </div>
 
+    <!-- ============ 批次22：📞 电话（独立 App，最近通话 / 联系人 / 拨号盘） ============ -->
+    <div class="layer" id="app-phone">
+      <div class="app-head">
+        <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
+        <div class="app-title">电话</div><div class="head-box right"></div>
+      </div>
+      <div class="app-body" id="phoneBody">
+        <div class="phone-panel" id="phoneRecents">
+          <div class="card">
+            <h3>🕘 最近通话 <button class="btn ghost mini" style="float:right" onclick="clearCalls()">清空</button></h3>
+            <div id="callRecents"></div>
+          </div>
+          <div class="ph-empty">点一条重新拨过去 · 聊天头上的 📞 / 📹 也能打<br>通话记录只存在本机</div>
+        </div>
+        <div class="phone-panel off" id="phoneContacts">
+          <div id="phoneContactList"></div>
+        </div>
+        <div class="phone-panel off" id="phoneDial">
+          <div class="dial-num" id="dialNum">—</div>
+          <div class="dial-pad"><button onclick="dialKey('1')">1</button><button onclick="dialKey('2')">2</button><button onclick="dialKey('3')">3</button><button onclick="dialKey('4')">4</button><button onclick="dialKey('5')">5</button><button onclick="dialKey('6')">6</button><button onclick="dialKey('7')">7</button><button onclick="dialKey('8')">8</button><button onclick="dialKey('9')">9</button><button onclick="dialKey('*')">*</button><button onclick="dialKey('0')">0</button><button onclick="dialKey('#')">#</button></div>
+          <div class="dial-actions">
+            <button class="btn mini" onclick="dialCall(false)">📞 拨打</button>
+            <button class="btn ghost mini" onclick="dialCall(true)">📹 视频</button>
+            <button class="btn ghost mini" onclick="dialBack()">⌫ 退格</button>
+          </div>
+          <div class="hint" id="dialStatus" style="text-align:center;margin:9px 0 0">按完整号码拨打 · 最长 20 位</div>
+          <div class="dial-cand" id="dialCand"></div>
+          <div class="ph-empty">号码在「设置 → 角色」里可自己改<br>纯 UI 模拟 · 不拨真号 · 0 请求</div>
+        </div>
+      </div>
+      <div class="phone-tabbar" id="phoneTabs"></div>
+    </div>
+
     <div class="layer" id="app-settings">
       <div class="app-head">
         <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
@@ -2051,7 +2310,7 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
             · 自由栅格里，<b>勾过的小组件会变成能显示内容的大卡</b>，其余是图标卡；布局只记「顺序 + 尺寸 + dock」，随存读档导出导入，旧存档没这个字段就自动生成一份默认排法。<br>
             · <b>和一开始一样是左右滑动分页，一页只放一个手机屏</b>：点圆点或左右滑换页，不再往下无限滚。每页固定 12 列 × 10 行，卡片放不下就自动排到下一页。<br>
             · <b>改位置就跟手机一样：长按卡片 350ms 直接拖，松手即排好并存盘</b>，不用先进编辑态、不用点「完成」。<br>
-            · <b>拖到另一页</b>：拖到屏幕左右边缘感应带停半秒就自动翻页，松手落在那一页；拖到<b>底部圆点</b>上松手可直接丢到那一页；在最后一页往右边缘拖到底松手，会<b>自然多出一页</b>放它。拖动不会误触发普通左右滑换页。<br>
+            · <b>拖到另一页</b>：拖到屏幕左右边缘感应带停半秒就自动翻页，松手落在那一页；拖到<b>底部圆点</b>上松手可直接丢到那一页；在最后一页往右边缘拖到底松手，会<b>自然多出一页</b>放它。拖动不会误触发普通左右滑换页。<br>· <b>号码</b>：每个男主有自己的电话号码（初始 1、2…，可在「API 与角色 → 角色」里自己改）；桌面「📞 电话」里三 tab：最近通话 / 联系人 / 拨号盘，按完整号码拨打。<br>· <b>想放在哪就放哪</b>：把卡拖到<b>空白处</b>松手，它会吸附到最近格位并<b>钉在那里</b>，不再弹回原位；钉住的卡在「✎ 整理桌面」里有个 ⤒ 可取消固定、回到自动排。位置被占时会提示换空位。<br>
             · 默认排法是<b>疏落分组</b>：一张内容大卡当锚点，两三张小卡一组，组间留一行空白，行尾也故意不铺满——留白和图标一样重要。编辑态里「＋ 留白」可自己加空行，点虚线留白条能加高或删掉；‹ › 换页，卡片上的 ⇥ 能把这张移到下一页。<br>
             · 整理态里拖动换位、⤢ 改尺寸、‹ › 换页、⇥ 移到下一页、＋ 留白；点「完成」退出。<b>平时不用进整理态，点一下照样正常开 App</b>。
           </div>
@@ -2126,7 +2385,7 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
           <div class="hint" id="togetherHint" style="margin:6px 0">填了会出现「在一起 N 天」和「纪念日倒计」两个可选小组件，去「桌面小组件」里勾；留空就不显示天数。</div>
           <div class="row" style="margin-top:9px;flex-wrap:wrap;gap:8px">
             <button class="btn ghost mini" onclick="exportChatTxt()">⬇ 导出当前聊天 .txt</button>
-            <button class="btn ghost mini" onclick="openApp('chat');toggleChatSearch()">🔍 去聊天里搜</button>
+            <button class="btn ghost mini" onclick="openChatDirect();toggleChatSearch()">🔍 去聊天里搜</button>
           </div>
           <div class="hint" style="margin-top:9px">
             · <b>真有问题想问他</b>：接了 API 后，问句/求助会被识别出来，他会<b>按自己的人设、说话风格、口癖和你们的关系认真把问题答清楚</b>（可以比闲聊稍长），不再被压成「一两句」；人设、世界观、关于我、日期备注全都照常带着。<b>没接 API 做不到真解答</b>，本地只会按风格接住一句，不编答案。<br>
@@ -2322,6 +2581,9 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
           <div id="roleForm" style="display:none;margin-top:12px;border-top:1px dashed rgba(160,130,145,.3);padding-top:10px">
             <h3 id="roleFormTitle">新建角色</h3>
             <span class="label">名字</span><input class="inp" id="rfName" placeholder="角色名字">
+            <span class="label">★ 他的电话号码（初始自动给 1、2…；可自己改成生日、11 位、带 * #，最长 20 位）</span>
+            <input class="inp" id="rfTel" placeholder="1" maxlength="20" inputmode="text">
+            <div class="hint" style="margin:5px 0 2px">在拨号盘按<b>完整号码</b>打给他；号码只存在本机，不拨真号、不进提示词，他不会知道自己的号码。留空自动补下一个编号。</div>
             <span class="label">所属世界观（切换角色自动换世界）</span>
             <select class="inp" id="rfWorld"></select>
             <span class="label">头像 emoji（仅用于小点缀，不传图片时立绘由主题生成）</span><input class="inp" id="rfAvatar" placeholder="🌙">

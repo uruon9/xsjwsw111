@@ -27,6 +27,7 @@ const PORTRAIT_THEMES = [
 
 const ICONS = [
   {app:'chat',     emoji:'💬', name:'聊天',   bg:'#ffe1ea'},
+  {app:'phone',    emoji:'📞', name:'电话',   bg:'#d9f5e4'},
   {app:'photos',   emoji:'📷', name:'相册',   bg:'#dceeff'},
   {app:'notes',    emoji:'📝', name:'备忘录', bg:'#fff1c9'},
   {app:'music',    emoji:'🎵', name:'音乐',   bg:'#ece0ff'},
@@ -42,26 +43,25 @@ const ICONS = [
   {app:'novel',    emoji:'📖', name:'小说',   bg:'#e9e4ff'},
   {app:'us',       emoji:'💞', name:'我们的', bg:'#ffe0ea'},
   {app:'tarot',    emoji:'🔮', name:'塔罗',   bg:'#e8ddff'},
-  {app:'games',    emoji:'🎮', name:'小游戏', bg:'#e3f0ff'}
-];
+  {app:'games',    emoji:'🎮', name:'小游戏', bg:'#e3f0ff'}];
 /* ★ 桌面图标风格预设：一键换整套图案/底色/圆角，再叠加单格自定义 */
 const ICON_PRESETS = [
   {id:'macaron', name:'马卡龙（默认）', radius:20, emoji:{}, bg:{}},
   {id:'jelly',   name:'果冻圆', radius:31,
-   emoji:{chat:'🫧',photos:'🪞',notes:'✏️',music:'🎧',calendar:'🗓️',weather:'🌤️',todo:'🌱',calc:'➗',fortune:'🍀',timer:'⏳',bills:'🪙',settings:'🛠️',period:'🌺',novel:'📚',us:'💗',tarot:'🪄',games:'🕹️'},
+   emoji:{chat:'🫧',photos:'🪞',notes:'✏️',music:'🎧',calendar:'🗓️',weather:'🌤️',todo:'🌱',calc:'➗',fortune:'🍀',timer:'⏳',bills:'🪙',settings:'🛠️',period:'🌺',novel:'📚',us:'💗',tarot:'🪄',games:'🕹️',phone:'☎️'},
    bg:{chat:'#ffc9dc',photos:'#bfe3ff',notes:'#ffe6a8',music:'#dcc9ff',calendar:'#c6f0d3',weather:'#ffdcb4',
-       todo:'#cdf0c9',calc:'#ffd4c9',fortune:'#ffcfe8',timer:'#ffcdc4',bills:'#ffe6ad',settings:'#dedee4',period:'#ffc2d8',novel:'#d5caff',us:'#ffc0d8',tarot:'#e2d0ff',games:'#c5e4ff'}},
+       todo:'#cdf0c9',calc:'#ffd4c9',fortune:'#ffcfe8',timer:'#ffcdc4',bills:'#ffe6ad',settings:'#dedee4',period:'#ffc2d8',novel:'#d5caff',us:'#ffc0d8',tarot:'#e2d0ff',games:'#c5e4ff',phone:'#c8f0dc'}},
   {id:'kawaii',  name:'可爱小物', radius:22,
-   emoji:{chat:'🧸',photos:'🌷',notes:'🍮',music:'🎠',calendar:'🎀',weather:'☁️',todo:'🍒',calc:'🧁',fortune:'🌟',timer:'🍓',bills:'💰',settings:'🔮',period:'🌸',novel:'📔',us:'💌',tarot:'🃏',games:'🍬'},
+   emoji:{chat:'🧸',photos:'🌷',notes:'🍮',music:'🎠',calendar:'🎀',weather:'☁️',todo:'🍒',calc:'🧁',fortune:'🌟',timer:'🍓',bills:'💰',settings:'🔮',period:'🌸',novel:'📔',us:'💌',tarot:'🃏',games:'🍬',phone:'☎️'},
    bg:{chat:'#ffe0ea',photos:'#e6f0ff',notes:'#fff0d0',music:'#f0e2ff',calendar:'#e2f7e6',weather:'#fff0e0',
-       todo:'#e6f7dd',calc:'#ffeae4',fortune:'#ffe2f2',timer:'#ffe4e0',bills:'#fff2d6',settings:'#eeecf5',period:'#ffdce9',novel:'#e9e2ff',us:'#ffd7e7',tarot:'#efe4ff',games:'#e6f0ff'}},
+       todo:'#e6f7dd',calc:'#ffeae4',fortune:'#ffe2f2',timer:'#ffe4e0',bills:'#fff2d6',settings:'#eeecf5',period:'#ffdce9',novel:'#e9e2ff',us:'#ffd7e7',tarot:'#efe4ff',games:'#e6f0ff',phone:'#d9f5e4'}},
   {id:'minimal', name:'极简灰', radius:16,
-   emoji:{chat:'💬',photos:'▣',notes:'✎',music:'♪',calendar:'▦',weather:'☼',todo:'✓',calc:'×',fortune:'✧',timer:'◔',bills:'¥',settings:'⚙',period:'✿',novel:'▤',us:'♡',tarot:'✦',games:'✕'},
+   emoji:{chat:'💬',photos:'▣',notes:'✎',music:'♪',calendar:'▦',weather:'☼',todo:'✓',calc:'×',fortune:'✧',timer:'◔',bills:'¥',settings:'⚙',period:'✿',novel:'▤',us:'♡',tarot:'✦',games:'✕',phone:'☎'},
    bg:{}},  // bg 留空 = 统一低饱和底色，下面 bgOf 生成
   {id:'night',   name:'夜色', radius:20,
-   emoji:{chat:'🌙',photos:'✨',notes:'🖋️',music:'🌌',calendar:'🗓️',weather:'🌤️',todo:'✅',calc:'🧮',fortune:'🔮',timer:'🍅',bills:'🪙',settings:'⚙️',period:'🌸',novel:'📖',us:'💞',tarot:'🌠',games:'🎲'},
+   emoji:{chat:'🌙',photos:'✨',notes:'🖋️',music:'🌌',calendar:'🗓️',weather:'🌤️',todo:'✅',calc:'🧮',fortune:'🔮',timer:'🍅',bills:'🪙',settings:'⚙️',period:'🌸',novel:'📖',us:'💞',tarot:'🌠',games:'🎲',phone:'📞'},
    bg:{chat:'#4a3b58',photos:'#3c4c68',notes:'#5a4a42',music:'#453b68',calendar:'#3d5a50',weather:'#6b5040',
-       todo:'#405a48',calc:'#64434a',fortune:'#584166',timer:'#664544',bills:'#5c5240',settings:'#464450',period:'#5c3e50',novel:'#4a4468',us:'#5c3a4c',tarot:'#4d3f66',games:'#3c4a66'}}
+       todo:'#405a48',calc:'#64434a',fortune:'#584166',timer:'#664544',bills:'#5c5240',settings:'#464450',period:'#5c3e50',novel:'#4a4468',us:'#5c3a4c',tarot:'#4d3f66',games:'#3c4a66',phone:'#3a5a4c'}}
 ];
 function presetOf(){ return ICON_PRESETS.find(x=>x.id===state.iconPreset)||ICON_PRESETS[0]; }
 function presetBg(p, app){
@@ -572,7 +572,9 @@ const LS = {
   lastactive:'macaron_last_active', notice:'macaron_lock_notice',
   usage:'macaron_usage_log', usagecfg:'macaron_usage_cfg',
   calls:'macaron_calls', hisdiary:'macaron_his_diary', games:'macaron_games', desklayout:'macaron_desk_layout',
-  playlists:'macaron_playlists', freepage:'macaron_free_page', theme:'macaron_theme'
+  playlists:'macaron_playlists', freepage:'macaron_free_page', theme:'macaron_theme',
+  phonetab:'macaron_phone_tab',
+  me:'macaron_me', wxtab:'macaron_wx_tab', cllogin:'macaron_cl_login'
 };
 function load(k, fallback){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):fallback; }catch(e){ return fallback; } }
 function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -636,6 +638,9 @@ const state = {
   theme: load(LS.theme,''),                  // ★ 精致主题 id，'' = 原味马卡龙
   games: Object.assign({best:0, board:null, score:0, gobang:null, dice:{me:0,him:0},
     tab:'2048', gobangApi:false, recordApi:false}, load(LS.games,{})), // ★ 小游戏进度与开关
+  phoneTab: load(LS.phonetab,'recents'),   // ★ 电话 App 当前 tab（最近通话 / 联系人 / 拨号盘）
+  me: Object.assign({nickname:'',wxid:'',sign:'',region:'',intoCtx:false}, load(LS.me,{})), // ★「我」资料卡
+  wxTab: load(LS.wxtab,'wechat'),          // ★ 微信式四栏：微信 / 通讯录 / 发现 / 我
   appStack: [],                         // App 间返回历史（运行时，不落盘）
   chatStack: [],                        // 聊天子视图返回历史（运行时）
   pendingImgs:{},                   // 新建角色时暂存的头像/立绘文件（保存后写进 IndexedDB）
@@ -759,7 +764,7 @@ function openApp(name, record){
     if(state.appStack.length>12) state.appStack.shift();
     pushRecent(name);
   }
-  if(name==='chat'){ showChatView(); clearUnread(state.cur); renderChat(); setTimeout(checkProactive,900); }  // 从桌面/设置进入总是回到对话视图
+  if(name==='chat'){ showChatListView(); setTimeout(checkProactive,900); }  // ★ 从桌面/最近任务进入先到会话列表
   if(name==='photos') renderPhotos();
   if(name==='notes') renderNotes();
   if(name==='music') renderMusic();
@@ -776,6 +781,7 @@ function openApp(name, record){
   if(name==='tarot') renderTarot();
   if(name==='games') renderGames();
   if(name==='settings') renderSettings();
+  if(name==='phone') renderPhone();
 }
 /* ============================================================
    4b. ★ 安卓式底部三键导航：返回 / Home / 最近任务
@@ -809,13 +815,23 @@ function navBack(){
   if($('callView').classList.contains('on')){ hangupCall(); return; }
   if(closeOneOverlay()) return;
   const app=activeApp();
+  // ★ 真微信：从会话列表点进对话后，返回先回会话列表，再按一次才回桌面
+  if(app==='chat' && (curChatView()==='chat'||curChatView()==='groupchat')
+     && state.chatStack.includes('chatlist')){
+    state.chatStack=[]; showChatListView(); return;
+  }
   // 聊天有子视图：先按子视图栈一层层退，退到底才回对话，再退才离开 App
   if(app==='chat' && curChatView()!=='chat'){
+    // ★ 四栏页（会话列表 / 通讯录 / 发现 / 我）是平级顶层，返回直接回桌面，跟真手机一致
+    if(!state.chatStack.length && ['chatlist','contacts','discover','me'].includes(curChatView())){ goHome(); return; }
     const prev=state.chatStack.pop();
     if(prev==='groupchat'){ showGroupChat('',false); return; }
     if(prev==='groups')   { showGroups(false); return; }
     if(prev==='moments')  { showMoments(false); return; }
     if(prev==='contacts') { showContacts(false); return; }
+    if(prev==='chatlist') { showChatListView(); return; }   // ★ 从会话列表进的二级页，退回会话列表
+    if(prev==='discover') { setWxTab('discover'); return; }
+    if(prev==='me')       { setWxTab('me'); return; }
     showChatView(); return;
   }
   // App 间历史：从 A 跳到 B 后返回，会回到 A 而不是桌面
@@ -953,7 +969,8 @@ function renderIconCfg(hl){
 /* ★ 图案候选：内置 + 各预设 + 手工备选。注意图案是系统字体渲染的，
    同一字符在不同手机上长得不一样，所以多给几个备选方便换顺眼的那个 */
 const EXTRA_EMOJI = {
-  bills:['💰','🪙','💵','🧧','💳','🏦','¥','🐷']
+  bills:['💰','🪙','💵','🧧','💳','🏦','¥','🐷'],
+  phone:['☎️','📱','✆','♡']
 };
 function emojiChoices(app){
   const base=ICONS.find(i=>i.app===app);
@@ -2023,85 +2040,393 @@ function switchRole(id){
   showChatView(); clearUnread(state.cur); renderChat(); applyChatBackground(); updateImageCard();
   if($('ctxStatus')) renderCtxStatus();
 }
+/* ---------- ★ 聊天 App 子视图：统一入口，保证任意时刻只亮一个 ----------
+   以前每个 showXxx 各写一遍「把别人 off」，showGroups 漏了 contactsView，
+   于是从「联系人」点「👥 群聊」时两个视图在 flex 列里上下叠成一屏。
+   现在所有切换都走 setChatView：先全关，再移除目标的 off。 */
+const CHAT_VIEW_IDS=['chatView','chatListView','contactsView','discoverView','momentsView','groupsView','groupChatView','meView'];
+const CHAT_VIEW_NAMES={chatView:'chat',chatListView:'chatlist',contactsView:'contacts',
+  discoverView:'discover',momentsView:'moments',groupsView:'groups',groupChatView:'groupchat',meView:'me'};
 function curChatView(){
-  if(!$('groupChatView').classList.contains('off')) return 'groupchat';
-  if(!$('groupsView').classList.contains('off')) return 'groups';
-  if(!$('momentsView').classList.contains('off')) return 'moments';
-  if(!$('contactsView').classList.contains('off')) return 'contacts';
-  return 'chat';
+  const on=CHAT_VIEW_IDS.find(v=>{const e=$(v);return e&&!e.classList.contains('off');});
+  return on?(CHAT_VIEW_NAMES[on]||'chat'):'chat';
+}
+function setChatView(id,record){
+  if(CHAT_VIEW_IDS.indexOf(id)<0) id='chatView';
+  const from=curChatView(), to=CHAT_VIEW_NAMES[id];
+  if(record!==false && from!==to && to!=='chat') state.chatStack.push(from);
+  CHAT_VIEW_IDS.forEach(v=>{const e=$(v); if(e) e.classList.toggle('off',v!==id);});
+  // ★ 真微信：进具体对话/群会话后，底部四栏消失，输入栏直接落到底
+  $('app-chat').classList.toggle('in-conv', to==='chat'||to==='groupchat');
+  syncWxTab(to);                       // 任何路径进二级页，底部四栏都跟着高亮，不会乱
+  return from;
+}
+/* ★ 批次24：「我」资料卡的默认头像成品图（原创柔粉渐变 + 五瓣小花，内联 3KB，0 请求） */
+const ME_DEFAULT_AVATAR = 'data:image/jpeg;base64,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';
+/* ---------- ★ 批次23：微信式底部四栏 ----------
+   「微信」= 会话列表 + 对话两层：点桌面图标直接进当前角色的对话（沿用旧习惯），
+   点底部「微信」tab 回到会话列表，跟真微信一致。tab 是平级切换，不压返回栈、0 请求。 */
+const WX_TABS=[['wechat','💬','微信'],['contacts','👤','通讯录'],['discover','✦','发现'],['me','♡','我']];
+const WX_TAB_OF={chat:'wechat',chatlist:'wechat',groupchat:'wechat',contacts:'contacts',
+  discover:'discover',moments:'discover',groups:'discover',me:'me'};
+function syncWxTab(view){
+  const t=WX_TAB_OF[view]||'wechat';
+  state.wxTab=t; save(LS.wxtab,t);
+  const box=$('wxTabBar'); if(!box) return;
+  [...box.querySelectorAll('.wx-tab')].forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+}
+function renderWxTabs(){
+  const box=$('wxTabBar'); if(!box) return;
+  const unread=Object.values(state.unread||{}).reduce((a,b)=>a+b,0)
+    + (state.groups||[]).reduce((a,g)=>a+(g.unread||0),0);
+  box.innerHTML=WX_TABS.map(([k,e,n])=>`<button class="wx-tab ${k===state.wxTab?'on':''}" data-tab="${k}"
+    onclick="setWxTab('${k}')"><span class="wx-ico">${e}</span><span>${n}</span>${k==='wechat'&&unread>0?`<i class="wx-dot">${unread}</i>`:''}</button>`).join('');
+}
+function setWxTab(t){
+  if(!WX_TABS.some(x=>x[0]===t)) t='wechat';
+  state.chatStack=[];                       // 四栏是平级，切栏不叠返回栈
+  const map={wechat:'chatListView',contacts:'contactsView',discover:'discoverView',me:'meView'};
+  setChatView(map[t],false);
+  renderWxTabs();
+  if(t==='wechat') renderChatList();
+  if(t==='contacts') renderContacts();
+  if(t==='discover') renderDiscover();
+  if(t==='me') renderMe();
 }
 function showContacts(record){
-  const from=curChatView();
-  if(record!==false && from!=='contacts') state.chatStack.push(from);
-  $('chatView').classList.add('off'); $('momentsView').classList.add('off');
-  $('groupsView').classList.add('off'); $('groupChatView').classList.add('off');
-  $('contactsView').classList.remove('off'); renderContacts();
+  setChatView('contactsView',record);
+  renderContacts();
 }
 function showMoments(record){
-  const from=curChatView();
-  if(record!==false && from!=='moments') state.chatStack.push(from);
-  $('chatView').classList.add('off'); $('contactsView').classList.add('off');
-  $('groupsView').classList.add('off'); $('groupChatView').classList.add('off');
-  $('momentsView').classList.remove('off'); renderMoments();
+  setChatView('momentsView',record);
+  renderMoments();
   setTimeout(()=>checkMomentPosts(false), 1200);
 }
 function showChatView(){
-  $('contactsView').classList.add('off'); $('momentsView').classList.add('off');
-  $('groupsView').classList.add('off'); $('groupChatView').classList.add('off');
-  $('chatView').classList.remove('off');
+  setChatView('chatView',false);
   state.chatStack=[];
 }
+/* ★ 打开聊天 App / 点底部「微信」：先到会话列表，跟真微信一样 */
+function showChatListView(){
+  state.chatStack=[];
+  setChatView('chatListView',false);
+  renderChatList(); renderWxTabs();
+}
+/* ★ 通知、名片「发消息」、分享、全局搜索：直接落进某人的对话
+   fromList=true 时按返回会先回会话列表，不是直接回桌面 */
+function openChatDirect(rid, fromList){
+  if(activeApp()!=='chat') openApp('chat');   // 从电话名片/通知/分享跳过来也要先切到聊天 App
+  if(rid && (state.roles||[]).some(r=>r.id===rid)) switchRole(rid);
+  else showChatView();
+  state.chatStack = fromList ? ['chatlist'] : [];
+  clearUnread(state.cur); renderChat(); renderWxTabs();
+}
+function openGroupDirect(gid){
+  openApp('chat'); showGroupChat(gid,false);
+  state.chatStack=['chatlist']; renderWxTabs();
+}
 function showGroups(record){
-  const from=curChatView();
-  if(record!==false && from!=='groups') state.chatStack.push(from);
-  ['chatView','momentsView','groupChatView'].forEach(id=>$(id).classList.add('off'));
-  $('groupsView').classList.remove('off'); renderGroups();
+  setChatView('groupsView',record);
+  renderGroups();
 }
 function showGroupChat(gid, record){
   if(gid){ state.curGroup=gid; save(LS.curgroup,state.curGroup); }
   if(!groupOf(state.curGroup)){ showGroups(false); return; }
-  const from=curChatView();
-  if(record!==false && from!=='groupchat') state.chatStack.push(from);
-  ['chatView','contactsView','momentsView','groupsView'].forEach(id=>$(id).classList.add('off'));
-  $('groupChatView').classList.remove('off');
+  setChatView('groupChatView',record);
   clearGroupUnread(state.curGroup); renderGroupChat();
 }
-function sortedRoles(){ return state.roles.slice().sort((a,b)=>(!!b.pin)-(!!a.pin)); }
-function renderContacts(){
-  const pad = `<div class="card" style="margin-bottom:10px">
-    <h3>⌨️ 拨号盘（纯 UI，不拨真号）</h3>
-    <div class="dial-num" id="dialNum">${esc(dialNum)||'—'}</div>
-    <div class="dial-pad">${['1','2','3','4','5','6','7','8','9','*','0','#'].map(k=>
-      `<button onclick="dialKey('${k}')">${k}</button>`).join('')}</div>
-    <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:7px">
-      <button class="btn mini" onclick="dialCall(false)">📞 拨打</button>
-      <button class="btn ghost mini" onclick="dialCall(true)">📹 视频</button>
-      <button class="btn ghost mini" onclick="dialBack()">⌫ 退格</button>
-      <span class="hint" style="margin:0;flex:1;min-width:110px" id="dialStatus">按下面的编号拨给谁</span>
-    </div>
-    <div class="dial-cand">${sortedRoles().map((r,i)=>`${i+1} · ${esc(r.name)}`).join('　')}</div>
-  </div>`;
-  const recents = `<div class="card" style="margin-bottom:10px">
-    <h3>🕘 最近通话 <button class="btn ghost mini" style="float:right" onclick="clearCalls()">清空</button></h3>
-    <div id="callRecents"></div>
-  </div>`;
-  $('contactList').innerHTML = pad + recents + sortedRoles().map(r=>{
-    const list = chatsFor(r.id);
-    const lm = list.length ? list[list.length-1] : null;
-    const last = lm ? (lm.who==='me'?'我：':'') + msgDigest(lm) : (r.greeting||'还没有消息');
-    return `<div class="contact-row ${r.id===state.cur?'cur':''}" onclick="switchRole('${r.id}')">
-      <div class="contact-av" onclick="event.stopPropagation();showPortrait('${r.id}')">${avatarHTML(r,46)}</div>
-      <div class="contact-info">
-        <div class="contact-name">${esc(r.name)}${worldBadge(r)}${r.pin?'<span class="pin-tag">📌 置顶</span>':''}</div>
-        <div class="contact-last">${esc(last)}</div>
-      </div>
-      <button class="contact-call" title="语音通话" onclick="event.stopPropagation();startCall('${r.id}',false)">📞</button>
-      <button class="contact-call" title="视频通话" onclick="event.stopPropagation();startCall('${r.id}',true)">📹</button>
-      ${(state.unread[r.id]||0)>0?`<div class="contact-dot">${state.unread[r.id]}</div>`:''}
-      ${r.id===state.cur?'<div class="contact-badge">对话中</div>':''}
+/* ---------- 「微信」栏：会话列表（共用 state.chats / state.groupChats / 未读角标） ---------- */
+function renderChatList(){
+  const box=$('chatListBody'); if(!box) return;
+  const q=String(($('clSearchInput')&&$('clSearchInput').value)||'').trim().toLowerCase();
+  const unreadAll=Object.values(state.unread||{}).reduce((a,b)=>a+b,0)
+    + (state.groups||[]).reduce((a,g)=>a+(g.unread||0),0);
+  const head=$('clHeadTitle');
+  if(head) head.textContent='微信'+(unreadAll?'('+unreadAll+')':'');
+  let rows=sortedRoles().map(r=>{
+    const list=chatsFor(r.id), lm=list.length?list[list.length-1]:null;
+    const last=lm?(lm.who==='me'?'我：':'')+msgDigest(lm):(r.greeting||'还没有消息');
+    const t=lm?new Date(lm.t):null;
+    const un=state.unread[r.id]||0;
+    const time=t?(t.toDateString()===new Date().toDateString()
+      ? two(t.getHours())+':'+two(t.getMinutes())
+      : (t.getMonth()+1)+'/'+t.getDate()):'';
+    return `<div class="cl-row ${r.id===state.cur?'cur':''} ${r.pin?'pinned':''}" data-text="${esc((r.name||'')+' '+last).toLowerCase()}"
+      onclick="openListChat('${r.id}')">
+      <div class="cl-av">${avatarHTML(r,46)}${un?`<i class="cl-dot">${un}</i>`:''}</div>
+      <div class="cl-mid"><div class="cl-name">${esc(r.name)}${r.pin?'<span class="pin-tag">📌</span>':''}</div>
+        <div class="cl-last">${esc(last)}</div></div>
+      <div class="cl-time">${time}</div>
     </div>`;
-  }).join('') + '<div class="hint" style="text-align:center;margin-top:14px">点头像看立绘大图 · 📞/📹 打给他 · 右上「朋友圈」看动态 · 角色在设置里管理</div>';
+  });
+  const gr=(state.groups||[]).map(g=>{
+    const list=(state.groupChats||{})[g.id]||[], lm=list.length?list[list.length-1]:null;
+    const last=lm?((lm.who==='me'?'我：':'')+msgDigest(lm)):'还没有消息';
+    const un=g.unread||0;
+    return `<div class="cl-row" data-text="${esc((g.name||'')+' '+last).toLowerCase()}" onclick="openListGroup('${g.id}')">
+      <div class="cl-av cl-av-group"><span>群</span>${un?`<i class="cl-dot">${un}</i>`:''}</div>
+      <div class="cl-mid"><div class="cl-name">${esc(g.name)}</div><div class="cl-last">${esc(last)}</div></div>
+      <div class="cl-time">${g.mute?'<span class="cl-mute">✧</span>':''}</div>
+    </div>`;
+  });
+  const all=rows.concat(gr).filter(x=>!q || (x.match(/data-text="([^"]*)"/)||[,''])[1].includes(q));
+  box.innerHTML=all.join('') || '<div class="ph-empty">'+(q?'没有匹配的会话':'还没有会话')+'</div>';
+  renderWxTabs();   // 底栏「微信」的总未读角标跟着一起变
+}
+function toggleClSearch(){
+  const b=$('clSearch'); if(!b) return;
+  b.classList.toggle('on');
+  $('clPlus').classList.remove('on');
+  if(b.classList.contains('on')){ $('clSearchInput').value=''; $('clSearchInput').focus(); renderChatList(); }
+  else renderChatList();
+}
+function toggleClPlus(){
+  const b=$('clPlus'); if(!b) return;
+  b.classList.toggle('on');
+  $('clSearch').classList.remove('on');
+  $('clSearchInput').value=''; renderChatList();
+}
+function clPlusGo(k){
+  $('clPlus').classList.remove('on');
+  if(k==='group') showGroups();
+  if(k==='phone'){ openApp('phone'); setPhoneTab('contacts'); }
+  if(k==='me') setWxTab('me');
+}
+function closeClLogin(){
+  const el=$('clLogin'); if(el) el.classList.add('off');
+  save(LS.cllogin,true);
+}
+function applyClLogin(){
+  const el=$('clLogin'); if(el) el.classList.toggle('off', load(LS.cllogin,false)===true);
+}
+function openListChat(id){ openChatDirect(id,true); }
+function openListGroup(gid){ showGroupChat(gid,false); state.chatStack=['chatlist']; renderWxTabs(); }
+
+/* ---------- 「发现」栏：只是入口，不复制功能、不占桌面图标 ---------- */
+/* ★ 语音/视频通话收进「＋」面板，头部不再挤一排按钮 */
+function panelCall(video){ closeChatPanel(); startCall(state.cur,!!video); }
+function renderDiscover(){
+  const box=$('discoverList'); if(!box) return;
+  box.innerHTML=`
+    <div class="dc-item" onclick="showMoments()"><span class="dc-ico dc-moments"></span><b>朋友圈</b><span class="dc-sub">发动态 · 看他点赞评论</span><span class="dc-arrow">›</span></div>
+    <div class="dc-item" onclick="openApp('phone')"><span class="dc-ico dc-phone"></span><b>打电话</b><span class="dc-sub">最近通话 · 联系人 · 拨号盘</span><span class="dc-arrow">›</span></div>
+    <div class="dc-item" onclick="meJump('theme')"><span class="dc-ico dc-theme"></span><b>主题与壁纸</b><span class="dc-sub">8 套风格包 · 整套换肤</span><span class="dc-arrow">›</span></div>
+    <div class="hint" style="text-align:center;margin-top:18px;line-height:1.9">这些都在聊天和电话里，不占桌面图标<br>朋友圈、群聊仍是原来的功能，只换了入口</div>`;
+}
+
+/* ---------- 「我」栏：模拟我自己的资料卡（做得像真的，纯本机 0 请求） ---------- */
+const ME_DEFAULT_SIGN='今天也要被好好喜欢。';
+function meNick(){ return String((state.me||{}).nickname||'').trim() || state.myName || '我'; }
+function meWxid(){ return String((state.me||{}).wxid||'').trim(); }
+function meSign(){ return String((state.me||{}).sign||'').trim() || ME_DEFAULT_SIGN; }
+function meAvatarUrl(){ return state.images['myavatar']||''; }
+function meAvatarHTML(){
+  const u=meAvatarUrl();
+  return `<img src="${esc(u||ME_DEFAULT_AVATAR)}" alt="">`;
+}
+/* 装饰用伪二维码：纯 CSS 点阵，不编码任何真实数据、不联网、不扫码 */
+function meQrHTML(){
+  let cells='';
+  for(let i=0;i<121;i++){
+    const x=i%11,y=Math.floor(i/11);
+    const corner=(x<3&&y<3)||(x>7&&y<3)||(x<3&&y>7);
+    const on=corner ? ((x+y)%2===0||x===1||y===1) : ((x*7+y*11+(x*y)%5)%3!==0);
+    cells+=`<i class="${on?'on':''}"></i>`;
+  }
+  return `<div class="me-qr">${cells}</div>`;
+}
+function renderMe(){
+  const box=$('meBody'); if(!box) return;
+  const me=state.me||{};
+  box.innerHTML=`
+    <div class="me-hero">
+      <div class="me-hero-glow"></div><div class="me-hero-ring"></div>
+      <div class="me-av" onclick="$('meAvatarFile').click()" title="点一下换我的头像">${meAvatarHTML()}</div>
+      <div class="me-hero-txt"><div class="me-nick">${esc(meNick())}</div>
+        <div class="me-wxid">${meWxid()?'微信号：'+esc(meWxid()):'还没填微信号'}</div></div>
+      <div class="me-qr-wrap" title="装饰用，不含真实数据">${meQrHTML()}</div>
+    </div>
+    <div class="me-sign"><span>✎</span>${esc(meSign())}</div>
+    <div class="card me-card">
+      <h3>✦ 我的资料 <span class="hint" style="margin:0;font-weight:400">只存在这台手机</span></h3>
+      <div class="me-field"><span>昵称</span><input class="inp" id="meNickname" maxlength="16" value="${esc(me.nickname||'')}" placeholder="他想怎么叫你" oninput="saveMeField('nickname',this.value)"></div>
+      <div class="me-field"><span>微信号</span><input class="inp" id="meWxid" maxlength="24" value="${esc(me.wxid||'')}" placeholder="比如：milk_1999" oninput="saveMeField('wxid',this.value)"></div>
+      <div class="me-field"><span>签名</span><input class="inp" id="meSign" maxlength="40" value="${esc(me.sign||'')}" placeholder="${ME_DEFAULT_SIGN}" oninput="saveMeField('sign',this.value)"></div>
+      <div class="me-field"><span>地区</span><input class="inp" id="meRegion" maxlength="20" value="${esc(me.region||'')}" placeholder="比如：湖北 荆州" oninput="saveMeField('region',this.value)"></div>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:7px;align-items:center">
+        <label class="btn ghost mini" for="meAvatarFile">🖼 换我的头像</label>
+        <input type="file" id="meAvatarFile" accept="image/*" class="hidden-file" onchange="pickMeAvatar(this)" oncancel="onFileCancel()">
+        <button class="btn ghost mini" onclick="removeMeAvatar()">恢复默认</button>
+        <span class="hint" id="meStatus" style="margin:0">${esc(me.region||'')?'地区：'+esc(me.region):'点上方头像也能换图'}</span>
+      </div>
+      <label class="save-check" style="margin-top:10px"><input type="checkbox" id="meIntoCtx" ${me.intoCtx?'checked':''} onchange="toggleMeCtx(this.checked)">
+        ★ 让他用这里的昵称/签名叫我（默认关）</label>
+      <div class="hint" style="line-height:1.8">默认<b>完全不进提示词</b>，只是手机里那张名片；开了才把昵称和签名并进已有的「关于我」上下文，<b>不多发一次请求</b>，也不会替你改设置里那个全局称呼。</div>
+    </div>
+    <div class="card me-card">
+      <h3>✧ 常用</h3>
+      <div class="me-link" onclick="meJump('theme')"><span>✿ 主题与壁纸</span><span class="dc-arrow">›</span></div>
+      <div class="me-link" onclick="meJump('settings')"><span>⚙ 设置</span><span class="dc-arrow">›</span></div>
+      <div class="me-link" onclick="meJump('usage')"><span>▤ 用量看板</span><span class="dc-arrow">›</span></div>
+      <div class="me-link" onclick="meJump('save')"><span>⇩ 存读档</span><span class="dc-arrow">›</span></div>
+      <div class="me-link" onclick="meJump('about')"><span>☁ 关于本机</span><span class="dc-arrow">›</span></div>
+    </div>
+    <div class="hint" style="text-align:center;line-height:1.9;margin:6px 0 14px">头像、昵称、微信号、签名、地区都是本机数据<br>随存读档导出导入 · 不上传 · 0 请求</div>`;
+}
+function saveMeField(k,v){
+  state.me=state.me||{}; state.me[k]=String(v||'').slice(0,40);
+  save(LS.me,state.me);
+  const el=$('meStatus'); if(el) el.textContent='已保存 ✓';
+  if(k==='nickname'||k==='wxid'||k==='sign') renderMeHeroOnly();
+}
+/* 打字时不重画整个卡片（会丢焦点），只更新头图和签名 */
+function renderMeHeroOnly(){
+  const a=document.querySelector('#meBody .me-nick'), b=document.querySelector('#meBody .me-wxid'), c=document.querySelector('#meBody .me-sign');
+  if(a) a.textContent=meNick();
+  if(b) b.textContent=meWxid()?'微信号：'+meWxid():'还没填微信号';
+  if(c) c.innerHTML='<span>✎</span>'+esc(meSign());
+}
+function toggleMeCtx(on){
+  state.me=state.me||{}; state.me.intoCtx=!!on; save(LS.me,state.me);
+  const el=$('meStatus'); if(el) el.textContent=on?'已开 · 昵称和签名会并进「关于我」':'已关 · 资料卡不进提示词';
+}
+function pickMeAvatar(input){
+  const f=(input.files||[])[0]; input.value='';
+  if(!f){ return; }
+  const old=state.images['myavatar'];
+  if(old) URL.revokeObjectURL(old);
+  state.images['myavatar']=URL.createObjectURL(f);
+  imgPut({key:'myavatar',blob:f}).catch(()=>{});
+  const av=document.querySelector('#meBody .me-av'); if(av) av.innerHTML=meAvatarHTML();
+  const el=$('meStatus'); if(el) el.textContent='头像换好啦 ✦';
+}
+function removeMeAvatar(){
+  const old=state.images['myavatar'];
+  if(old){ URL.revokeObjectURL(old); delete state.images['myavatar']; }
+  imgDel('myavatar').catch(()=>{});
+  const av=document.querySelector('#meBody .me-av'); if(av) av.innerHTML=meAvatarHTML();
+  const el=$('meStatus'); if(el) el.textContent='已恢复默认头像';
+}
+function meJump(where){
+  openApp('settings');
+  const kw={theme:'主题',settings:'',usage:'用量看板',save:'存读档',about:'关于'}[where]||'';
+  if(where==='about'){ setSetTab('about'); return; }
+  if(where==='settings'){ setSetTab('all'); return; }
+  if(where==='theme') setSetTab('look',true);
+  if(where==='usage'||where==='save') setSetTab('data',true);
+  if(kw) gotoSetTitle(kw);
+}
+
+
+/* ========== 批次21：每个男主一个可自定义号码 ==========
+   初始按联系人顺序给 1、2、3…，之后随便改成生日 / 11 位 / 带 * # 都行。
+   纯本机字符串，不拨真号、不进提示词、0 请求，随 LS.roles 一起导出导入。 */
+const TEL_MAX=20;
+function telOf(r){ return r && r.tel!=null ? String(r.tel).trim() : ''; }
+function cleanTel(v){ return String(v==null?'':v).replace(/[^0-9*#]/g,'').slice(0,TEL_MAX); }
+function usedTels(exceptId){ return state.roles.filter(r=>r.id!==exceptId).map(telOf).filter(Boolean); }
+function nextTelNum(){
+  const used=new Set(usedTels()); let n=1;
+  while(used.has(String(n))) n++;
+  return String(n);
+}
+/* 老存档 / 导入的存档里没有 tel 字段：按顺序补最小未用编号，不会一升级就拨不通 */
+function normalizeRoleTels(saveToo){
+  let changed=false; const seen=new Set();
+  (state.roles||[]).forEach(r=>{
+    if(!r) return;
+    let t=cleanTel(r.tel);
+    if(!t||seen.has(t)){ let n=1; while(seen.has(String(n))||usedTels().includes(String(n))) n++; t=String(n); }
+    seen.add(t);
+    if(r.tel!==t){ r.tel=t; changed=true; }
+  });
+  if(changed&&saveToo) save(LS.roles,state.roles);
+  return changed;
+}
+/* 把号码填进拨号盘（联系人/名片点号码时用，不直接拨，跟真手机一样） */
+function dialFill(num){
+  dialNum=cleanTel(num);
+  setPhoneTab('dial');            // 先切 tab，再开 App，打开就是拨号盘那一屏
+  openApp('phone');
+  renderDialNum();
+  setTextStatus('dialStatus','已填好号码，点「📞 拨打」或「📹 视频」',false);
+}
+function copyTel(id){
+  const r=state.roles.find(x=>x.id===id), t=r?telOf(r):'';
+  if(!t) return;
+  const ok=()=>{ const el=$('pvTelHint'); if(el) el.textContent='号码已复制 ✦'; };
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok).catch(ok);
+  else{
+    const ta=document.createElement('textarea'); ta.value=t; document.body.appendChild(ta);
+    ta.select(); try{ document.execCommand('copy'); }catch(e){} ta.remove(); ok();
+  }
+}
+/* 按完整号码找人：不再按 1~N 序号，号码就是号码 */
+function roleByTel(num){
+  const t=cleanTel(num); if(!t) return null;
+  return state.roles.find(r=>telOf(r)===t) || null;
+}
+
+function sortedRoles(){ return state.roles.slice().sort((a,b)=>(!!b.pin)-(!!a.pin)); }
+/* 联系人行：聊天「发现」与电话「联系人」共用同一份角色数据，不复制 */
+function contactRowHTML(r, mode){
+  const list = chatsFor(r.id);
+  const lm = list.length ? list[list.length-1] : null;
+  const last = lm ? (lm.who==='me'?'我：':'') + msgDigest(lm) : (r.greeting||'还没有消息');
+  const tap = mode==='phone' ? `showPortrait('${r.id}')` : `switchRole('${r.id}')`;
+  return `<div class="contact-row ${r.id===state.cur?'cur':''}" onclick="${tap}">
+    <div class="contact-av" onclick="event.stopPropagation();showPortrait('${r.id}')">${avatarHTML(r,46)}</div>
+    <div class="contact-info">
+      <div class="contact-name">${esc(r.name)}${worldBadge(r)}${r.pin?'<span class="pin-tag">📌 置顶</span>':''}</div>
+      <div class="contact-tel" title="点一下把号码填进拨号盘" onclick="event.stopPropagation();dialFill('${esc(telOf(r))}')">☎ ${esc(telOf(r))}</div>
+      <div class="contact-last">${esc(last)}</div>
+    </div>
+    <button class="contact-call" title="语音通话" onclick="event.stopPropagation();startCall('${r.id}',false)">📞</button>
+    <button class="contact-call" title="视频通话" onclick="event.stopPropagation();startCall('${r.id}',true)">📹</button>
+    ${(state.unread[r.id]||0)>0?`<div class="contact-dot">${state.unread[r.id]}</div>`:''}
+    ${r.id===state.cur?'<div class="contact-badge">对话中</div>':''}
+  </div>`;
+}
+function renderContacts(){
+  const box=$('contactList'); if(!box) return;
+  const entries = `<div class="wx-entries">
+    <div class="wx-entry" onclick="showGroups()"><span class="we-ico we-group">👥</span><b>群聊</b>
+      <span class="we-sub">${(state.groups||[]).length?(state.groups||[]).length+' 个群':'拉个群，让他们依次回一句'}</span><span class="dc-arrow">›</span></div>
+    <div class="wx-entry" onclick="clPlusGo('phone')"><span class="we-ico we-phone">📞</span><b>打电话</b>
+      <span class="we-sub">最近通话 · 联系人 · 拨号盘</span><span class="dc-arrow">›</span></div>
+  </div><div class="cl-section">我的联系人</div>`;
+  box.innerHTML = entries + sortedRoles().map(r=>contactRowHTML(r,'chat')).join('')
+    + '<div class="hint" style="text-align:center;margin-top:14px">点头像看立绘 · 📞/📹 打给他 · 群聊在上面的功能行 · 拨号盘在桌面的「📞 电话」里</div>';
+}
+
+/* ========== 批次22：独立「📞 电话」App ==========
+   三 tab 跟真手机一样：最近通话 / 联系人 / 拨号盘。tab 本身不压返回栈、不联网。
+   与聊天共用 state.roles / state.calls / state.chats，只换一屏入口，不复制数据。 */
+const PHONE_TABS=[['recents','🕘','最近通话'],['contacts','👤','联系人'],['dial','⌨️','拨号盘']];
+function setPhoneTab(t){
+  if(!PHONE_TABS.some(x=>x[0]===t)) t='recents';
+  state.phoneTab=t; save(LS.phonetab,t);
+  renderPhone();
+}
+function renderPhone(){
+  const t=PHONE_TABS.some(x=>x[0]===state.phoneTab)?state.phoneTab:'recents';
+  [['phoneRecents','recents'],['phoneContacts','contacts'],['phoneDial','dial']].forEach(([id,k])=>{
+    const el=$(id); if(el) el.classList.toggle('off',k!==t);
+  });
+  const tabs=$('phoneTabs');
+  if(tabs) tabs.innerHTML=PHONE_TABS.map(([k,e,n])=>
+    `<button class="ph-tab ${k===t?'on':''}" onclick="setPhoneTab('${k}')"><span>${e}</span>${n}</button>`).join('');
   renderCallRecents();
+  const cl=$('phoneContactList');
+  if(cl) cl.innerHTML=sortedRoles().map(r=>contactRowHTML(r,'phone')).join('')
+    + '<div class="hint" style="text-align:center;margin-top:14px">点一行看名片 · 点号码跳到拨号盘 · 📞/📹 直接打</div>';
+  renderDialNum();
+}
+function phoneMsgTo(id){ closePortrait(); openChatDirect(id); }
+function phoneCallFromPortrait(id, video){ closePortrait(); startCall(id, video); }
+function renderDialCand(){
+  const el=$('dialCand'); if(!el) return;
+  el.innerHTML=sortedRoles().map(r=>`${esc(telOf(r))} · ${esc(r.name)}`).join('　');
 }
 function renderCallRecents(){
   const box=$('callRecents'); if(!box) return;
@@ -2111,30 +2436,41 @@ function renderCallRecents(){
     return `<div class="rec-item" onclick="startCall('${esc(c.rid)}',${!!c.video})">
       <span>${c.video?'📹':'📞'}</span><span class="ri-t">${esc(c.name||'他')} · ${fmtDur(c.dur||0)}</span>
       <span class="hint" style="margin:0">${two(d.getMonth()+1)}/${two(d.getDate())} ${two(d.getHours())}:${two(d.getMinutes())}</span></div>`;
-  }).join('') : '<div class="hint">还没有通话，去聊天头点 📞 / 📹，或用上面拨号盘</div>';
+  }).join('') : '<div class="hint">还没有通话，去聊天头点 📞 / 📹，或切到「⌨️ 拨号盘」打给他</div>';
 }
 function clearCalls(){
   if(!confirm('清空最近通话？（已经落在聊天里的通话气泡不会删）')) return;
   state.calls=[]; save(LS.calls,state.calls); renderCallRecents();
 }
 function dialKey(k){
-  if(dialNum.length>=8) return;
+  if(dialNum.length>=TEL_MAX) return;
   dialNum+=k; renderDialNum();
 }
 function dialBack(){ dialNum=dialNum.slice(0,-1); renderDialNum(); }
 function renderDialNum(){
   const el=$('dialNum'); if(el) el.textContent=dialNum||'—';
+  renderDialCand();
 }
 function dialCall(video){
-  const n=parseInt(dialNum,10), roles=sortedRoles();
-  if(!dialNum){ setTextStatus('dialStatus','先按一个编号',true); return; }
-  if(!/^\d+$/.test(dialNum) || !n || n>roles.length){ setTextStatus('dialStatus','没有这个联系人，按下面的编号拨',true); return; }
-  const r=roles[n-1]; dialNum=''; renderDialNum();
+  if(!dialNum){ setTextStatus('dialStatus','先按号码，或点联系人那行号码',true); return; }
+  const r=roleByTel(dialNum);
+  if(!r){ setTextStatus('dialStatus','没有这个号码的联系人',true); return; }
+  dialNum=''; renderDialNum();
   startCall(r.id,video);
 }
 function showPortrait(id){
   const r=state.roles.find(x=>x.id===id); if(!r) return;
-  $('pvContent').innerHTML = portraitHTML(r,200);
+  const t=telOf(r);
+  $('pvContent').innerHTML = portraitHTML(r,200) + `
+    <div class="pv-tel">
+      <span class="pv-tel-n">☎ ${esc(t)}</span>
+      <button class="btn mini" onclick="event.stopPropagation();phoneCallFromPortrait('${r.id}',false)">📞 语音</button>
+      <button class="btn mini" onclick="event.stopPropagation();phoneCallFromPortrait('${r.id}',true)">📹 视频</button>
+      <button class="btn ghost mini" onclick="event.stopPropagation();phoneMsgTo('${r.id}')">💬 发消息</button>
+      <button class="btn ghost mini" onclick="event.stopPropagation();dialFill('${esc(t)}')">填到拨号盘</button>
+      <button class="btn ghost mini" onclick="event.stopPropagation();copyTel('${r.id}')">复制</button>
+      <div class="hint" id="pvTelHint" style="margin:4px 0 0">号码可以自己在「设置 → 角色」里改</div>
+    </div>`;
   $('pvName').textContent = r.name;
   $('portraitView').classList.add('on');
 }
@@ -2335,8 +2671,17 @@ function imageToDataUrl(blobUrl){
 /* ★ 长期记忆：你写下的关于自己的设定，每轮都带给模型（不是人脸识别） */
 function memoryContext(){
   const m=String(state.memory||'').trim(), n=String(state.myName||'').trim();
-  return (n ? '。她叫「'+n+'」，可以自然这样称呼她' : '')
+  let x=(n ? '。她叫「'+n+'」，可以自然这样称呼她' : '')
        + (m ? '。关于她的长期设定（请一直记得，但别突然背诵）：'+m.slice(0,300) : '');
+  // ★ 「我」资料卡的小开关：默认关，开了才把昵称/签名并进已有的「关于我」上下文，不多发一次请求
+  const me=state.me||{};
+  if(me.intoCtx){
+    const nick=String(me.nickname||'').trim();
+    if(nick && nick!==n) x+='。她的昵称是「'+nick.slice(0,20)+'」，可以这样叫她';
+    const sign=String(me.sign||'').trim();
+    if(sign) x+='。她的个性签名写着「'+sign.slice(0,40)+'」（别突然念出来）';
+  }
+  return x;
 }
 /* ★ 按世界观的称呼规则：可选。不填 → 返回空串，system 与以前完全一样（全局名字）
    填了 → 只对绑定这套世界且本轮会注入的角色/场景生效，明确优先于全局主称呼 */
@@ -3234,7 +3579,7 @@ function toggleNovelTell(){
 /* 点一下把一句带书名章节的话放进输入框，不自动发、不多一次请求 */
 function chatAboutNovel(){
   const c=curChapter();
-  openApp('chat');
+  openChatDirect();
   if(c){
     $('chatInput').value='我刚读到《'+c.name+'》第 '+(c.at+1)+' 章「'+c.chap.title+'」，想跟你说说这段';
     syncChatFoot(); $('chatInput').focus();
@@ -3831,7 +4176,7 @@ const imgAll = ()  => imgTx('readonly',  st=>st.getAll());
 
 // kind: 'wallpaper' | 'chatbg'（全局） | 'avatar' | 'portrait' | 'rolebg'（按角色 id）
 function imgKey(kind, roleId){
-  return (kind==='chatbg'||kind==='wallpaper') ? kind : kind+'_'+(roleId||curRole().id);
+  return (kind==='chatbg'||kind==='wallpaper'||kind==='myavatar') ? kind : kind+'_'+(roleId||curRole().id);
 }
 function imgUrl(kind, r){ return state.images[imgKey(kind, r && r.id)] || ''; }
 function setImgStatus(msg, warn){
@@ -4235,6 +4580,7 @@ function openRoleForm(id){
   const r = id ? state.roles.find(x=>x.id===id) : null;
   $('roleFormTitle').textContent = r?'编辑角色':'新建角色';
   $('rfName').value = r?r.name:'';
+  $('rfTel').value = r ? telOf(r) : nextTelNum();
   $('rfAvatar').value = r?(r.avatar||''):'🌙';
   $('rfWorld').value = r ? (r.world||'') : (state.worlds.length?state.worlds[state.roles.length%state.worlds.length].id:'');
   showWealthDesc();
@@ -4268,8 +4614,11 @@ function cancelRoleForm(){
 }
 function saveRoleForm(){
   const name = $('rfName').value.trim(); if(!name){ alert('请填角色名字'); return; }
+  const tel = cleanTel($('rfTel').value) || nextTelNum();
+  const clash = state.roles.find(x=>x.id!==state.roleEdit && telOf(x)===tel);
+  if(clash){ alert('号码「'+tel+'」已经是 '+(clash.name||'别人')+' 的了，换一个吧'); return; }
   const data = {
-    name, avatar:$('rfAvatar').value.trim()||'🌙', world:$('rfWorld').value,
+    name, tel, avatar:$('rfAvatar').value.trim()||'🌙', world:$('rfWorld').value,
     persona:$('rfPersona').value.trim(), wealth:$('rfWealth').value.trim(), greeting:$('rfGreeting').value.trim(),
     theme:$('rfTheme').value, voice:$('rfVoice').value,
     catchphrase:$('rfCatch').value.trim(), bubble:state.roleBubble, pin:$('rfPin').checked
@@ -4286,7 +4635,7 @@ function saveRoleForm(){
   commitPendingImgs(targetId).then(()=>{
     refreshImagesUI(); renderRfThumbs();
   });
-  renderRoleList(); renderChatHead(); renderThemePreview();
+  renderRoleList(); renderChatHead(); renderThemePreview(); renderDialCand();
 }
 function deleteRole(id){
   if(state.roles.length<=1){ alert('至少保留一个角色哦'); return; }
@@ -4384,7 +4733,8 @@ async function exportSave(){
       [LS.tarotlog]:state.tarotLog,
       [LS.calls]:state.calls, [LS.hisdiary]:state.hisDiary, [LS.games]:state.games,
       [LS.desklayout]:state.deskLayout, [LS.playlists]:state.playlists, [LS.freepage]:state.freePage,
-      [LS.theme]:state.theme
+      [LS.theme]:state.theme, [LS.me]:state.me, [LS.wxtab]:state.wxTab, [LS.phonetab]:state.phoneTab,
+      [LS.cllogin]:load(LS.cllogin,false)
     };
     Object.keys(snap).forEach(k=>{ if(!(k in pack.ls)) pack.ls[k]=JSON.stringify(snap[k]); });
     if(!includeApi) delete pack.ls[LS.api];   // 不勾就完全不带 Key，也不删新设备已有配置
@@ -6183,7 +6533,7 @@ function renderDeviceInfo(){
 }
 function shareDeviceInfo(){
   const txt='[分享 关于本机] '+deviceLines().join('；');
-  openApp('chat');
+  openChatDirect();
   $('chatInput').value=txt; syncChatFoot();
   $('chatInput').focus();
   setSaveStatus('已把本机状态填进输入框，点发送他才按人设接一句（不多发请求）');
@@ -6227,7 +6577,7 @@ function makeNotice(){
 }
 function openNoticeChat(){
   if(state.opts.lockNotice!==false && state.notice){
-    unlock(); setTimeout(()=>{ openApp('chat'); showChatView(); clearUnread(state.cur); },260);
+    unlock(); setTimeout(()=>{ openChatDirect(); },260);
   }else{
     unlock(); setTimeout(()=>openApp('calendar'),260);
   }
@@ -7367,7 +7717,7 @@ function drawTruth(kind){
 const FREE_DOCK_DEFAULT = ['chat','photos','music','settings'];
 const FREE_SIZES = [[1,1],[2,1],[2,2]];   // 小卡 / 横卡 / 大卡
 const FREE_ROWS = 10;                       // ★ 每页固定 10 行，刚好一屏，放不下自动去下一页
-const BUILD_TAG = 'v18 · 游戏作弊';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
+const BUILD_TAG = 'v24 · 微信更像';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
 function freeCardKey(kind,id){ return kind+':'+id; }
 function freeAppList(){ return iconCfg().filter(i=>!(i.app==='weather'&&state.wx.hidden)); }
 function freeWdgList(){ return (state.widgets||[]).slice(0,3).filter(id=>WIDGETS.some(w=>w.id===id)); }
@@ -7384,7 +7734,11 @@ function normFreeLayout(raw){
     if(!valid.has(o.key)||seen.has(o.key)) return;
     const w=[1,2].includes(+o.w)?+o.w:1, h=[1,2].includes(+o.h)?+o.h:1;
     if(w===1&&h===2) return;                 // 不支持的竖长卡，回退小卡
-    order.push({key:o.key,w,h}); seen.add(o.key);
+    const item={key:o.key,w,h};
+    // ★ 自由摆位：带合法固定坐标的卡保留 pos，其余仍按自动流排
+    const pos=freePos(Object.assign({},item,{pos:o.pos}));
+    if(pos) item.pos=pos;
+    order.push(item); seen.add(o.key);
   });
   // 新装的 App / 新勾的小组件自动补到末尾，旧存档也不会丢东西
   wdgs.forEach(id=>{ const k=freeCardKey('wdg',id); if(!seen.has(k)&&!hidden.has(k)){ order.push({key:k,w:2,h:2}); seen.add(k); } });
@@ -7428,7 +7782,7 @@ function defaultFreeLayout(){
   card(take('chat'),1,1);
   gap();
   // 每组 2~3 张小卡，夹一张横卡，行尾故意空出 3 列
-  const fav=['photos','music','us','tarot','period','novel','games','bills'];
+  const fav=['phone','photos','music','us','tarot','period','novel','games','bills'];
   fav.forEach(a=>card(take(a),1,1));
   if(wdgs[1]) order.push({key:freeCardKey('wdg',wdgs[1]),w:2,h:2});
   gap();
@@ -7476,32 +7830,111 @@ function freeSpan(o){
   const gap=String(o.key).startsWith('gap:');
   return {gap, cw:gap?12:(o.w===2?6:3), rh:gap?o.h:o.h*2};
 }
+/* ★ 自由摆位：卡片可以钉在「第 p 页、第 r 行、第 c 列」（12 列 × 10 行网格）
+   逻辑网格里小卡占 3 列 2 行、大卡 6 列 4 行，所以起点吸附在
+   c ∈ 1,4,7,10 / r ∈ 1,3,5,7,9，跟自动流的游标步调一致。
+   不合法（越界、不对齐、留白条）一律当作没有，退回自动流。 */
+function freePos(o){
+  const q=o&&o.pos;
+  if(!q||typeof q!=='object'||String(o.key).startsWith('gap:')) return null;
+  const pi=+q.p, r=+q.r, c=+q.c;
+  if(!Number.isInteger(pi)||pi<0||pi>20||!Number.isInteger(r)||!Number.isInteger(c)) return null;
+  const {cw,rh}=freeSpan(o);
+  if(r<1||c<1||r+rh-1>FREE_ROWS||c+cw-1>12) return null;
+  if((c-1)%3!==0||(r-1)%2!==0) return null;
+  return {p:pi,r,c};
+}
+/* ---------- ★ 分页装箱 ----------
+   先摆「钉住坐标」的卡，占住那些格子；其余卡按 12 列 × 10 行自动流，
+   游标遇到已占格就继续前进（非 dense，不回头），所以留白会真的留着。
+   每张卡显式给出 grid-column/grid-row 起点，浏览器不用再自己猜位置。 */
 function freePagesOf(){
-  const order=freeLayout().order, pages=[];
-  let cur=[], cells=new Set(), r=0, c=0;
+  const order=freeLayout().order;
+  const pages=[], cellsByPage=[];
   const k=(rr,cc)=>rr+'_'+cc;
+  const ensure=p=>{ while(pages.length<=p){ pages.push([]); cellsByPage.push(new Set()); } };
+  const occupied=(p,r,c,cw,rh)=>{
+    const cells=cellsByPage[p];
+    for(let rr=r;rr<r+rh;rr++) for(let cc=c;cc<c+cw;cc++) if(cells.has(k(rr,cc))) return true;
+    return false;
+  };
+  const mark=(p,r,c,cw,rh)=>{
+    const cells=cellsByPage[p];
+    for(let rr=r;rr<r+rh;rr++) for(let cc=c;cc<c+cw;cc++) cells.add(k(rr,cc));
+  };
+  ensure(0);
+  const pinnedOk=new Set();
+  // ① 固定坐标卡先落位（冲突或越界的那张退回自动流，不会凭空消失）
+  order.forEach((o,idx)=>{
+    const pos=freePos(o); if(!pos) return;
+    ensure(pos.p);
+    const {cw,rh}=freeSpan(o);
+    if(occupied(pos.p,pos.r,pos.c,cw,rh)) return;
+    mark(pos.p,pos.r,pos.c,cw,rh);
+    pages[pos.p].push({o,idx,r:pos.r,c:pos.c,cw,rh});
+    pinnedOk.add(idx);
+  });
+  // ② 其余按游标自动流
+  let p=0,r=0,c=0;
   const place=(o,idx)=>{
     const {cw,rh}=freeSpan(o);
     let guard=0;
     while(guard++<400){
       if(c+cw>12){ c=0; r++; }
       if(r+rh>FREE_ROWS){                 // 这一页放不下 → 收页，换一屏
-        pages.push(cur); cur=[]; cells=new Set(); r=0; c=0; continue;
+        p++; r=0; c=0; ensure(p); continue;
       }
-      let ok=true;
-      for(let rr=r;rr<r+rh;rr++) for(let cc=c;cc<c+cw;cc++) if(cells.has(k(rr,cc))) ok=false;
-      if(ok){
-        for(let rr=r;rr<r+rh;rr++) for(let cc=c;cc<c+cw;cc++) cells.add(k(rr,cc));
-        cur.push({o,idx,r:r+1,c:c+1,cw,rh});
+      if(!occupied(p,r+1,c+1,cw,rh)){
+        mark(p,r+1,c+1,cw,rh);
+        pages[p].push({o,idx,r:r+1,c:c+1,cw,rh});
         c+=cw; if(c>=12){ c=0; r++; }
         return;
       }
-      c++; if(c+cw>12){ c=0; r++; }       // 被占：游标前进（非 dense，不回头）
+      c++; if(c+cw>12){ c=0; r++; }
     }
   };
-  order.forEach((o,idx)=>place(o,idx));
-  if(cur.length||!pages.length) pages.push(cur);
+  order.forEach((o,idx)=>{ if(!pinnedOk.has(idx)) place(o,idx); });
+  // 每页按行、列排一下，渲染与「这页第一张卡」都稳定
+  pages.forEach(pg=>pg.sort((a,b)=>a.r-b.r||a.c-b.c));
   return pages;
+}
+/* 把手指落点换算成吸附后的格子；不在当前页网格范围内返回 null */
+function freeDropCellAt(x,y,o){
+  const grid=$('freeGrid'); if(!grid) return null;
+  const rect=grid.getBoundingClientRect();
+  if(!rect.width||!rect.height||x<rect.left||x>rect.right||y<rect.top||y>rect.bottom) return null;
+  const {cw,rh}=freeSpan(o);
+  const colW=rect.width/12, rowH=rect.height/FREE_ROWS;
+  let c=Math.round((x-rect.left)/colW-cw/2)+1;
+  let r=Math.round((y-rect.top)/rowH-rh/2)+1;
+  c=Math.max(1,Math.min(12-cw+1,c)); r=Math.max(1,Math.min(FREE_ROWS-rh+1,r));
+  c=Math.floor((c-1)/3)*3+1; r=Math.floor((r-1)/2)*2+1;   // 吸附到 3 列 / 2 行
+  return {p:state.freePage,r,c};
+}
+/* 这片格子当前页是否空着（排除被拖的那张自己） */
+function freeCellFree(cell,from,o){
+  const page=freePagesOf()[cell.p]||[], set=new Set(), {cw,rh}=freeSpan(o);
+  page.forEach(it=>{ if(it.idx===from) return;
+    for(let rr=it.r;rr<it.r+it.rh;rr++) for(let cc=it.c;cc<it.c+it.cw;cc++) set.add(rr+'_'+cc); });
+  for(let rr=cell.r;rr<cell.r+rh;rr++) for(let cc=cell.c;cc<cell.c+cw;cc++) if(set.has(rr+'_'+cc)) return false;
+  return true;
+}
+/* 把卡钉在那个格子：这才是真手机那种「放哪儿就留哪儿」 */
+function freePinTo(from,cell){
+  const L=freeLayout(), o=L.order[from];
+  if(!o||!cell||freePos(Object.assign({},o,{pos:cell}))===null) return false;
+  o.pos={p:cell.p,r:cell.r,c:cell.c};
+  saveFreeLayout(L);
+  state.freePage=cell.p; save(LS.freepage,state.freePage);
+  renderFreeGrid();
+  return true;
+}
+/* 整理态：取消固定，回到自动流 */
+function freeUnpin(idx){
+  const L=freeLayout(), o=L.order[idx];
+  if(!o||!o.pos) return;
+  delete o.pos; saveFreeLayout(L); renderFreeGrid();
+  setSaveStatus('已回到自动排 ✦');
 }
 function freePageCount(){ return freePagesOf().length; }
 function setFreePage(k){
@@ -7532,7 +7965,8 @@ function freeCardHTML(o, edit, idx, r, c, cw, rh){
     bg='';
   }
   const size=FREE_SIZES.findIndex(s=>s[0]===o.w&&s[1]===o.h);
-  const tools=`<div class="fc-tools">
+    const tools=`<div class="fc-tools">
+      ${o.pos?`<button class="fc-tool" title="取消固定，回到自动排" onclick="event.stopPropagation();freeUnpin(${idx})">⤒</button>`:''}
       <button class="fc-tool" title="改大小" onclick="event.stopPropagation();cycleFreeSize(${idx})">⤢ ${size>=0?(o.w+'×'+o.h):'1×1'}</button>
       <button class="fc-tool" title="改图标" onclick="event.stopPropagation();editIconFromDesk('${id}')">✎</button>
       <button class="fc-tool" title="移到下一页" onclick="event.stopPropagation();moveFreeCardPage(${idx},1)">⇥</button>
@@ -7540,7 +7974,7 @@ function freeCardHTML(o, edit, idx, r, c, cw, rh){
     </div>`;
   return `<div class="${cls}" data-key="${o.key}" data-idx="${idx}" data-w="${o.w}" data-h="${o.h}"
      data-app="${kind==='app'?id:''}" style="grid-column:${c} / span ${cw};grid-row:${r} / span ${rh};${bg};border-radius:${freeLayout().round}px"
-     onclick="freeCardTap(${idx})">${inner}${tools}</div>`;
+     onclick="freeCardTap(${idx})">${inner}${tools}${o.pos?'<div class="fc-pin">⌖</div>':''}</div>`;
 }
 function freeGapHTML(o,edit,idx,r,c,cw,rh){
   return `<div class="free-gap" data-key="${o.key}" data-idx="${idx}"
@@ -7595,7 +8029,7 @@ function cycleFreeSize(idx){
   const L=freeLayout(), o=L.order[idx]; if(!o||o.key.startsWith('gap:')) return;
   const i=FREE_SIZES.findIndex(s=>s[0]===o.w&&s[1]===o.h);
   const [w,h]=FREE_SIZES[(i+1)%FREE_SIZES.length];
-  o.w=w; o.h=h; saveFreeLayout(L); renderFreeGrid();
+  o.w=w; o.h=h; delete o.pos; saveFreeLayout(L); renderFreeGrid();
 }
 function removeFreeCard(idx){
   const L=freeLayout(), o=L.order[idx]; if(!o) return;
@@ -7613,7 +8047,7 @@ function moveFreeCardPage(idx,dir){
   if(ti>=pages.length) at=L.order.length;
   else if(ti<0) at=0;
   else at=pages[ti].length?pages[ti][0].idx:L.order.length;
-  const [it]=L.order.splice(idx,1);
+  const [it]=L.order.splice(idx,1); delete it.pos;
   if(at>idx) at--;
   L.order.splice(at,0,it);
   saveFreeLayout(L);
@@ -7696,7 +8130,7 @@ function freeInsertToPage(fromIdx,pageK){
   const L=freeLayout(), pages=freePagesOf();
   if(fromIdx<0||fromIdx>=L.order.length) return false;
   const key=L.order[fromIdx].key;
-  const [it]=L.order.splice(fromIdx,1);
+  const [it]=L.order.splice(fromIdx,1); delete it.pos;
   const k=Math.max(0,Math.min(+pageK||0,Math.max(0,pages.length-1)));
   const p=pages[k]||[];
   // 插到这一页的第一张卡之前：卡就落在你看见的那屏，不会顺延溢出到下一页
@@ -7718,7 +8152,7 @@ function freeAppendNewPage(fromIdx){
   const L=freeLayout(), pages=freePagesOf();
   if(fromIdx<0||fromIdx>=L.order.length) return false;
   const key=L.order[fromIdx].key;
-  const [it]=L.order.splice(fromIdx,1);
+  const [it]=L.order.splice(fromIdx,1); delete it.pos;
   // 先把「移走这张卡之后」的装箱算一遍，看最后一页还剩几行
   const probe=normFreeLayout({v:3,order:L.order,dock:L.dock,round:L.round,hidden:(L.hidden||[]).concat([key])});
   const saved=state.deskLayout; state.deskLayout=probe;
@@ -7768,7 +8202,7 @@ function freeTip(txt){
   const grid=document.getElementById('freePages'); if(!grid||grid.dataset.bound) return;
   grid.dataset.bound='1';
   let idx=null, sx=0, sy=0, timer=null, dragging=false, target=null;
-  let ghost=null, gr=null, startPage=0, dotTarget=null, edgeNew=false;
+  let ghost=null, gr=null, startPage=0, dotTarget=null, edgeNew=false, lastX=0, lastY=0;
   let edgeTimer=null, edgeAt=0, lastFlip=0;
   const EDGE=30, HOLD=520, COOL=760;
   const clearEdge=()=>{ if(edgeTimer){clearTimeout(edgeTimer);edgeTimer=null;} };
@@ -7779,7 +8213,7 @@ function freeTip(txt){
     grid.classList.remove('drag-active');
     freeDragGhostOff();
     dragging=false; target=null; idx=null; ghost=null; gr=null;
-    dotTarget=null; edgeNew=false; startPage=0;
+    dotTarget=null; edgeNew=false; startPage=0; lastX=0; lastY=0;
   };
   const card=e=>e.target&&e.target.closest?e.target.closest('.free-card'):null;
   /* 翻页会重绘 #freePages，但 pointer capture 挂在 grid 本身，事件不会断；
@@ -7835,6 +8269,7 @@ function freeTip(txt){
       return;
     }
     e.preventDefault();
+    lastX=e.clientX; lastY=e.clientY;
     const me=grid.querySelector('.free-card[data-idx="'+idx+'"]');
     if(me){ me.style.opacity='.35'; me.style.transform='scale(.94)'; }
     if(ghost&&gr) ghost.style.transform='translate('+(e.clientX-gr.width/2)+'px,'+(e.clientY-gr.height/2-64)+'px) scale(.72)';
@@ -7880,18 +8315,26 @@ function freeTip(txt){
       clearEdge();
       if(dt!=null){ moved=freeInsertToPage(from,dt); msg='已丢到第 '+(dt+1)+' 页 ✦'; }
       else if(np && state.freePage>=freePageCount()-1){ moved=freeAppendNewPage(from); msg='已多出一页放好 ✦'; }
-      else if(tg!=null && tg!==from){
-        const L=freeLayout(), t=L.order[tg];
-        if(t){
-          const [it]=L.order.splice(from,1);
-          let at=L.order.indexOf(t);
-          // 拖到「紧挨着的下一张」前面本来等于没动：改成放到它后面，两卡互换
-          if(tg===from+1) at=at+1;
-          L.order.splice(at,0,it);
-          saveFreeLayout(L); moved=true; msg='位置已排好 ✦';
-        }
-      }
       else if(state.freePage!==sp){ moved=freeInsertToPage(from,state.freePage); msg='已放到第 '+(state.freePage+1)+' 页 ✦'; }
+      else{
+        // ★ 像真手机：先把手指落点吸附成格子，那格空着就钉住，不再「自动回来」
+        const o=freeLayout().order[from], cell=o&&freeDropCellAt(lastX,lastY,o);
+        if(cell && freeCellFree(cell,from,o)){
+          moved=freePinTo(from,cell); msg='已放在第 '+(cell.p+1)+' 页 · 第 '+cell.r+' 行 · 其他卡自动让位 ✦';
+        }
+        else if(tg!=null && tg!==from){
+          const L=freeLayout(), t=L.order[tg];
+          if(t){
+            const [it]=L.order.splice(from,1);
+            let at=L.order.indexOf(t);
+            // 拖到「紧挨着的下一张」前面本来等于没动：改成放到它后面，两卡互换
+            if(tg===from+1) at=at+1;
+            L.order.splice(at,0,it);
+            saveFreeLayout(L); moved=true; msg='位置已排好 ✦';
+          }
+        }
+        else if(cell) msg='那儿已经有卡了，换个空位 ✦';
+      }
     }
     if(dragging) window._freeDragEnd=Date.now();   // 只有真长按过才冷却，短按后立刻点开不受影响
     clear();
@@ -8007,11 +8450,9 @@ function gsExec(code){
   const i=String(code||'').indexOf('|'); if(i<0) return;
   const t=code.slice(0,i), k=code.slice(i+1);
   if(t==='role'){
-    if((state.roles||[]).some(r=>r.id===k)){ state.cur=k; save(LS.cur,k); }
-    openApp('chat');
+    openChatDirect(k);
   }else if(t==='group'){
-    openApp('chat');
-    try{ showGroupChat(k); }catch(e){ }
+    openGroupDirect(k);
   }else if(t==='app'){
     openApp(k);
   }else if(t==='set'){
@@ -8130,6 +8571,8 @@ function globalRefreshGs(){
 /* ============================================================
    14. 初始化
    ============================================================ */
+normalizeRoleTels(true);   // ★ 批次21：老存档没号码的按顺序补 1、2…
+renderWxTabs(); applyClLogin();        // ★ 批次23：微信式四栏 / 批次24：会话列表装饰条
 renderIcons(); applyWall(); applyTheme(); renderDeskClock(); bindCallSlide();
 applyDeskMode(); renderFreeModeCfg();   // ★ 批次9：桌面模式、自由栅格与胶囊 dock
 renderPlaylists(); globalSearch('');   // ★ 批次10：歌单卡片与全局搜索空态
