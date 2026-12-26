@@ -6958,6 +6958,7 @@ function drawTruth(kind){
 const FREE_DOCK_DEFAULT = ['chat','photos','music','settings'];
 const FREE_SIZES = [[1,1],[2,1],[2,2]];   // 小卡 / 横卡 / 大卡
 const FREE_ROWS = 10;                       // ★ 每页固定 10 行，刚好一屏，放不下自动去下一页
+const BUILD_TAG = 'v11 · 左右分页版';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
 function freeCardKey(kind,id){ return kind+':'+id; }
 function freeAppList(){ return iconCfg().filter(i=>!(i.app==='weather'&&state.wx.hidden)); }
 function freeWdgList(){ return (state.widgets||[]).slice(0,3).filter(id=>WIDGETS.some(w=>w.id===id)); }
@@ -7056,6 +7057,7 @@ function applyDeskMode(){
   renderFreeGrid(); renderDock(); renderIconCfg();
   const hint=$('freeHint');
   if(hint) hint.textContent=freeOn()?'左右滑动换页 · 长按卡片可以拖动排位置、改大小 ✦':'';
+  const bt=$('buildTag'); if(bt) bt.textContent='当前版本 '+BUILD_TAG;
 }
 /* ---------- ★ 分页装箱：把 order 按「每页 12 列 × 10 行」切成一页一屏 ----------
    模拟 CSS grid 的 auto-flow:row（非 dense）游标行为：
