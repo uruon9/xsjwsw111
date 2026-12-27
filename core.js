@@ -28,6 +28,7 @@ const PORTRAIT_THEMES = [
 const ICONS = [
   {app:'chat',     emoji:'💬', name:'聊天',   bg:'#ffe1ea'},
   {app:'phone',    emoji:'📞', name:'电话',   bg:'#d9f5e4'},
+  {app:'browser',  emoji:'🌐', name:'浏览器', bg:'#e3f0ff'},
   {app:'photos',   emoji:'📷', name:'相册',   bg:'#dceeff'},
   {app:'notes',    emoji:'📝', name:'备忘录', bg:'#fff1c9'},
   {app:'music',    emoji:'🎵', name:'音乐',   bg:'#ece0ff'},
@@ -48,20 +49,20 @@ const ICONS = [
 const ICON_PRESETS = [
   {id:'macaron', name:'马卡龙（默认）', radius:20, emoji:{}, bg:{}},
   {id:'jelly',   name:'果冻圆', radius:31,
-   emoji:{chat:'🫧',photos:'🪞',notes:'✏️',music:'🎧',calendar:'🗓️',weather:'🌤️',todo:'🌱',calc:'➗',fortune:'🍀',timer:'⏳',bills:'🪙',settings:'🛠️',period:'🌺',novel:'📚',us:'💗',tarot:'🪄',games:'🕹️',phone:'☎️'},
+   emoji:{chat:'🫧',photos:'🪞',notes:'✏️',music:'🎧',calendar:'🗓️',weather:'🌤️',todo:'🌱',calc:'➗',fortune:'🍀',timer:'⏳',bills:'🪙',settings:'🛠️',period:'🌺',novel:'📚',us:'💗',tarot:'🪄',games:'🕹️',phone:'☎️',browser:'🧭'},
    bg:{chat:'#ffc9dc',photos:'#bfe3ff',notes:'#ffe6a8',music:'#dcc9ff',calendar:'#c6f0d3',weather:'#ffdcb4',
-       todo:'#cdf0c9',calc:'#ffd4c9',fortune:'#ffcfe8',timer:'#ffcdc4',bills:'#ffe6ad',settings:'#dedee4',period:'#ffc2d8',novel:'#d5caff',us:'#ffc0d8',tarot:'#e2d0ff',games:'#c5e4ff',phone:'#c8f0dc'}},
+       todo:'#cdf0c9',calc:'#ffd4c9',fortune:'#ffcfe8',timer:'#ffcdc4',bills:'#ffe6ad',settings:'#dedee4',period:'#ffc2d8',novel:'#d5caff',us:'#ffc0d8',tarot:'#e2d0ff',games:'#c5e4ff',phone:'#c8f0dc',browser:'#cfe9ff'}},
   {id:'kawaii',  name:'可爱小物', radius:22,
-   emoji:{chat:'🧸',photos:'🌷',notes:'🍮',music:'🎠',calendar:'🎀',weather:'☁️',todo:'🍒',calc:'🧁',fortune:'🌟',timer:'🍓',bills:'💰',settings:'🔮',period:'🌸',novel:'📔',us:'💌',tarot:'🃏',games:'🍬',phone:'☎️'},
+   emoji:{chat:'🧸',photos:'🌷',notes:'🍮',music:'🎠',calendar:'🎀',weather:'☁️',todo:'🍒',calc:'🧁',fortune:'🌟',timer:'🍓',bills:'💰',settings:'🔮',period:'🌸',novel:'📔',us:'💌',tarot:'🃏',games:'🍬',phone:'☎️',browser:'🧺'},
    bg:{chat:'#ffe0ea',photos:'#e6f0ff',notes:'#fff0d0',music:'#f0e2ff',calendar:'#e2f7e6',weather:'#fff0e0',
-       todo:'#e6f7dd',calc:'#ffeae4',fortune:'#ffe2f2',timer:'#ffe4e0',bills:'#fff2d6',settings:'#eeecf5',period:'#ffdce9',novel:'#e9e2ff',us:'#ffd7e7',tarot:'#efe4ff',games:'#e6f0ff',phone:'#d9f5e4'}},
+       todo:'#e6f7dd',calc:'#ffeae4',fortune:'#ffe2f2',timer:'#ffe4e0',bills:'#fff2d6',settings:'#eeecf5',period:'#ffdce9',novel:'#e9e2ff',us:'#ffd7e7',tarot:'#efe4ff',games:'#e6f0ff',phone:'#d9f5e4',browser:'#dceeff'}},
   {id:'minimal', name:'极简灰', radius:16,
-   emoji:{chat:'💬',photos:'▣',notes:'✎',music:'♪',calendar:'▦',weather:'☼',todo:'✓',calc:'×',fortune:'✧',timer:'◔',bills:'¥',settings:'⚙',period:'✿',novel:'▤',us:'♡',tarot:'✦',games:'✕',phone:'☎'},
+   emoji:{chat:'💬',photos:'▣',notes:'✎',music:'♪',calendar:'▦',weather:'☼',todo:'✓',calc:'×',fortune:'✧',timer:'◔',bills:'¥',settings:'⚙',period:'✿',novel:'▤',us:'♡',tarot:'✦',games:'✕',phone:'☎',browser:'◈'},
    bg:{}},  // bg 留空 = 统一低饱和底色，下面 bgOf 生成
   {id:'night',   name:'夜色', radius:20,
-   emoji:{chat:'🌙',photos:'✨',notes:'🖋️',music:'🌌',calendar:'🗓️',weather:'🌤️',todo:'✅',calc:'🧮',fortune:'🔮',timer:'🍅',bills:'🪙',settings:'⚙️',period:'🌸',novel:'📖',us:'💞',tarot:'🌠',games:'🎲',phone:'📞'},
+   emoji:{chat:'🌙',photos:'✨',notes:'🖋️',music:'🌌',calendar:'🗓️',weather:'🌤️',todo:'✅',calc:'🧮',fortune:'🔮',timer:'🍅',bills:'🪙',settings:'⚙️',period:'🌸',novel:'📖',us:'💞',tarot:'🌠',games:'🎲',phone:'📞',browser:'🌐'},
    bg:{chat:'#4a3b58',photos:'#3c4c68',notes:'#5a4a42',music:'#453b68',calendar:'#3d5a50',weather:'#6b5040',
-       todo:'#405a48',calc:'#64434a',fortune:'#584166',timer:'#664544',bills:'#5c5240',settings:'#464450',period:'#5c3e50',novel:'#4a4468',us:'#5c3a4c',tarot:'#4d3f66',games:'#3c4a66',phone:'#3a5a4c'}}
+       todo:'#405a48',calc:'#64434a',fortune:'#584166',timer:'#664544',bills:'#5c5240',settings:'#464450',period:'#5c3e50',novel:'#4a4468',us:'#5c3a4c',tarot:'#4d3f66',games:'#3c4a66',phone:'#3a5a4c',browser:'#3b5570'}}
 ];
 function presetOf(){ return ICON_PRESETS.find(x=>x.id===state.iconPreset)||ICON_PRESETS[0]; }
 function presetBg(p, app){
@@ -574,7 +575,9 @@ const LS = {
   calls:'macaron_calls', hisdiary:'macaron_his_diary', games:'macaron_games', desklayout:'macaron_desk_layout',
   playlists:'macaron_playlists', freepage:'macaron_free_page', theme:'macaron_theme',
   phonetab:'macaron_phone_tab',
-  me:'macaron_me', wxtab:'macaron_wx_tab', cllogin:'macaron_cl_login'
+  me:'macaron_me', wxtab:'macaron_wx_tab', cllogin:'macaron_cl_login',
+  traces:'macaron_browser_traces', browsertab:'macaron_browser_tab',
+  tracelinks:'macaron_trace_links'
 };
 function load(k, fallback){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):fallback; }catch(e){ return fallback; } }
 function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -641,6 +644,10 @@ const state = {
   phoneTab: load(LS.phonetab,'recents'),   // ★ 电话 App 当前 tab（最近通话 / 联系人 / 拨号盘）
   me: Object.assign({nickname:'',wxid:'',sign:'',region:'',intoCtx:false}, load(LS.me,{})), // ★「我」资料卡
   wxTab: load(LS.wxtab,'wechat'),          // ★ 微信式四栏：微信 / 通讯录 / 发现 / 我
+  traces: load(LS.traces,null),            // ★ 他的痕迹：null=还没生成过，[]=手动清空
+  traceLinks: load(LS.tracelinks,null),      // ★ 痕迹联动配额：按天记，防刷屏
+  browserTab: load(LS.browsertab,'home'),   // ★ 浏览器当前页：起始页 / 他的痕迹
+  browserSite: 'home',                    // 运行时：当前站点
   appStack: [],                         // App 间返回历史（运行时，不落盘）
   chatStack: [],                        // 聊天子视图返回历史（运行时）
   pendingImgs:{},                   // 新建角色时暂存的头像/立绘文件（保存后写进 IndexedDB）
@@ -782,6 +789,8 @@ function openApp(name, record){
   if(name==='games') renderGames();
   if(name==='settings') renderSettings();
   if(name==='phone') renderPhone();
+  if(name==='browser') renderBrowser();
+  if(name==='browser'||name==='chat') traceLinkTick(name);
 }
 /* ============================================================
    4b. ★ 安卓式底部三键导航：返回 / Home / 最近任务
@@ -1404,6 +1413,7 @@ function unlock(){
   setTimeout(checkProactive, 2200);   // ★ 解锁后男主可能主动发来消息
   setTimeout(()=>checkMomentPosts(false), 3500);  // ★ 也可能发一条朋友圈
   setTimeout(checkDiaryAuto, 5200);               // ★ 开了自动日记才会在夜里写一篇
+  setTimeout(traceLinkTick, 4300);                  // ★ 开了痕迹联动才会漏到私聊/朋友圈/回忆
   $('torchView').classList.remove('on');   // 解锁时顺手关掉手电，别把亮屏带进桌面
   try{ sessionStorage.setItem('macaron_unlocked','1'); }catch(e){}
 }
@@ -2063,6 +2073,404 @@ function setChatView(id,record){
 }
 /* ★ 批次24：「我」资料卡的默认头像成品图（原创柔粉渐变 + 五瓣小花，内联 3KB，0 请求） */
 const ME_DEFAULT_AVATAR = 'data:image/jpeg;base64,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';
+/* ========== 批次25：🌐 模拟浏览器 + 他的痕迹（全本机、0 请求） ==========
+   不是真浏览器：不 iframe、不 fetch、不读真实历史/剪贴板/账号。
+   站点与痕迹是内置题库生成的角色扮演模拟数据，明确标「本机模拟」。 */
+const BROWSER_SITES = {
+  home:{name:'起始页', url:'macaron://start'},
+  shop:{name:'小店',   url:'macaron://shop'},
+  food:{name:'外卖',   url:'macaron://takeout'},
+  find:{name:'搜索',   url:'macaron://find'},
+  note:{name:'笔记',   url:'macaron://notes'}
+};
+const SITE_TILES = [
+  {id:'shop', ico:'🛍', name:'小店',   sub:'挑点不贵但有心的小东西', g:'linear-gradient(145deg,#ffe1ea,#fff1d9)'},
+  {id:'food', ico:'🍜', name:'外卖',   sub:'少糖去冰，别让她自己付', g:'linear-gradient(145deg,#d9f5e4,#e8f7ff)'},
+  {id:'find', ico:'🔍', name:'搜索',   sub:'只是本机模拟的搜索页',   g:'linear-gradient(145deg,#e4ddff,#f3e9ff)'},
+  {id:'note', ico:'📕', name:'笔记',   sub:'存着她提过的小事',       g:'linear-gradient(145deg,#ffe9d6,#fff3e6)'}
+];
+const SHOP_ITEMS = [
+  {n:'奶油白暖手宝',   s:'小小的，握得住 · 月售 300+', p:'¥ 39', ico:'◌', cat:'暖物', g:'linear-gradient(145deg,#fff4e6,#ffe1ea)'},
+  {n:'便携充电暖手宝', s:'USB 充电 · 月售 180+',        p:'¥ 59', ico:'◎', cat:'暖物', g:'linear-gradient(145deg,#ffe9d6,#ffe1ea)'},
+  {n:'奶白发夹',       s:'哑光 · 一对装',               p:'¥ 25', ico:'✿', cat:'小饰', g:'linear-gradient(145deg,#ffe3ef,#f0e6ff)'},
+  {n:'小珍珠耳钉',     s:'不易过敏 · 月售 90+',         p:'¥ 42', ico:'✧', cat:'小饰', g:'linear-gradient(145deg,#f1ecff,#ffe9f3)'},
+  {n:'软雾围巾',       s:'奶油白 · 不起球',             p:'¥ 88', ico:'≋', cat:'围巾', g:'linear-gradient(145deg,#e7f0ff,#f4eaff)'},
+  {n:'浅杏针织围巾',   s:'薄款 · 秋冬',                 p:'¥ 76', ico:'≈', cat:'围巾', g:'linear-gradient(145deg,#fff0dc,#ffe6ef)'},
+  {n:'热奶茶 2 杯装',  s:'一杯少糖去冰 · 月售 500+',   p:'¥ 32', ico:'◡', cat:'饮品', g:'linear-gradient(145deg,#ffeede,#ffe6ea)'},
+  {n:'红豆汤 罐装',    s:'微甜 · 加热即饮',             p:'¥ 18', ico:'◔', cat:'饮品', g:'linear-gradient(145deg,#ffe6e2,#fff0e4)'},
+  {n:'奶白便签本',     s:'可撕 · 100 页',               p:'¥ 16', ico:'▤', cat:'文具', g:'linear-gradient(145deg,#eef4e2,#fff6e4)'},
+  {n:'细头中性笔 3 支', s:'0.5mm · 墨蓝',              p:'¥ 12', ico:'✎', cat:'文具', g:'linear-gradient(145deg,#e5f0ff,#f0eaff)'},
+  {n:'淡香护手霜',     s:'无香精 · 30g',               p:'¥ 34', ico:'❁', cat:'香氛', g:'linear-gradient(145deg,#ffe9f2,#f2eaff)'},
+  {n:'小苍兰香片',     s:'抽屉用 · 3 片',              p:'¥ 22', ico:'✺', cat:'香氛', g:'linear-gradient(145deg,#eaf7ee,#fff0e6)'}
+];
+const FOOD_ITEMS = [
+  {n:'少糖去冰热奶茶',  s:'备注：别让她自己付',  p:'¥ 16', ico:'◡', cat:'热饮', g:'linear-gradient(145deg,#ffeede,#ffe6ea)'},
+  {n:'热红豆汤',        s:'微甜 · 可换燕麦奶',   p:'¥ 14', ico:'◔', cat:'热饮', g:'linear-gradient(145deg,#ffe6e2,#fff0e4)'},
+  {n:'桂花拿铁 热',     s:'少糖 · 中杯',         p:'¥ 19', ico:'☕', cat:'热饮', g:'linear-gradient(145deg,#fff0dc,#ffe8e2)'},
+  {n:'草莓小蛋糕',      s:'备注：不要蜡烛',      p:'¥ 28', ico:'△', cat:'甜点', g:'linear-gradient(145deg,#ffe2ec,#fff0e4)'},
+  {n:'奶黄小方',        s:'2 块装 · 不另外加糖', p:'¥ 22', ico:'▧', cat:'甜点', g:'linear-gradient(145deg,#fff2dc,#ffe9e6)'},
+  {n:'原味布丁',        s:'冷藏 · 附小勺',       p:'¥ 15', ico:'◓', cat:'甜点', g:'linear-gradient(145deg,#ffeede,#fff4e6)'},
+  {n:'关东煮 · 热',     s:'备注：放前台就好',    p:'¥ 22', ico:'▤', cat:'简餐', g:'linear-gradient(145deg,#e5f4e2,#fff3dd)'},
+  {n:'味噌汤饭 小份',   s:'少盐 · 加海苔',       p:'¥ 26', ico:'◱', cat:'简餐', g:'linear-gradient(145deg,#eaf3ff,#fff2e2)'},
+  {n:'烤饭团 2 个',     s:'不辣 · 附热茶',       p:'¥ 18', ico:'◇', cat:'简餐', g:'linear-gradient(145deg,#f0f4e2,#fff0e0)'},
+  {n:'夜宵热粥',        s:'白粥 + 一小碟',       p:'¥ 13', ico:'◌', cat:'宵夜', g:'linear-gradient(145deg,#eae7ff,#fff0ea)'},
+  {n:'热豆浆 无糖',     s:'玻璃瓶装',            p:'¥ 9',  ico:'◡', cat:'宵夜', g:'linear-gradient(145deg,#fff4e0,#ffece6)'}
+];
+const FIND_WORDS = ['少糖去冰 热奶茶','暖手宝 充电 小巧','围巾 奶油白 不起球','纪念日 礼物 不贵',
+                    '红豆汤 营业时间','明天天气 降温','旧唱片 版本对比','图书馆 闭馆时间'];
+const NOTE_ITEMS = [
+  {t:'随口提过的小事', d:'只记线索，不搬聊天原文'},
+  {t:'下雨天走有屋檐那条路', d:'顺路，不用特意说'},
+  {t:'冬天下午三点容易困', d:'那时候送杯热的刚好'}
+];
+/* ★ 搜索记录只写「搜索框里真会打进去的词」：短关键词、空格分隔、不带第三人称
+   叙述或心理独白。「跟我有关」靠词本身和备注体现，不靠把心事写进查询框。 */
+const TRACE_POOL = [
+  {type:'search', about:'me', text:'少糖去冰 热奶茶',       note:'看了 3 分钟'},
+  {type:'search', about:'me', text:'红豆汤 营业时间',       note:'反复改了两次关键词'},
+  {type:'search', about:'me', text:'暖手宝 充电 小巧',      note:'加了收藏'},
+  {type:'search', about:'me', text:'围巾 奶油白 不起球',    note:'对比了三家'},
+  {type:'search', about:'me', text:'纪念日 礼物 不贵',      note:'删了又改一次'},
+  {type:'search', about:'me', text:'快递 代收 放前台',      note:'看了一半又关掉'},
+  {type:'search', about:'me', text:'少糖 蛋糕 不要蜡烛',    note:''},
+  {type:'search', about:'me', text:'歌词 找歌名 只记得一句',note:'没搜到，又试了一遍'},
+  {type:'search', about:'me', text:'热奶茶 两杯 备注写法',  note:'复制了备注模板'},
+  {type:'cart',   about:'me', text:'奶油白暖手宝',         note:'先放着，等随口提一句再下单'},
+  {type:'cart',   about:'me', text:'奶白发夹',             note:'加了又删、删了又加'},
+  {type:'cart',   about:'me', text:'热奶茶 两杯',           note:'一杯去冰，一杯热的'},
+  {type:'order',  about:'me', text:'奶白围巾 · 已下单',      note:'备注：别放贺卡，别写是谁'},
+  {type:'order',  about:'me', text:'软雾围巾 · 待收货',      note:'算着日子，刚好降温前到'},
+  {type:'takeout',about:'me', text:'少糖去冰热奶茶 ×2',      note:'备注：别让她自己付，放前台就好'},
+  {type:'takeout',about:'me', text:'草莓小蛋糕',             note:'备注：不要蜡烛，不要卡片'},
+  {type:'note',   about:'me', text:'随口提过的小事',         note:'只记线索，不搬原文'},
+  {type:'note',   about:'me', text:'下雨天走有屋檐那条路',   note:'顺路而已'},
+  {type:'note',   about:'me', text:'冬天下午三点容易困',     note:'那时候送杯热的刚好'},
+  {type:'search', about:'self', text:'明天天气 降温',        note:'顺手看一眼'},
+  {type:'search', about:'self', text:'旧唱片 胶片 版本对比', note:'看了一会儿，没买'},
+  {type:'search', about:'self', text:'图书馆 闭馆时间',      note:''},
+  {type:'search', about:'self', text:'白衬衫 热水洗 会缩吗', note:''},
+  {type:'find',   about:'self', text:'球赛 结果 昨夜',       note:'看到一半关了'},
+  {type:'note',   about:'self', text:'白衬衫别用热水洗',     note:'记给自己看的'}
+];
+const TRACE_TYPES={search:'🔍 搜过',cart:'🛒 购物车',order:'📦 订单',takeout:'🍜 外卖',note:'📕 笔记',find:'🔍 搜过'};
+function traceTypeName(t){ return TRACE_TYPES[t]||'🕘 痕迹'; }
+function traceMe(){
+  return (state.myName||state.me.nickname||'她').slice(0,12);
+}
+function traceText(x){ return String(x.text||'').replace(/\{me\}/g,traceMe()); }
+function makeTraces(){
+  const shuffle=a=>a.slice().sort(()=>Math.random()-.5);
+  const meAll=TRACE_POOL.filter(x=>x.about==='me');
+  // ★ 每批固定留 4 条干干净净的搜索记录，其余 5 条才是购物车/订单/外卖/笔记
+  const me=shuffle(meAll.filter(x=>x.type==='search')).slice(0,4)
+    .concat(shuffle(meAll.filter(x=>x.type!=='search')).slice(0,5));
+  const self=shuffle(TRACE_POOL.filter(x=>x.about==='self')).slice(0,2);
+  const now=Date.now();
+  // ★ 重心在「跟你有关」：碎碎念只随机插到后半段，前几条一定是他记着你的小事
+  const order=shuffle(me);
+  self.forEach(x=>{ const at=5+Math.floor(Math.random()*Math.max(1,order.length-4)); order.splice(at,0,x); });
+  return order.map((x,i)=>({
+    id:'tr_'+now+'_'+i, type:x.type, about:x.about, text:x.text, note:x.note,
+    t:now-i*(17+Math.floor(Math.random()*38))*60000
+  }));
+}
+function ensureTraces(){
+  if(state.traces===null||state.traces===undefined){
+    state.traces=makeTraces(); save(LS.traces,state.traces);
+  }
+  return state.traces;
+}
+function freshTraces(){
+  state.traces=makeTraces(); save(LS.traces,state.traces);
+  renderBrowser(); setBrowserStatus('换了一批本机模拟的痕迹 · 0 请求');
+}
+function clearTraces(){
+  state.traces=[]; save(LS.traces,[]); renderBrowser();
+  setBrowserStatus('已清空，点「↻ 生成一批」可以重新生成');
+}
+function delTrace(id){
+  state.traces=(state.traces||[]).filter(x=>x.id!==id);
+  save(LS.traces,state.traces); renderBrowser();
+}
+function traceToMemory(id){
+  const x=(state.traces||[]).find(t=>t.id===id); if(!x) return;
+  const d=new Date();
+  state.memories.unshift({id:'m_'+Date.now(), date:dateKey(d),
+    text:('他的痕迹 · '+traceTypeName(x.type)+'：'+traceText(x)+(x.note?'（'+x.note+'）':'')).slice(0,500), imgKey:''});
+  save(LS.memories,state.memories);
+  setBrowserStatus('存进「我们的」回忆卡了 💌');
+}
+function setBrowserTab(tab){
+  state.browserTab=(tab==='traces')?'traces':'home';
+  save(LS.browsertab,state.browserTab);
+  renderBrowser();
+}
+function setBrowserStatus(msg){ const e=$('browserStatus'); if(e) e.textContent=msg; }
+function goBrowserSite(id){
+  if(!BROWSER_SITES[id]){ setBrowserStatus('本机模拟 · 只打开内置的 4 个站点，不联网'); return; }
+  state.browserSite=id;
+  const u=$('browserUrl'); if(u) u.value=BROWSER_SITES[id].url;
+  renderBrowserSite();
+}
+function browserGo(){
+  const v=String(($('browserUrl')&&$('browserUrl').value)||'').trim().toLowerCase();
+  const hit=Object.keys(BROWSER_SITES).find(k=>v===BROWSER_SITES[k].url||v===k||v===BROWSER_SITES[k].name);
+  if(hit) goBrowserSite(hit);
+  else setBrowserStatus('本机模拟 · 没有这个站点，点下面的快捷站点就好（不联网）');
+}
+function renderBrowserSite(){
+  const box=$('browserSite'); if(!box) return;
+  const id=state.browserSite||'home';
+  if(id==='home'){
+    box.innerHTML=`<div class="br-greet">轻轻翻一下他留下的痕迹</div>
+      <div class="br-tiles">`+SITE_TILES.map(t=>
+      `<div class="br-tile" onclick="goBrowserSite('${t.id}')" style="background:${t.g}">
+        <span class="br-tile-ico">${t.ico}</span><b>${t.name}</b><small>${t.sub}</small></div>`).join('')+`</div>
+      <div class="br-card"><h3>🕘 他的痕迹</h3>
+        <div class="hint">他默默记下、然后去查去挑的小事。点底栏「他的痕迹」看完整一批。</div>
+        <button class="btn mini" style="margin-top:8px" onclick="setBrowserTab('traces')">去看看 ›</button></div>`;
+    return;
+  }
+  const title=SITE_TILES.find(t=>t.id===id);
+  let inner='';
+  if(id==='shop'||id==='food'){
+    const isShop=id==='shop';
+    const items=isShop?SHOP_ITEMS:FOOD_ITEMS;
+    const cats=['全部'].concat([...new Set(items.map(x=>x.cat))]);
+    const cur=browserCat[isShop?'shop':'food']||'全部';
+    const show=cur==='全部'?items:items.filter(x=>x.cat===cur);
+    const head=isShop?'巷口杂货 · <b>4.9</b> · 月售 1.2k':'巷口小馆 · <b>4.8</b> · 约 25 分钟 · 起送 ¥20';
+    inner=`<div class="br-shop-head"><div class="br-shop-logo">${isShop?'◌':'◡'}</div>
+      <div><div class="br-shop-name">${head}</div><div class="hint">本机模拟店铺 · 不联网、不报真实价格</div></div></div>
+      <div class="br-chips">`+cats.map(c=>`<button class="br-chip${c===cur?' on':''}"
+        onclick="setBrowserCat('${isShop?'shop':'food'}','${esc(c)}')">${esc(c)}</button>`).join('')+`</div>
+      <div class="br-card"><div class="br-list-head">${esc(cur)} · ${show.length} 件</div>`+
+      show.map(x=>`<div class="br-goods"><span class="br-goods-ico" style="background:${x.g}">${x.ico}</span>
+        <div class="br-goods-mid"><b>${x.n}</b><small>${x.s}</small></div>
+        <span class="br-price">${x.p}</span></div>`).join('')+
+      `</div><div class="br-cartbar"><span>🛒 ${isShop?'购物车 (2)':'已选 2 份'}</span>
+        <b>${isShop?'去结算':'提交订单'}</b></div>
+      <div class="hint" style="margin-top:8px">本机模拟的商品与价格 · 不能真下单、不能真付款、不进小金库</div>`;
+  }else if(id==='find'){
+    inner=`<div class="br-card"><div class="br-search-fake">🔍 搜点什么</div>
+      <span class="label" style="margin-top:10px">搜索建议（点一下只填地址栏，不联网）</span>`+
+      FIND_WORDS.map(w=>`<div class="br-word" onclick="goBrowserFind('${esc(w)}')">🔍 ${esc(w)}</div>`).join('')+
+      `<div class="hint" style="margin-top:8px">没有真搜索引擎，也不会读你的浏览器历史</div></div>`;
+  }else{
+    inner=`<div class="br-card">`+NOTE_ITEMS.map(n=>`<div class="br-note"><b>${n.t}</b><small>${n.d}</small></div>`).join('')+
+      `<div class="hint" style="margin-top:8px">只存线索，不搬聊天原文</div></div>`;
+  }
+  box.innerHTML=`<div class="br-site-head"><button class="btn ghost mini" onclick="goBrowserSite('home')">‹ 起始页</button>
+    <b>${title?title.ico+' '+title.name:'站点'}</b></div>`+inner;
+}
+/* 站点分类只是运行时 UI 状态，不进存档、不发请求 */
+const browserCat={shop:'全部',food:'全部'};
+function setBrowserCat(site,c){
+  browserCat[site]=c;
+  renderBrowserSite();
+}
+function goBrowserFind(w){
+  const u=$('browserUrl'); if(u) u.value=w;
+  setBrowserStatus('本机模拟 · 只是把词放进地址栏，没有真搜索');
+}
+function renderTraces(){
+  const box=$('browserTraces'); if(!box) return;
+  ensureTraces();
+  const list=(state.traces||[]).slice().sort((a,b)=>(b.t||0)-(a.t||0));
+  if(!list.length){
+    box.innerHTML=`<div class="ph-empty">这里空着 · 点「↻ 生成一批」让他按人设留点痕迹<br>全本机模拟，0 请求</div>`;
+    return;
+  }
+  const meN=list.filter(x=>x.about==='me').length;
+  let html=`<div class="br-trace-head"><div><b>他的痕迹</b>
+      <div class="hint">${list.length} 条 · ${meN} 条跟你有关 · ${list.length-meN} 条是他自己的碎碎念</div></div>
+    <div class="row" style="gap:6px"><button class="btn ghost mini" onclick="freshTraces()">↻ 换一批</button>
+    ${(state.api.key && state.opts.traceAI)?'<button class="btn ghost mini" onclick="freshTracesAI()">✎ 让他写一批</button>':''}
+    <button class="btn ghost mini" onclick="clearTraces()">清空</button></div></div>`;
+  const aiN=list.filter(x=>x.src==='api').length;
+  html+=`<div class="br-trace-note">${aiN?('含 '+aiN+' 条模型写的（生成时 1 次请求）· '):'本机模拟 · 0 请求 · '}不读真实浏览器历史 / 剪贴板 / 账号 · 不进聊天提示词</div>`;
+  html+=list.map(x=>{
+    const d=new Date(x.t||Date.now());
+    const isQuery=(x.type==='search'||x.type==='find');
+    return `<div class="br-trace ${x.about==='self'?'self':''} ${isQuery?'query':''}">
+      <div class="br-trace-top"><span class="br-kind">${traceTypeName(x.type)}</span>${x.src==='api'?'<span class="br-tag-ai">模型写的</span>':''}
+        <span class="br-time">${two(d.getHours())}:${two(d.getMinutes())}</span>
+        ${x.about==='me'?'<span class="br-tag-me">跟你有关</span>':'<span class="br-tag-self">他的碎碎念</span>'}</div>
+      ${isQuery?`<div class="br-query"><span>🔍</span><b>${esc(traceText(x))}</b><span class="br-query-go">↗</span></div>`
+        :`<div class="br-trace-txt">${esc(traceText(x))}</div>`}
+      ${x.note?`<div class="br-trace-note2">${esc(x.note)}</div>`:''}
+      <div class="row" style="gap:6px;margin-top:7px">
+        <button class="btn ghost mini" onclick="traceToMemory('${x.id}')">💌 存进回忆</button>
+        <button class="btn ghost mini" onclick="delTrace('${x.id}')">删除</button></div></div>`;
+  }).join('');
+  box.innerHTML=html;
+}
+/* ============================================================
+   ★ 批次28：让痕迹活起来
+   1) 让他真的写一批：点了才发 1 次请求，失败/没接/没开开关一律回退本地题库
+   2) 痕迹漏到别处：私聊 / 朋友圈 / 自动存回忆，全本地话术、0 请求、不进提示词
+   ============================================================ */
+const TRACE_GEN_TYPES=['search','cart','order','takeout','note','find'];
+const TRACE_NARRATION=/她|他|还开着吗|怎么把|别太直白|说过的|想带|怕太|刻意|没看完|删了又改的关键词/;
+/* 生成种子只取本来就进提示词的长期设定与日期备注，不搬聊天原文、不带 Key/号码 */
+function traceSeed(){
+  const bits=[];
+  const mem=(state.memory||'').trim(); if(mem) bits.push('关于她：'+mem.slice(0,220));
+  if(state.myName) bits.push('她的称呼：'+String(state.myName).slice(0,20));
+  const d=dayContext(); if(d) bits.push('今天的日期与备注：'+String(d).slice(0,220));
+  if(state.birthday) bits.push('她的生日：'+state.birthday);
+  const ud=(state.userDays||[]).slice(0,3).map(u=>u.name).join('、'); if(ud) bits.push('她在意的日子：'+ud);
+  const td=togetherDays(); if(td!=null) bits.push('在一起第 '+td+' 天');
+  return bits.join('\n').slice(0,700);
+}
+/* 解析模型输出：每行 类型|归属|词|备注 */
+function parseTraceGen(out){
+  const rows=[];
+  String(out||'').split(/\r?\n/).forEach(line=>{
+    const a=line.trim().replace(/^[0-9]+[.、)]\s*/,'').split('|').map(x=>x.trim());
+    if(a.length<3) return;
+    const type=a[0], about=a[1]==='self'?'self':'me', text=a[2], note=(a[3]||'').slice(0,24);
+    if(!TRACE_GEN_TYPES.includes(type)) return;
+    if(!text || text.length>30 || TRACE_NARRATION.test(text)) return;
+    if((type==='search'||type==='find') && (text.length>24 || /[，。！？、,.!?]/.test(text))) return;
+    rows.push({type,about,text,note,src:'api'});
+  });
+  return rows;
+}
+/* 按 9 条跟我有关 + 2 条碎碎念补齐，模型写多写少都不会破坏比例 */
+function blendTraceGen(rows){
+  const me=rows.filter(x=>x.about==='me').slice(0,9);
+  const self=rows.filter(x=>x.about==='self').slice(0,2);
+  const fill=(arr,about,n)=>{
+    if(arr.length>=n) return arr.slice(0,n);
+    const used=new Set(rows.map(x=>x.text));
+    const pool=TRACE_POOL.filter(x=>x.about===about && !used.has(x.text));
+    return arr.concat(pool.slice(0,n-arr.length).map(x=>({type:x.type,about:x.about,text:x.text,note:x.note})));
+  };
+  const out=fill(me,'me',9).concat(fill(self,'self',2));
+  const now=Date.now();
+  return out.map((x,i)=>({id:'tr_'+now+'_'+i, type:x.type, about:x.about, text:x.text,
+    note:x.note||'', src:x.src||'local', t:now-i*(17+Math.floor(Math.random()*38))*60000}));
+}
+async function apiTraceGen(){
+  if(!state.api.key) return null;
+  const role=state.roles.find(r=>r.id===state.cur)||state.roles[0]; if(!role) return null;
+  const seed=traceSeed();
+  const sys='你现在扮演「'+role.name+'」。人设如下：'+role.persona+'。说话风格：'+voiceOf(role).desc
+    +(role.catchphrase?('，口癖是「'+role.catchphrase+'」'):'')
+    +(worldContext(role,'',[])?('。世界观设定：'+worldContext(role,'',[])):'')
+    +memoryContext()+addressContext(role,'')
+    +'。\n'+seed+'\n'
+    +'请写一批「你自己在浏览器里留下的痕迹」，严格按每行一条输出，每行用竖线分四段：类型|归属|内容|备注。'
+    +'类型只能是 search、cart、order、takeout、note、find 之一；归属 me 表示跟她有关，self 表示你自己无关紧要的碎碎念。'
+    +'写 9 条 me 和 2 条 self。search/find 的内容必须是搜索框里真会打进去的短关键词（不超过 24 字、用空格分隔、不带标点、不带第三人称叙述和内心独白）；'
+    +'cart/order/takeout/note 的内容是简短的商品名或标题（不超过 30 字）。备注只写浏览行为（如「看了 3 分钟」「加了收藏」），不超过 24 字，可留空。'
+    +'跟她有关要体现在关键词和商品本身（少糖、不要蜡烛、放前台、围巾、暖手宝之类），不要把心事写成句子，不要写「她」，不要编造你没看过的聊天原文，不要解释任务、不要提 AI。';
+  try{
+    const base=(state.api.base||API_DEFAULT.base).replace(/\/+$/,'');
+    const res=await fetch(base+'/chat/completions',{method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+state.api.key},
+      body:JSON.stringify({model:state.api.model||API_DEFAULT.model,
+        messages:[{role:'system',content:sys},{role:'user',content:'（现在写这 11 行痕迹，只输出行，不要别的文字）'}],
+        temperature:0.9})});
+    const data=await res.json();
+    const out=(data.choices&&data.choices[0]&&data.choices[0].message.content||'').trim()||'';
+    usageLog('tracegen',sys.length,data,out);
+    if(!res.ok || !out) return null;
+    const rows=parseTraceGen(out);
+    return rows.length?blendTraceGen(rows):null;
+  }catch(e){ return null; }
+}
+/* 点按钮才发请求：没接 API / 没开开关 / 失败都是本地题库，明确告知 */
+async function freshTracesAI(){
+  if(!state.opts.traceAI){ setBrowserStatus('设置里没开「让他写痕迹」，仍是本机模拟 · 0 请求'); return; }
+  if(!state.api.key){ setBrowserStatus('没接 API，写不了，仍是本机模拟 · 0 请求'); return; }
+  setBrowserStatus('让他按人设写一批…（1 次请求）');
+  const list=await apiTraceGen();
+  if(!list){ setBrowserStatus('没写成（接口失败 / 格式不对），已回退本机题库'); return; }
+  state.traces=list; save(LS.traces,state.traces); renderBrowser();
+  const aiN=list.filter(x=>x.src==='api').length;
+  setBrowserStatus('他写了 '+aiN+' 条 · 本次 1 次请求（其余本机补齐）');
+}
+/* ---------- 痕迹漏到别处 ---------- */
+const TRACE_LINK_LINES={
+  shy:['…给你点了杯热的，别自己付。','刚顺手下单了那个，别问是谁。','…放前台了，记得拿。'],
+  cool:['点了杯热的，放前台。','东西到了，别自己付。','看过了，给你留了一份。'],
+  sun:['给你点了少糖去冰的！别客气～','刚刚下单啦，降温前刚好到～','看到那个就想到你，先放着啦～'],
+  tsun:['…点了杯热的，别多想。','顺手下的单，不是特意。','放前台了，去拿，哼。'],
+  gentle:['给你点了杯热的，别自己付，好吗。','挑了很久，希望刚好是你想要的。','东西快到了，慢慢等就好。'],
+  playful:['猜猜前台放了什么～','给你点了杯热的，不许说不用～','刚下单的，被你发现了呀。']
+};
+function traceLinkToday(){
+  const d=dateKey(new Date());
+  if(!state.traceLinks || state.traceLinks.date!==d)
+    state.traceLinks={date:d,dm:0,moment:0,mention:0,memory:0};
+  return state.traceLinks;
+}
+function renderTraceCfgHint(){
+  const el=$('traceCfgHint'); if(!el) return;
+  const on=!!state.opts.traceAI, key=!!state.api.key;
+  el.textContent = on
+    ? (key?'已开：痕迹页会出现「✎ 让他写一批」，点一次发 1 次请求；不点就永远 0 请求。'
+          :'已开，但没接 API：写不了，痕迹仍是本机题库。')
+    : '默认关：痕迹永远是本机题库，0 请求。';
+}
+function tracePickMe(){
+  const list=(state.traces||[]).filter(x=>x.about==='me');
+  const pref=list.filter(x=>['takeout','order','cart'].includes(x.type));
+  return pick(pref.length?pref:list) || null;
+}
+/* 一天最多：1 条私聊（含「偶尔提起」）、1 条朋友圈、1 张自动回忆卡；安静时段不发 */
+function traceLinkTick(where){
+  if(!state.opts.traceLink || inQuietHours()) return;
+  ensureTraces();
+  const log=traceLinkToday(), role=state.roles.find(r=>r.id===state.cur)||state.roles[0];
+  if(!role || !(state.traces||[]).length) return;
+  let changed=false;
+  const v=voiceOf(role), pool=TRACE_LINK_LINES[v.raw?'shy':(role.voice||'shy')]||TRACE_LINK_LINES.shy;
+  // ① 到点来一条私聊；② 打开聊天时偶尔提起（共用同一条配额，不刷屏）
+  const chance = where==='chat' ? 0.5 : 0.3;
+  if(!log.dm && Math.random()<chance){
+    const x=tracePickMe();
+    const line=where==='chat' && Math.random()<0.45
+      ? ('…刚在翻'+String(x?x.text:'那个')+'，就想到你了。')
+      : pick(pool);
+    log.dm=1; if(where==='chat') log.mention=1; changed=true;
+    setTimeout(()=>pushPrivateLine(role.id,line.slice(0,90)),1500+Math.random()*900);
+  }
+  // ③ 发一条朋友圈晒单（独立配额，不占原有 momentLog）
+  if(!log.moment && Math.random()<0.35){
+    const x=tracePickMe();
+    const text=x?('挑了很久，'+String(x.text).slice(0,16)+'。…不写是谁。'):'今天顺手挑了点东西。';
+    log.moment=1; changed=true;
+    const m={id:'m_'+Date.now()+'_trace', rid:role.id, text, photo:-1, imgKey:null,
+      t:Date.now(), likes:[], comments:[], official:false, event:'trace'};
+    state.moments.push(m); save(LS.moments,state.moments);
+  }
+  // ④ 自动存一张回忆卡（默认关）
+  if(state.opts.traceMemory && !log.memory && Math.random()<0.4){
+    const x=tracePickMe(); if(x){
+      log.memory=1; changed=true;
+      state.memories.unshift({id:'m_'+Date.now()+'_trace', date:dateKey(new Date()),
+        text:('他的痕迹 · '+traceTypeName(x.type)+'：'+traceText(x)+(x.note?'（'+x.note+'）':'')).slice(0,500), imgKey:''});
+      save(LS.memories,state.memories);
+    }
+  }
+  if(changed) save(LS.tracelinks,state.traceLinks);
+}
+function renderBrowser(){
+  const tab=state.browserTab==='traces'?'traces':'home';
+  const h=$('browserHome'), t=$('browserTracesView');
+  if(h) h.classList.toggle('off',tab!=='home');
+  if(t) t.classList.toggle('off',tab!=='traces');
+  const bar=$('browserTabs'); if(bar){
+    bar.querySelectorAll('.br-tab').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+  }
+  const u=$('browserUrl');
+  if(u && document.activeElement!==u) u.value=BROWSER_SITES[state.browserSite||'home'].url;
+  renderBrowserSite(); renderTraces();
+}
+
 /* ---------- ★ 批次23：微信式底部四栏 ----------
    「微信」= 会话列表 + 对话两层：点桌面图标直接进当前角色的对话（沿用旧习惯），
    点底部「微信」tab 回到会话列表，跟真微信一致。tab 是平级切换，不压返回栈、0 请求。 */
@@ -2822,6 +3230,66 @@ async function apiReply(userText, role, roleId, visionKey, tagHint, excludeMsgs,
       JSON.stringify(messages).length, data, out);
     return out || null;
   }catch(e){ return null; }
+}
+/* ★ 测试连接：点一次只发 1 次最小请求，把失败原因直接显示在设置里
+   测的是「输入框当前值」，不自动保存、不写聊天、不进角色提示词、不触发沉淀 */
+async function testApiConnection(){
+  const btn=$('apiTestBtn'), st=$('apiTestStatus');
+  if(!st) return;
+  const say=(txt,bad)=>{ st.textContent=txt; st.classList.toggle('warn',!!bad); st.classList.toggle('ok',!bad); };
+  // 输入框留空时回退到已保存配置：打开设置被重绘清空也能直接测
+  const key=(($('apiKey').value||'').trim() || (state.api.key||'').trim());
+  const base=(($('apiBase').value||'').trim() || state.api.base || API_DEFAULT.base).replace(/\/+$/,'');
+  const model=(($('apiModel').value||'').trim() || state.api.model || API_DEFAULT.model);
+  if(!key){ say('⚠️ 没有 API Key（输入框和已保存配置都是空的），所以聊天走的是本地模拟那几句。填好 Key 再点测试。',true); return; }
+  if(btn){ btn.disabled=true; btn.textContent='◎ 测试中…'; }
+  say('正在连 '+base+' …',false);
+  const ctl=new AbortController();
+  const timer=setTimeout(()=>ctl.abort(),12000);
+  let res=null, data=null, raw='';
+  try{
+    res=await fetch(base+'/chat/completions',{
+      method:'POST', signal:ctl.signal,
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+      body:JSON.stringify({model, temperature:0,
+        messages:[{role:'system',content:'连通性测试，只回复两个字：ok'},{role:'user',content:'ping'}]})
+    });
+    raw=await res.text();
+    try{ data=JSON.parse(raw); }catch(e){ data=null; }
+  }catch(e){
+    clearTimeout(timer);
+    if(btn){ btn.disabled=false; btn.textContent='◎ 测试连接'; }
+    if(e && e.name==='AbortError'){ say('⏱ 超时：12 秒没收到回复。检查网络 / 该地址是否需要海外网络。',true); }
+    else say('🚫 连不上或被浏览器拦下（CORS / 网络 / Base URL 写错）。\n浏览器没拿到响应，所以聊天自动回退成本地那几句。被 CORS 拦时请求可能已发出，但本机不记这次流水。\n技术信息：'+(e&&e.message||'未知'),true);
+    return;
+  }
+  clearTimeout(timer);
+  if(btn){ btn.disabled=false; btn.textContent='◎ 测试连接'; }
+  usageLog('apitest', 60, data, (data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content)||'');
+  const em=()=>{
+    const x=data&&(data.error||data);
+    return String((x&&(x.message||x.msg||x.code))||raw||'').replace(/sk-[A-Za-z0-9\-_]{6,}/g,'sk-***').slice(0,220);
+  };
+  if(!res.ok){
+    let why='HTTP '+res.status+'：';
+    if(res.status===401||res.status===403) why+='Key 无效 / 过期 / 没权限，或该 Key 不能用这个模型。';
+    else if(res.status===404) why+='接口路径或模型名不对（该地址没有 /chat/completions，或模型已下架）。';
+    else if(res.status===429) why+='触发速率限制或额度用尽，稍等再试。';
+    else if(res.status===402) why+='账户余额不足 / 未开通该模型。';
+    else if(res.status>=500) why+='服务商那边出错了，稍后再试。';
+    else why+='请求被拒绝。';
+    const m=em();
+    if(/model|模型/i.test(m)) why+=' 看起来是模型名的问题：照服务商文档把「模型名」抄准。';
+    if(/balance|余额|insufficient|quota/i.test(m)) why+=' 返回里提到了余额 / 额度。';
+    say('⚠️ 请求发出去了但失败，聊天因此回退成本地话术。\n'+why+'\n返回：'+m,true);
+    return;
+  }
+  const out=(data&&data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content||'').trim();
+  if(!out){
+    say('⚠️ 连上了，但返回体里没有 choices[0].message.content，不是 OpenAI 兼容格式，聊天仍会回退本地话术。\n返回片段：'+em(),true);
+    return;
+  }
+  say('✅ 通了：'+model+' 回了「'+out.slice(0,40)+'」。\n现在聊天应该走 API 了；如果回得短，是提示词限定「闲聊一两句」，属正常。\n⚠️ 测的是输入框当前值（留空则用已保存配置），没自动保存——改过配置记得点「保存配置」。',false);
 }
 function clearChat(all){
   if(pendingReply){ pendingReply=null; removeTyping(); }
@@ -4734,7 +5202,8 @@ async function exportSave(){
       [LS.calls]:state.calls, [LS.hisdiary]:state.hisDiary, [LS.games]:state.games,
       [LS.desklayout]:state.deskLayout, [LS.playlists]:state.playlists, [LS.freepage]:state.freePage,
       [LS.theme]:state.theme, [LS.me]:state.me, [LS.wxtab]:state.wxTab, [LS.phonetab]:state.phoneTab,
-      [LS.cllogin]:load(LS.cllogin,false)
+      [LS.cllogin]:load(LS.cllogin,false),
+      [LS.traces]:state.traces, [LS.browsertab]:state.browserTab, [LS.tracelinks]:state.traceLinks
     };
     Object.keys(snap).forEach(k=>{ if(!(k in pack.ls)) pack.ls[k]=JSON.stringify(snap[k]); });
     if(!includeApi) delete pack.ls[LS.api];   // 不勾就完全不带 Key，也不删新设备已有配置
@@ -4923,6 +5392,10 @@ function renderOpts(){
     : '填了会出现「在一起 N 天」和「纪念日倒计」两个可选小组件，去「桌面小组件」里勾；留空就不显示天数。';
   if(document.activeElement!==$('setAsrModel')) $('setAsrModel').value=state.opts.asrModel||'whisper-1';
   $('optAutoDistill').checked = !!state.opts.autoDistill;
+  $('optTraceAI').checked = !!state.opts.traceAI;
+  $('optTraceLink').checked = !!state.opts.traceLink;
+  $('optTraceMemory').checked = !!state.opts.traceMemory;
+  renderTraceCfgHint();
   const sel=$('ctxSel');
   if(sel){ sel.innerHTML=CTX_CHOICES.map(c=>`<option value="${c.n}">${c.d}</option>`).join(''); sel.value=String(ctxN()); }
   renderCtxStatus();
@@ -4960,7 +5433,11 @@ function saveOpts(){
               diaryTell:$('optDiaryTell')?!!$('optDiaryTell').checked:!!state.opts.diaryTell,
               callMaxTurns:callMaxTurns(),
               freeDesk:state.opts.freeDesk===true, realFull:state.opts.realFull===true,
-              ctxN:ctxN(), autoDistill:$('optAutoDistill').checked};
+              ctxN:ctxN(), autoDistill:$('optAutoDistill').checked,
+              traceAI:$('optTraceAI')?!!$('optTraceAI').checked:!!state.opts.traceAI,
+              traceLink:$('optTraceLink')?!!$('optTraceLink').checked:!!state.opts.traceLink,
+              traceMemory:$('optTraceMemory')?!!$('optTraceMemory').checked:!!state.opts.traceMemory};
+  renderTraceCfgHint();
   save(LS.opts,state.opts);
 }
 function saveQuietTime(){
@@ -6399,7 +6876,7 @@ function clearTarotLog(){
 const USAGE_KIND = {chat:'💬 聊天回复', proactive:'✨ 主动消息', moment:'💬 朋友圈文案/评论',
   vision:'🖼 识图', group:'👥 群聊', asr:'🎤 语音转写', tarot:'🔮 塔罗解牌',
   call:'📞 通话剧本', diary:'📔 他的日记', game:'🎮 小游戏',
-  distill:'🧠 记忆沉淀', other:'· 其他'};
+  distill:'🧠 记忆沉淀', apitest:'◎ 测试连接', tracegen:'🕘 痕迹生成', other:'· 其他'};
 const USAGE_MAX = 4000;
 function usageLog(kind, approxChars, data, outText){
   try{
@@ -7717,7 +8194,7 @@ function drawTruth(kind){
 const FREE_DOCK_DEFAULT = ['chat','photos','music','settings'];
 const FREE_SIZES = [[1,1],[2,1],[2,2]];   // 小卡 / 横卡 / 大卡
 const FREE_ROWS = 10;                       // ★ 每页固定 10 行，刚好一屏，放不下自动去下一页
-const BUILD_TAG = 'v24 · 微信更像';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
+const BUILD_TAG = 'v28 · 痕迹联动';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
 function freeCardKey(kind,id){ return kind+':'+id; }
 function freeAppList(){ return iconCfg().filter(i=>!(i.app==='weather'&&state.wx.hidden)); }
 function freeWdgList(){ return (state.widgets||[]).slice(0,3).filter(id=>WIDGETS.some(w=>w.id===id)); }
@@ -7782,7 +8259,7 @@ function defaultFreeLayout(){
   card(take('chat'),1,1);
   gap();
   // 每组 2~3 张小卡，夹一张横卡，行尾故意空出 3 列
-  const fav=['phone','photos','music','us','tarot','period','novel','games','bills'];
+  const fav=['phone','browser','photos','music','us','tarot','period','novel','games','bills'];
   fav.forEach(a=>card(take(a),1,1));
   if(wdgs[1]) order.push({key:freeCardKey('wdg',wdgs[1]),w:2,h:2});
   gap();
@@ -8415,6 +8892,7 @@ function gsCollect(q){
     (c.dialog||[]).forEach(d=>push('通话字幕',(d.who==='me'?'我':(c.name||'他'))+'：'+(d.text||''),'app|chat'));
   });
   (state.tarotLog||[]).forEach(t=>push('塔罗记录',(t.q||'')+' · '+(t.read||t.interpret||''),'app|tarot'));
+  (state.traces||[]).forEach(x=>push('他的痕迹','['+traceTypeName(x.type)+'] '+(x.text||'')+' · '+(x.note||''),'app|browser'));
   return out;
 }
 function gsMark(s,q){
