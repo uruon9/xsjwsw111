@@ -444,7 +444,9 @@ const CONTEXT_RULES = {
   photo:/图|照片|看看|拍|长什么样|发我|风景|好看|云|樱花|猫|海边|夕阳|截图/
 };
 const OPTS_DEFAULT = {roleSendPhoto:true, roleSendMoney:true, vision:true, proactive:true, momentPost:true,
-  ctxN:40, autoDistill:false, momentAI:true, momentDM:true, voiceASR:true, asrModel:'whisper-1', calLunar:true, mergeBurst:true, msgGroup:true, roleSendSticker:true,
+  ctxN:40, autoDistill:false, momentAI:true, momentDM:true, voiceASR:true, asrMode:'browser', asrModel:'whisper-1',
+  tts:false, ttsModel:'tts-1', ttsVoice:'alloy', ttsBurst:'merge', ttsEngine:'api', ttsPath:'/audio/speech',
+  actFreq:'sometimes', calLunar:true, mergeBurst:true, msgGroup:true, roleSendSticker:true,
   listenTogether:true, periodTell:true,
   quietHours:true, quietFrom:'23:00', quietTo:'07:30', chatRead:true, novelTell:true,
   groupReply:true, groupRival:true, groupCtxN:20, tarotApi:true,
@@ -642,6 +644,39 @@ function load(k, fallback){ try{ const v=localStorage.getItem(k); return v?JSON.
 function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
 function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+/* ★ v41 括号动作收敛：本机记最近两轮有没有带过，档位决定放行频率 */
+let actRecent = 0;
+function hasAct(s){ return /[（(][^）)]{1,20}[）)]/.test(String(s||'')); }
+function stripAct(s){ return String(s||'').replace(/[（(][^）)]{1,20}[）)]\s*/g,'').trim(); }
+function actAllowed(){
+  const f=state.opts.actFreq||'sometimes';
+  if(f==='never') return false;
+  if(f==='often') return true;
+  return actRecent===0;              // 偶尔：不连续两轮带，本地话术与 API 回复共用这一计数
+}
+function actGateHint(){
+  if((state.opts.actFreq||'sometimes')==='often') return '';
+  return actRecent>0 ? '【本轮动作】上一轮刚写过括号动作，这一轮不要写任何括号动作。' : '';
+}
+function clearOldActs(){
+  let n=0;
+  Object.keys(state.chats||{}).forEach(rid=>{
+    (state.chats[rid]||[]).forEach(m=>{
+      if(m.who==='role' && m.text && !m.type && hasAct(m.text)){
+        const c=stripAct(m.text);
+        if(c){ m.text=c; n++; }
+      }
+    });
+  });
+  saveChats(); renderChat();
+  const st=$('actStatus');
+  if(st) st.textContent = n?('已清掉 '+n+' 条旧回复里的括号动作，消息本身都还在。'):'没有需要清理的括号动作，旧记录本来就是干净的。';
+  return n;
+}
+function noteAct(s){
+  if(hasAct(s)) actRecent=2; else actRecent=Math.max(0,actRecent-1);
+  return s;
+}
 
 const now = new Date();
 const state = {
@@ -699,7 +734,7 @@ const state = {
   freePage: Math.max(0,parseInt(load(LS.freepage,0),10)||0), // ★ 自由栅格当前页
   theme: load(LS.theme,''),                  // ★ 精致主题 id，'' = 原味马卡龙
   games: Object.assign({best:0, board:null, score:0, gobang:null, dice:{me:0,him:0},
-    tab:'2048', gobangApi:false, recordApi:false}, load(LS.games,{})), // ★ 小游戏进度与开关
+    tab:'2048', gobangApi:false, recordApi:false, mine:null, grow:null, growApi:false}, load(LS.games,{})), // ★ 小游戏进度与开关（旧 dice 字段保留兼容）
   phoneTab: load(LS.phonetab,'recents'),   // ★ 电话 App 当前 tab（最近通话 / 联系人 / 拨号盘）
   me: Object.assign({nickname:'',wxid:'',sign:'',region:'',intoCtx:false}, load(LS.me,{})), // ★「我」资料卡
   wxTab: load(LS.wxtab,'wechat'),          // ★ 微信式四栏：微信 / 通讯录 / 发现 / 我
@@ -2098,6 +2133,7 @@ async function deliverRoleReply(roleId, text){
     if(i){ showTyping(); await new Promise(ok=>setTimeout(ok, 420+Math.random()*520)); removeTyping(); }
     pushSpecial(roleId,{who:'role', text:parts[i]});
   }
+  await ttsForReply(roleId, parts);
   return parts.length;
 }
 async function flushPending(){
@@ -3080,7 +3116,7 @@ function msgDigestBody(m){
     return '['+who+']';
   }
   if(m.type==='sticker'){ const f=stickerInfo(m.stk); return '[表情包：'+(f?f.name:'一个表情')+']'; }
-  if(m.type==='voice') return m.asrText ? '[语音] 她说：'+m.asrText : '[语音]';
+  if(m.type==='voice') return (m.asrText && m.who!=='role') ? '[语音] 她说：'+m.asrText : '[语音]';
   if(m.type==='call') return '['+(m.video?'视频':'语音')+'通话 '+fmtDur(m.dur||0)+']';
   if(m.type==='share') return '[分享 '+String(m.src||'网页')+'：'+shareDomain(m.url||'')+'] '+(m.note||'')+'（链接：'+String(m.url||'').slice(0,120)+'）';
   if(m.type==='gift') return '[礼物] '+(m.giftName||'一份礼物');
@@ -3305,9 +3341,9 @@ function setDistillStatus(msg, warn){
   el.textContent=msg; el.classList.toggle('warn',!!warn);
 }
 async function apiDistill(role, convo, old){
-  if(!state.api.key) return null;
+  const cfg=asrCfg(); if(!cfg.key) return null;
   try{
-    const base=(state.api.base||API_DEFAULT.base).replace(/\/+$/,'');
+    const base=cfg.base.replace(/\/+$/,'');
     const res=await fetch(base+'/chat/completions',{method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+state.api.key},
       body:JSON.stringify({model:state.api.model||API_DEFAULT.model, temperature:0.3,
@@ -3375,7 +3411,8 @@ async function apiReply(userText, role, roleId, visionKey, tagHint, excludeMsgs,
     // excludeMsgs：连发合并时那几条已拼进最后一条 user，别在历史里再重复一遍（省 token 也不乱序）
     const ex=excludeMsgs||[];
     const histories = chatsFor(roleId).filter(m=>!ex.includes(m)).slice(-ctxN())
-      .map(m=>({role:m.who==='me'?'user':'assistant', content:msgDigest(m)}));
+      .map(m=>({role:m.who==='me'?'user':'assistant',
+                content:m.who==='me'?msgDigest(m):stripAct(msgDigest(m))}));
     const wc = opt.worldContext!==undefined ? opt.worldContext : worldContext(role, userText, histories);
     // ★ 识图：OpenAI 兼容的 vision 消息，图片压到 768px 的 jpeg data URL 再发
     const IMG_ROLE = visionKey?photoRoleOf(visionKey):'';
@@ -3421,7 +3458,10 @@ async function apiReply(userText, role, roleId, visionKey, tagHint, excludeMsgs,
       : '';
     const SEP = state.opts.msgGroup===false ? '' :
       '【连发几条】想连发时用 ||| 分隔，会被拆成几条气泡依次落下，最多 4 条、每条别太长；不想连发就正常回，别每轮都分，也别在标记里写动作标记或解释。';
-    const ACT = '【动作描写】默认不写括号动作；发图、久别重聊、通话前后、情绪到点上或亲密小动作时可以带一小句（不超过 12 字），一轮最多一处、不要连续两轮都带，别写成小说旁白或舞台说明。';
+    const f=state.opts.actFreq||'sometimes';
+    const ACT = f==='never' ? '【动作描写】完全不写括号动作、不写小说旁白，只像发消息那样说话。'
+      : f==='often' ? '【动作描写】可以常带括号动作，但每轮最多一处、不超过 12 字，别写成小说旁白或舞台说明。'
+      : '【动作描写】默认不写括号动作；发图、久别重聊、通话前后、情绪到点上或亲密小动作时可以带一小句（不超过 12 字），一轮最多一处、不要连续两轮都带，别写成小说旁白或舞台说明。';
     const wp = worldContextParts(role, userText, histories);
     const wc0 = opt.worldContext!==undefined ? opt.worldContext : wp.stable;
     // ↓↓↓ 稳定前缀：同一角色、同一套设定、同一档开关下逐字不变
@@ -3437,7 +3477,7 @@ async function apiReply(userText, role, roleId, visionKey, tagHint, excludeMsgs,
     const DYNAMIC = [
       `【本轮回复要求】${answerHint(userText)}`,
       `今天的日期与她的备注（请自然参考，别硬背出来）：${dayContextStable()}。`,
-      AWAY, PACE,
+      AWAY, PACE, actGateHint(),
       (opt.worldContext!==undefined ? '' : wp.dynamic),
       opt.skipAddress?'':addressContext(role, userText),
       photoMemoryContext(roleId), opt.extra||''
@@ -5276,10 +5316,15 @@ function setWall(id){
   }
   applyWall(); renderSwatches(); updateImageCard();
 }
+function updateNameWho(){
+  const el=$('setNameWho'); if(!el) return;
+  const r=curRole(), i=(state.roles||[]).findIndex(x=>x.id===state.cur);
+  el.textContent='正在改的是：'+(r&&r.name||'（无角色）')+'（当前选中，第 '+(i+1)+' 位）；切换角色后这里会变成另一个人。';
+}
 function saveRoleName(){
   const v = $('setName').value.trim(); if(!v) return;
   curRole().name=v; save(LS.roles,state.roles);
-  renderChatHead(); renderRoleList(); renderRolePickerList();
+  renderChatHead(); renderRoleList(); renderRolePickerList(); updateNameWho();
   alert('角色名字已更新');
 }
 /* ---- API 服务商预设（下拉只是替你填字，不改 saveApi 的保存逻辑） ---- */
@@ -5336,11 +5381,15 @@ function onApiManualEdit(){
   showPresetDesc(custom);
 }
 function saveApi(){
-  state.api = {key:$('apiKey').value.trim(), base:$('apiBase').value.trim()||API_DEFAULT.base, model:$('apiModel').value.trim()||API_DEFAULT.model};
+  state.api = Object.assign({}, state.api, {key:$('apiKey').value.trim(), base:$('apiBase').value.trim()||API_DEFAULT.base, model:$('apiModel').value.trim()||API_DEFAULT.model});
   save(LS.api,state.api);
   renderApiPresets();
   alert(state.api.key ? '已保存，聊天将优先调用 API' : '已清空 Key，聊天使用本地模拟回复');
 }
+/* ★ v40：转写 / 合成可各自接不同厂商；留空就复用聊天那套地址与 Key
+   独立 Key 存在 state.api 里，不勾「带 API 配置导出」时整包不带走 */
+function asrCfg(){ const a=state.api||{}; return {base:a.asrBase||a.base||API_DEFAULT.base, key:a.asrKey||a.key||''}; }
+function ttsCfg(){ const a=state.api||{}; return {base:a.ttsBase||a.base||API_DEFAULT.base, key:a.ttsKey||a.key||''}; }
 function renderRoleList(){
   $('roleList').innerHTML = state.roles.map(r=>`
     <div class="role-row">
@@ -5543,7 +5592,7 @@ async function exportSave(){
       idbAll().catch(()=>[]), imgAll().catch(()=>[]), stkAll().catch(()=>[]), novelAll().catch(()=>[])
     ]);
     pack.songs=await packRecs(songs);
-    pack.imgs =await packRecs(imgs);
+    pack.imgs =await packRecs((imgs||[]).filter(r=>!String(r.key||'').startsWith('tts_')));
     pack.stickers=await packRecs(stickers);
     pack.novels=(novels||[]).map(r=>({id:r.id,name:r.name,text:r.text}));  // 小说正文是纯文本，不用 base64
     // 摘要，方便导入前/后一眼看出里面装了什么
@@ -5711,6 +5760,9 @@ function renderOpts(){
   $('optMomentAI').checked = !!state.opts.momentAI;
   $('optMomentDM').checked = !!state.opts.momentDM;
   $('optVoiceASR').checked = !!state.opts.voiceASR;
+  const asm=$('setAsrMode'); if(asm) asm.value=state.opts.asrMode||'browser';
+  $('optTTS').checked = !!state.opts.tts;
+  updateNameWho();
   $('optCalLunar').checked = state.opts.calLunar!==false;
   $('optMergeBurst').checked = state.opts.mergeBurst!==false;
   $('optMsgGroup').checked = state.opts.msgGroup!==false;
@@ -5739,6 +5791,14 @@ function renderOpts(){
     ? ('已经在一起第 '+togetherDays()+' 天；可去「桌面小组件」勾「💞 在一起 / 🎂 纪念日倒计」。')
     : '填了会出现「在一起 N 天」和「纪念日倒计」两个可选小组件，去「桌面小组件」里勾；留空就不显示天数。';
   if(document.activeElement!==$('setAsrModel')) $('setAsrModel').value=state.opts.asrModel||'whisper-1';
+  const a=state.api||{};
+  [['setAsrBase',a.asrBase||''],['setAsrKey',a.asrKey||''],['setTtsBase',a.ttsBase||''],['setTtsKey',a.ttsKey||''],
+   ['setTtsModel',state.opts.ttsModel||'tts-1'],['setTtsVoice',state.opts.ttsVoice||'alloy']].forEach(([id,v])=>{
+    const el=$(id); if(el && document.activeElement!==el) el.value=v; });
+  const tb=$('setTtsBurst'); if(tb) tb.value=state.opts.ttsBurst||'merge';
+  const te=$('setTtsEngine'); if(te) te.value=state.opts.ttsEngine||'api';
+  const tp=$('setTtsPath'); if(tp && document.activeElement!==tp) tp.value=state.opts.ttsPath||'/audio/speech';
+  const af=$('setActFreq'); if(af) af.value=state.opts.actFreq||'sometimes';
   $('optAutoDistill').checked = !!state.opts.autoDistill;
   const rl=$('replyLenSel'); if(rl) rl.value=replyLen(); renderReplyLenHint();
   $('optTraceAI').checked = !!state.opts.traceAI;
@@ -5765,7 +5825,13 @@ function saveOpts(){
               chatPortrait:$('chatPortraitSel')?$('chatPortraitSel').value:(state.opts.chatPortrait||'off'),
               momentPost:$('optMomentPost').checked, momentAI:$('optMomentAI').checked,
               momentDM:$('optMomentDM').checked,
-              voiceASR:$('optVoiceASR').checked, asrModel:(state.opts.asrModel||'whisper-1'),
+              voiceASR:$('optVoiceASR').checked,
+              asrMode:$('setAsrMode')?($('setAsrMode').value||'browser'):(state.opts.asrMode||'browser'),
+              asrModel:(state.opts.asrModel||'whisper-1'),
+              tts:$('optTTS')?!!$('optTTS').checked:!!state.opts.tts,
+              ttsModel:state.opts.ttsModel||'tts-1', ttsVoice:state.opts.ttsVoice||'alloy', ttsBurst:state.opts.ttsBurst||'merge',
+              ttsEngine:state.opts.ttsEngine||'api', ttsPath:state.opts.ttsPath||'/audio/speech',
+              actFreq:($('setActFreq')?($('setActFreq').value||'sometimes'):(state.opts.actFreq||'sometimes')),
               calLunar:$('optCalLunar').checked,
               mergeBurst:$('optMergeBurst').checked,
               msgGroup:$('optMsgGroup')?$('optMsgGroup').checked:(state.opts.msgGroup!==false),
@@ -5926,7 +5992,7 @@ async function apiText(extra, hint, role, imgUrl, kind){
   if(!state.api.key) return null;
   try{
     const wc=worldContext(role, hint, []);
-    const sys=`【最高优先级 · 角色人设】你现在扮演「${role.name}」。${role.persona}。以上是最高准则，下面任何参考语气/世界观/长度要求与它冲突时一律以人设为准。\n【参考语气】${voiceOf(role).desc}${role.catchphrase?('，口癖是「'+role.catchphrase+'」'):''}${wc?('。世界观设定：'+wc):''}${memoryContext()}${addressContext(role, hint)}。今天的日期与她的备注：${dayContext()}。\n【关系基调 · 恒定】你们一直很亲密、很笃定；他始终热、始终主动。她冷淡或回得晚时他只会更小心更黏一点，不降温、不赌气、不反过来冷淡她。\n【动作描写】默认不写括号动作，情绪到点时偶尔带一小句（不超过 12 字），别写小说旁白。\n${extra}`;
+    const sys=`【最高优先级 · 角色人设】你现在扮演「${role.name}」。${role.persona}。以上是最高准则，下面任何参考语气/世界观/长度要求与它冲突时一律以人设为准。\n【参考语气】${voiceOf(role).desc}${role.catchphrase?('，口癖是「'+role.catchphrase+'」'):''}${wc?('。世界观设定：'+wc):''}${memoryContext()}${addressContext(role, hint)}。今天的日期与她的备注：${dayContext()}。\n【关系基调 · 恒定】你们一直很亲密、很笃定；他始终热、始终主动。她冷淡或回得晚时他只会更小心更黏一点，不降温、不赌气、不反过来冷淡她。\n${(state.opts.actFreq||'sometimes')==='never'?'【动作描写】完全不写括号动作。\n':(state.opts.actFreq==='often'?'【动作描写】可以带一小句括号动作，别写小说旁白。\n':'【动作描写】默认不写括号动作，情绪到点时偶尔带一小句（不超过 12 字），别写小说旁白。\n')}${extra}`;
     let content=hint;
     if(imgUrl && state.opts.vision){
       const du=await imageToDataUrl(imgUrl);
@@ -6015,8 +6081,10 @@ async function pushPrivateLine(roleId, text){
     await deliverRoleReply(roleId, text); return;
   }
   noteRoleMsg(roleId);
-  chatsFor(roleId).push({who:'role', text, t:Date.now()});
+  const line=(!actAllowed()?stripAct(text):text); noteAct(line);
+  chatsFor(roleId).push({who:'role', text:line, t:Date.now()});
   saveChats(); if(state.cur===roleId) renderChat();
+  await ttsForReply(roleId,[line]);
 }
 /* 我给男主动态点赞 / 评论 → 他偶尔来私聊接话，更有代入感 */
 function roleNoticeMyLike(roleId, kind){
@@ -6206,6 +6274,10 @@ function tapMomentComment(mid){
 /* ---------- C3. 聊天扩展：图片 / 红包 / 转账 ---------- */
 let moneyKind='redpacket';
 function pushSpecial(roleId, msg){
+  if(msg.who==='role' && msg.text){
+    if(!actAllowed()) msg.text=stripAct(msg.text);
+    noteAct(msg.text);
+  }
   if(!state.chats[roleId]) state.chats[roleId]=[];
   if(msg.who==='role' && msg.text) noteRoleMsg(roleId);
   state.chats[roleId].push(Object.assign({t:Date.now()},msg));
@@ -6762,12 +6834,12 @@ function mediaMain(){
   if(mediaMode==='camera'){ snapPhoto(); return; }
   if(!mediaRecorder) return;
   if(mediaRecorder.state==='recording'){
-    mediaRecorder.stop();
+    mediaRecorder.stop(); asrLiveStop();
     if(recTimer){ clearInterval(recTimer); recTimer=null; }
     $('mediaMainBtn').textContent='开始录';
   }else{
     mediaChunks=[]; recStart=Date.now();
-    mediaRecorder.start();
+    mediaRecorder.start(); asrLiveStart();
     $('mediaMainBtn').textContent='停止并发';
     $('mediaStatus').textContent='正在听…（再点一次停止，最长 30 秒）';
     recTimer=setInterval(()=>{
@@ -6776,6 +6848,97 @@ function mediaMain(){
       if(sec>=30 && mediaRecorder && mediaRecorder.state==='recording') mediaMain();
     },100);
   }
+}
+/* ============================================================
+   13f. ★ 他的声音（TTS）：三模型分离的最后一段
+   ASR（听） → LLM（想，主模型不变） → TTS（说）
+   独立地址 / Key 可留空（复用聊天 API）；失败只留文字气泡，不卡死、不假装成功。
+   ============================================================ */
+function speakNative(text){
+  try{
+    if(!('speechSynthesis' in window)) return false;
+    window.speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(String(text||'').slice(0,600));
+    u.lang='zh-CN'; u.rate=0.95; u.pitch=1.0;
+    window.speechSynthesis.speak(u); return true;
+  }catch(e){ return false; }
+}
+async function ttsSpeak(text){
+  const cfg=ttsCfg(); if(!cfg.key || !text) return null;
+  try{
+    const body=JSON.stringify({model:state.opts.ttsModel||'tts-1',
+      input:String(text).slice(0,900), voice:state.opts.ttsVoice||'alloy'});
+    const path=(state.opts.ttsPath||'/audio/speech').trim();
+    const url=cfg.base.replace(/\/+$/,'')+(path.charAt(0)==='/'?path:'/'+path);
+    const res=await fetch(url,{method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key}, body});
+    if(!res.ok) return null;
+    const buf=await res.arrayBuffer();
+    if(!buf || buf.byteLength<200) return null;
+    usageLog('tts', String(text).length*2, null, text);
+    return new Blob([buf],{type:res.headers.get('content-type')||'audio/mpeg'});
+  }catch(e){ return null; }
+}
+async function ttsForReply(roleId, parts){
+  if(state.opts.tts!==true) return 0;
+  const cfg=ttsCfg(); if(!parts || !parts.length) return 0;
+  const list = (state.opts.ttsBurst||'merge')==='merge' ? [parts.join(' ')] : parts.slice(0,4);
+  let n=0;
+  // 浏览器本机朗读：0 请求、0 Key，落一条可重播的语音气泡，声音由系统音源决定
+  if((state.opts.ttsEngine||'api')==='browser'){
+    for(const txt of list){
+      const clean=String(txt||'').trim(); if(!clean) continue;
+      speakNative(clean);
+      pushSpecial(roleId,{who:'role', type:'voice', voiceKey:'native',
+        dur:Math.max(1,Math.round(clean.length/4)), asrText:clean.slice(0,120)});
+      n++;
+    }
+    return n;
+  }
+  if(!cfg.key) return 0;
+  for(const txt of list){
+    const clean=String(txt||'').trim(); if(!clean) continue;
+    const blob=await ttsSpeak(clean);
+    if(!blob) break;
+    const key='tts_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
+    state.images[key]=URL.createObjectURL(blob);
+    imgPut({key,blob}).catch(()=>{});
+    pushSpecial(roleId,{who:'role', type:'voice', voiceKey:key,
+      dur:Math.max(1,Math.round(clean.length/4)), asrText:clean.slice(0,120)});
+    n++;
+  }
+  return n;
+}
+async function testTts(){
+  const st=$('ttsStatus');
+  if((state.opts.ttsEngine||'api')==='browser'){
+    const ok=speakNative('你好，我在。');
+    if(st) st.textContent=ok?'正在用浏览器本机音源试听 🔊（0 请求）':'这个浏览器不支持本机朗读，换个浏览器或改用 API 合成';
+    return;
+  }
+  if(st) st.textContent='正在合成一句…（1 次请求）';
+  const blob=await ttsSpeak('你好，我在。');
+  if(!blob){ if(st) st.textContent='没合成成功：地址 / Key / 模型名 / 音色 / 跨域都检查一下，文字聊天不受影响'; return; }
+  const a=new Audio(URL.createObjectURL(blob)); a.play().catch(()=>{});
+  if(st) st.textContent='试听中 🔊（用的就是你填的地址与音色）';
+}
+function saveAsrCfg(){
+  state.api=Object.assign({},state.api,{
+    asrBase:($('setAsrBase').value||'').trim(), asrKey:($('setAsrKey').value||'').trim()});
+  save(LS.api,state.api);
+  $('asrStatus').textContent='已保存：'+(state.api.asrKey?'转写用独立 Key':'转写复用聊天 API 的地址与 Key，只需填模型名');
+}
+function saveTtsCfg(){
+  state.opts.ttsModel=($('setTtsModel').value||'').trim()||'tts-1';
+  state.opts.ttsVoice=($('setTtsVoice').value||'').trim()||'alloy';
+  state.opts.ttsBurst=$('setTtsBurst').value||'merge';
+  state.opts.ttsEngine=$('setTtsEngine').value||'api';
+  state.opts.ttsPath=($('setTtsPath').value||'').trim()||'/audio/speech';
+  state.api=Object.assign({},state.api,{
+    ttsBase:($('setTtsBase').value||'').trim(), ttsKey:($('setTtsKey').value||'').trim()});
+  save(LS.opts,state.opts); save(LS.api,state.api);
+  $('ttsStatus').textContent='已保存：'+(state.opts.tts?'开':'关')+' · '+state.opts.ttsModel+' / '+state.opts.ttsVoice
+    +(state.api.ttsKey?' · 独立 Key':' · 复用聊天 API');
 }
 /* ============================================================
    13d. ★ 语音听懂：接了 API 就把录音转成文字，男主按"说的内容"回复
@@ -6790,17 +6953,60 @@ const VOICE_REPLIES = {
   tsun:['哼…发语音也不提前说一声。…听了。'],
   gentle:['听到了，慢慢说，我在。'], playful:['哦？语音，我点开听了。']
 };
-async function asrTranscribe(blob){
-  if(!state.api.key) return null;
+function asrMode(){ return state.opts.asrMode||'browser'; }
+function asrSupported(){ return !!(window.SpeechRecognition||window.webkitSpeechRecognition); }
+function asrSecure(){ return location.protocol==='https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname); }
+/* ★ 浏览器听写：与录音同时开始，0 请求、0 Key、不进用量看板。
+   浏览器自己的实现可能把音频交给它的厂商服务；支持时优先要求本机处理。 */
+let asrLive=null;
+function asrLiveStart(){
+  asrLive=null;
+  if(asrMode()!=='browser'||!state.opts.voiceASR) return;
+  if(!asrSupported()||!asrSecure()){ asrLive={err:'unsupported',promise:Promise.resolve(null),done:true,resolve:()=>{}}; return; }
   try{
-    const base=(state.api.base||API_DEFAULT.base).replace(/\/+$/,'');
+    const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+    const rec=new R();
+    rec.lang='zh-CN'; rec.interimResults=false; rec.continuous=false;
+    try{ if('processLocally' in rec) rec.processLocally=true; }catch(e){}
+    let text='',resolve;
+    const promise=new Promise(r=>resolve=r);
+    rec.onresult=e=>{ for(let i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal) text+=(e.results[i][0].transcript||''); } };
+    rec.onerror=e=>{ if(asrLive) asrLive.err=e.error||'error'; };
+    rec.onend=()=>{ if(asrLive){ asrLive.done=true; resolve(text.trim().slice(0,300)||null); } };
+    asrLive={rec,promise,resolve,done:false,err:null};
+    rec.start();
+  }catch(e){ asrLive={err:'start-failed',promise:Promise.resolve(null),done:true,resolve:()=>{}}; }
+}
+function asrLiveForce(){ if(asrLive&&!asrLive.done){ asrLive.done=true; asrLive.resolve(null); } }
+function asrLiveStop(){
+  if(!asrLive) return;
+  if(asrLive.rec){ try{ asrLive.rec.stop(); }catch(e){ asrLiveForce(); } }
+  else asrLiveForce();
+  setTimeout(()=>{ if(asrLive&&!asrLive.done) asrLiveForce(); },1600);
+}
+async function asrLiveFinish(){
+  if(!asrLive) return null;
+  return await Promise.race([asrLive.promise,new Promise(r=>setTimeout(()=>r(null),1800))]);
+}
+function asrBrowserStatus(txt){
+  const st=$('asrStatus'); if(!st) return;
+  if(txt) st.textContent='浏览器听写好了：「'+txt.slice(0,40)+'」（0 请求、不花钱），他按内容回你';
+  else st.textContent=asrLive&&asrLive.err==='unsupported'
+    ? '这个浏览器没有听写能力 / 不是 https，可切回「兼容 API」或打字；原音仍可播'
+    : '这次没听清，打字或重说一遍就行（没有发请求）';
+}
+async function asrTranscribe(blob){
+  const cfg=asrCfg(); if(!cfg.key) return null;
+  try{
+    const base=cfg.base.replace(/\/+$/,'');
     const fd=new FormData();
     const ext=(blob.type||'').includes('mp4')?'m4a':((blob.type||'').includes('ogg')?'ogg':'webm');
     fd.append('file', blob, 'voice.'+ext);
     fd.append('model', state.opts.asrModel||'whisper-1');
     fd.append('language','zh');
     const res=await fetch(base+'/audio/transcriptions',{method:'POST',
-      headers:{'Authorization':'Bearer '+state.api.key}, body:fd});
+      headers:{'Authorization':'Bearer '+cfg.key}, body:fd});
     const d=await res.json();
     const out=(d && (d.text||d.result)) ? String(d.text||d.result).trim().slice(0,300) : null;
     usageLog('asr',(blob&&blob.size)||20000,d,out||'');
@@ -6810,12 +7016,18 @@ async function asrTranscribe(blob){
 async function handleVoiceASR(rid, blob, key){
   const msg=(state.chats[rid]||[]).slice(-1)[0];
   if(!msg || msg.type!=='voice') return;
-  if(!state.opts.voiceASR || !state.api.key){
+  const mode=asrMode();
+  if(mode==='browser'){
+    const txt=await asrLiveFinish();
+    if(!txt){ asrBrowserStatus(null); localVoiceFallback(rid); return; }
+    msg.asrText=txt; saveChats(); if(state.cur===rid) renderChat();
+    asrBrowserStatus(txt);
+    askRole(txt,null,null,null);   // 本来就要发的那一次聊天请求，不多一次
+    return;
+  }
+  if(!state.opts.voiceASR || mode==='off' || !asrCfg().key){
     // 不假装听懂：只按风格回一句，原音仍可播
-    setTimeout(()=>{
-      const role=state.roles.find(r=>r.id===rid)||curRole();
-      pushPrivateLine(rid, pick(VOICE_REPLIES[(role&&role.voice)]||VOICE_REPLIES.shy));
-    }, 900+Math.random()*700);
+    localVoiceFallback(rid);
     return;
   }
   $('asrStatus') && ($('asrStatus').textContent='正在把语音转成文字…（额外一次 API 请求）');
@@ -6823,7 +7035,7 @@ async function handleVoiceASR(rid, blob, key){
   if(!txt){
     if($('asrStatus')) $('asrStatus').textContent='没转写出来（服务商可能不支持 /audio/transcriptions 或被跨域拦），原音仍可点开播放';
     const role=state.roles.find(r=>r.id===rid)||curRole();
-    setTimeout(()=>pushPrivateLine(rid, pick(VOICE_REPLIES[(role&&role.voice)]||VOICE_REPLIES.shy)), 700);
+    localVoiceFallback(rid);
     return;
   }
   msg.asrText=txt; saveChats(); if(state.cur===rid) renderChat();
@@ -6832,6 +7044,12 @@ async function handleVoiceASR(rid, blob, key){
   askRole(txt, null, null, null);
 }
 
+function localVoiceFallback(rid){
+  setTimeout(()=>{
+    const role=state.roles.find(r=>r.id===rid)||curRole();
+    pushPrivateLine(rid, pick(VOICE_REPLIES[(role&&role.voice)]||VOICE_REPLIES.shy));
+  }, 900+Math.random()*700);
+}
 function saveVoice(){
   if(!mediaChunks.length){ closeMedia(); return; }
   const dur=Math.max(1,Math.round((Date.now()-recStart)/1000));
@@ -6847,6 +7065,11 @@ function saveVoice(){
   imgPut({key,blob}).then(()=>done()).catch(()=>done('仅本次有效（隐私模式或空间不足）'));
 }
 function playVoice(key){
+  if(key==='native'){
+    const m=(state.chats[state.cur]||[]).slice(-30).find(x=>x.type==='voice'&&x.voiceKey==='native');
+    if(!speakNative(m?m.asrText:'你好，我在。')) alert('这个浏览器不支持本机朗读');
+    return;
+  }
   const u=state.images[key];
   if(!u){ alert('这段语音已经不在了（可能换了设备）'); return; }
   const a=new Audio(u);
@@ -7040,8 +7263,10 @@ async function proactivePush(roleId, text, ev){
   if(state.opts.msgGroup!==false && String(text||'').includes('|||')){
     await deliverRoleReply(roleId, text);
   }else{
-    chatsFor(roleId).push({who:'role', text, t:Date.now()});
+    const line=(!actAllowed()?stripAct(text):text); noteAct(line);
+    chatsFor(roleId).push({who:'role', text:line, t:Date.now()});
     saveChats(); if(state.cur===roleId) renderChat();
+    await ttsForReply(roleId,[line]);
   }
   if(ev.gift && state.opts.roleSendMoney){
     setTimeout(()=>{ roleGiftMoney(roleId,ev.gift,
@@ -7063,7 +7288,7 @@ async function proactiveFor(roleId, ev){
     if(text) text = parseApiActions(text).text;
     if(text && state.opts.lockNotice!==false){
       const a=sessionAway;
-      state.notice={name:role.name||'他', text:String(text).slice(0,60), t:Date.now(), away:a?a.text:''};
+      state.notice={rid:roleId, name:role.name||'他', text:String(text).slice(0,60), t:Date.now(), away:a?a.text:''};
       save(LS.notice,state.notice); renderLock();
     }
   }
@@ -7274,7 +7499,7 @@ function clearTarotLog(){
 const USAGE_KIND = {chat:'💬 聊天回复', proactive:'✨ 主动消息', moment:'💬 朋友圈文案/评论',
   vision:'🖼 识图', group:'👥 群聊', asr:'🎤 语音转写', tarot:'🔮 塔罗解牌',
   call:'📞 通话剧本', diary:'📔 他的日记', game:'🎮 小游戏',
-  distill:'🧠 记忆沉淀', apitest:'◎ 测试连接', tracegen:'🕘 痕迹生成', other:'· 其他'};
+  distill:'🧠 记忆沉淀', apitest:'◎ 测试连接', tracegen:'🕘 痕迹生成', tts:'🔊 他的声音', other:'· 其他'};
 const USAGE_MAX = 4000;
 function usageLog(kind, approxChars, data, outText){
   try{
@@ -7293,7 +7518,7 @@ function usageLog(kind, approxChars, data, outText){
         :(u.cached_tokens!=null?u.cached_tokens:0));
       cacheHit=Math.max(0,+c||0);
     }
-    const isAsr = (kind==='asr');   // 转写按次/按分钟计费，不是 token，别虚增看板 token 数
+    const isAsr = (kind==='asr'||kind==='tts');   // 转写/合成按次或按字符计费，不是 token，别虚增看板 token 数
     const rec = {t:Date.now(), kind:kind||'other',
       in: isAsr ? 0 : (est ? Math.max(1,Math.ceil((approxChars||600)/1.7)) : +pin),
       out: isAsr ? 0 : (est ? Math.max(1,Math.ceil(String(outText||'').length/1.7)) : +pout),
@@ -7455,13 +7680,19 @@ function makeNotice(){
   let line = a ? pick(pool) : pick(IDLE_BY_TIME[timeOfDay()]||DAY_LINES.idle);
   const v=voiceOf(r), ticks=r.catchphrase?[r.catchphrase]:(v.tails||[]);
   if(ticks.length && Math.random()<0.35) line+=' '+pick(ticks);
-  const n={name:(r&&r.name)||'他', text:line, t:Date.now(), away:a?a.text:''};
+  const n={rid:(r&&r.id)||state.cur, name:(r&&r.name)||'他', text:line, t:Date.now(), away:a?a.text:''};
   state.notice=n; save(LS.notice,n);
   return n;
 }
+function noticeRid(){
+  const n=state.notice; if(!n) return undefined;
+  if(n.rid && (state.roles||[]).some(r=>r.id===n.rid)) return n.rid;
+  const byName=(state.roles||[]).find(r=>r.name===n.name);
+  return byName?byName.id:undefined;
+}
 function openNoticeChat(){
   if(state.opts.lockNotice!==false && state.notice){
-    unlock(); setTimeout(()=>{ openChatDirect(); },260);
+    unlock(); setTimeout(()=>{ openChatDirect(noticeRid()); },260);
   }else{
     unlock(); setTimeout(()=>openApp('calendar'),260);
   }
@@ -7783,7 +8014,8 @@ async function callTalkStart(){
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder || !ok){
     $('callSrc').textContent='这里用不了麦克风；点 ⌨️ 打字说一句也行'; return;
   }
-  if(!state.api.key || state.opts.voiceASR===false){
+  const mode=asrMode();
+  if(state.opts.voiceASR===false || mode==='off' || (mode==='api'&&!asrCfg().key)){
     $('callSrc').textContent='没开语音转写，点 ⌨️ 打字说一句就行'; return;
   }
   try{
@@ -7795,12 +8027,13 @@ async function callTalkStart(){
     callNow.talkStream=st; callNow.talkRec=rec; callNow.talkChunks=[];
     rec.ondataavailable=e=>{ if(e.data && e.data.size) callNow.talkChunks.push(e.data); };
     rec.onstop=()=>callTalkFinish();
-    rec.start();
+    rec.start(); asrLiveStart();
     $('callTalkBtn').classList.add('rec'); $('callTalkBtn').textContent='🔴 松开结束';
   }catch(e){ $('callSrc').textContent='麦克风没授权，点 ⌨️ 打字说一句也行'; }
 }
 function callTalkStop(){
   if(callNow && callNow.talkRec && callNow.talkRec.state==='recording'){ try{ callNow.talkRec.stop(); }catch(e){} }
+  asrLiveStop();
 }
 function stopTalk(){
   if(!callNow) return;
@@ -7813,11 +8046,17 @@ async function callTalkFinish(){
   const chunks=callNow.talkChunks.slice(), type=(callNow.talkRec&&callNow.talkRec.mimeType)||'audio/webm';
   stopTalk();
   if(!chunks.length) return;
-  $('callSrc').textContent='正在把你说的话转成文字…（额外一次转写请求）';
-  const txt=await asrTranscribe(new Blob(chunks,{type}));
+  let txt=null;
+  if(asrMode()==='browser'){
+    $('callSrc').textContent='正在整理浏览器听写…（0 请求）';
+    txt=await asrLiveFinish();
+  }else{
+    $('callSrc').textContent='正在把你说的话转成文字…（额外一次转写请求）';
+    txt=await asrTranscribe(new Blob(chunks,{type}));
+  }
   if(!callNow || callNow.phase!=='active') return;
   if(txt) callSay(txt,'voice');
-  else $('callSrc').textContent='没转写出来，点 ⌨️ 打字说一句也行';
+  else $('callSrc').textContent=(asrMode()==='browser'?'没听清，':'没转写出来，')+'点 ⌨️ 打字说一句也行';
 }
 (function bindCallTalk(){
   const b=document.getElementById('callTalkBtn'); if(!b) return;
@@ -8074,6 +8313,18 @@ const GAME_LINES = {
   cheat:{shy:['…这、这局算你赢。','（小声）我不说。'],cool:['嗯，你说了算。','记你赢。'],
     sun:['哇，你偷偷开挂啦！','好啦好啦，这局给你～'],tsun:['哼…才不拆穿你。','别得意，我装没看见。'],
     gentle:['不急，玩得开心就好。','这局依你。'],playful:['被你抓到小动作咯～','嘘，我不说出去～']},
+  mineWin:{shy:['…全、全清了。','你排得好稳，我看着呢。'],cool:['干净。','扫完了。'],
+    sun:['哇！一颗都没踩到！','好厉害呀～'],tsun:['哼，这次算你厉害。','别得意，我看着呢。'],
+    gentle:['一格一格来，很稳。','这局很漂亮，慢慢来就好。'],playful:['哦？认真起来了～','这下我得记一笔。']},
+  mineLose:{shy:['…没、没关系。','再开一张就好，我陪你。'],cool:['踩了。','下一张。'],
+    sun:['啊——没关系没关系！','再来一张嘛～'],tsun:['哼，这局不算。','再来，我不说。'],
+    gentle:['不急，换一张就好。','我在，慢慢来。'],playful:['哎呀，被它藏住咯～','这局不算不算～']},
+  growStage:{shy:['…它、它又长了一点。','今天也和你在。'],cool:['嗯，长了一节。','记下了。'],
+    sun:['哇！又长大啦！','今天也一起来了～'],tsun:['哼，也就还行。','别看我，我天天都在。'],
+    gentle:['慢慢长，不急。','今天也来了，很好。'],playful:['哦？它偷偷长高了～','记一笔，算我们的。']},
+  growCare:{shy:['…嗯，今天也在。','陪着你，不急。'],cool:['来了。','嗯，记下了。'],
+    sun:['今天也来啦～','好开心，又见到你。'],tsun:['哼，才不是特意等你。','天天来，我记着呢。'],
+    gentle:['今天也一起，很好。','不急，慢慢来。'],playful:['又来啦～我记一笔。','今天也算我们的。']},
   tmDare:{shy:['…做、做到了。（小声）别笑我。','（照做了，耳尖红了）'],cool:['照做。','嗯，完成了。'],
     sun:['好！我照做啦～','看我的！'],tsun:['哼，做就做。','别以为我不敢。'],
     gentle:['好，听你的。','照做了，不急。'],playful:['这有什么难～','做完啦，轮到你咯。']}
@@ -8117,18 +8368,30 @@ function renderCheat(){
       <button class="cheat-btn" onclick="cheatGobSkip()">⏸ 让他发呆一手</button>
       <button class="cheat-btn wide" onclick="cheatGobWin()">★ 直接赢这局</button>
       <div class="cheat-mini">「指一步」只画粉圈、不替你落子；「直接赢」补齐一条线成五连。他仍按人设接一句，0 请求。</div>`;
+  }else if(tab==='mine'){
+    box.innerHTML=`<div class="cheat-hd">✦ 扫雷作弊 · 只改本机这张雷图</div>
+      <button class="cheat-btn" onclick="cheatMineFlag()">✦ 替我标一颗雷</button>
+      <button class="cheat-btn" onclick="cheatMineOpen()">✧ 悄悄开一格安全的</button>
+      <button class="cheat-btn" onclick="cheatMineRevive()">↺ 踩了也不算</button>
+      <div class="cheat-mini">作弊开的格子不计入最快纪录，也不会触发破纪录请求。</div>`;
+  }else if(tab==='grow'){
+    box.innerHTML=`<div class="cheat-hd">✦ 一起养作弊 · 只改本机天数</div>
+      <button class="cheat-btn" onclick="cheatGrowDay()">✧ 多陪一天</button>
+      <button class="cheat-btn" onclick="cheatGrowBack()">↶ 退回一天</button>
+      <div class="cheat-mini">作弊推进的阶段照常写进养成本，不会触发 API 请求。</div>`;
   }else{
-    box.innerHTML='<div class="cheat-hd">✦ 作弊已开</div><div class="cheat-mini">掷骰子和真心话没有输赢可改，切到 2048 或五子棋就有按钮啦。</div>';
+    box.innerHTML='<div class="cheat-hd">✦ 作弊已开</div><div class="cheat-mini">切到 2048 / 五子棋 / 扫雷 / 一起养就有对应按钮啦。</div>';
   }
 }
 
 /* ---------- 面板切换 ---------- */
-const GAME_TABS=[['2048','2048'],['gobang','五子棋'],['dice','掷骰子'],['truth','真心话']];
+const GAME_TABS=[['2048','2048'],['gobang','五子棋'],['mine','扫雷'],['grow','一起养']];
 function renderGames(){
   $('gameTabs').innerHTML=GAME_TABS.map(([k,t])=>
     `<div class="gtab ${state.games.tab===k?'on':''}" onclick="gameTab('${k}')">${t}</div>`).join('');
   $('g2048Api').checked=!!state.games.recordApi;
   $('gobApi').checked=!!state.games.gobangApi;
+  const ga=$('growApi'); if(ga) ga.checked=!!state.games.growApi;
   gameTab(state.games.tab, true);
   renderCheat();
   if(!$('gameLine').textContent || $('gameLine').textContent==='…') gameSay('选个游戏，一起玩会儿吧。');
@@ -8140,7 +8403,7 @@ function gameTab(k, noSave){
   GAME_TABS.forEach(([id])=>$('gp-'+id).classList.toggle('on',id===k));
   g2048Init(); g2048Render();
   gobInit(); gobDraw();
-  renderDice(); gameSayOnce(); renderCheat();
+  mineInit(); mineRender(); growRender(); gameSayOnce(); renderCheat();
 }
 function gameSayOnce(){
   const r=curRole(); $('gameFace').innerHTML=avatarHTML(r,26); $('gameWho').textContent=r.name||'他';
@@ -8551,58 +8814,282 @@ function cheatGobWin(){
 })();
 
 /* ============================================================
-   3) 掷骰子：本地随机，0 请求，战绩随存档走
+   3) 扫雷：每局随机布雷（首点后才生成），纯本机 0 请求，战绩随存档走
+   ★ 每局重抽雷位，不复用上局图；可存/复用一张雷图，但默认永远随机
    ============================================================ */
-const DICE_FACE=['','⚀','⚁','⚂','⚃','⚄','⚅'];
-function renderDice(){
-  const d=state.games.dice||{};
-  $('diceMeV').textContent=DICE_FACE[d.me||1];
-  $('diceHimV').textContent=DICE_FACE[d.him||1];
-  $('diceHimN').textContent=(curRole().name||'他');
-  const w=d.win||0,l=d.lose||0,t=d.tie||0;
-  $('diceStat').textContent='战绩：你赢 '+w+' · 他赢 '+l+' · 平 '+t;
+const MINE_LEVELS={easy:{n:9,m:10},mid:{n:12,m:22},hard:{n:16,m:40}};
+let mineTimer=null, minePress=null, mineLong=false;
+function mineState(){
+  if(!state.games.mine || typeof state.games.mine!=='object') state.games.mine={};
+  const m=state.games.mine;
+  if(!MINE_LEVELS[m.level]) m.level='easy';
+  if(!Array.isArray(m.best)) { if(!m.best||typeof m.best!=='object') m.best={}; }
+  return m;
 }
-function rollDice(){
-  const r=curRole();
-  $('diceMe').classList.add('rolling'); $('diceHim').classList.add('rolling');
-  setTimeout(()=>{
-    const a=1+Math.floor(Math.random()*6), b=1+Math.floor(Math.random()*6);
-    const d=state.games.dice=Object.assign({win:0,lose:0,tie:0},state.games.dice||{});
-    d.me=a; d.him=b;
-    if(a>b){ d.win++; $('diceResult').textContent='你赢啦 '+a+' : '+b; gameSay(gameLine('diceLose')); }
-    else if(a<b){ d.lose++; $('diceResult').textContent=(r.name||'他')+' 赢了 '+a+' : '+b; gameSay(gameLine('diceWin')); }
-    else { d.tie++; $('diceResult').textContent='平局 '+a+' : '+b; gameSay(gameLine('diceTie')); }
-    $('diceMe').classList.remove('rolling'); $('diceHim').classList.remove('rolling');
-    saveGames(); renderDice();
-  },420);
+function mineNeighbors(i,n){
+  const x=i%n,y=Math.floor(i/n),out=[];
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+    if(!dx&&!dy) continue;
+    const nx=x+dx,ny=y+dy;
+    if(nx>=0&&nx<n&&ny>=0&&ny<n) out.push(ny*n+nx);
+  }
+  return out;
+}
+function mineLay(safe, fixed){
+  const m=mineState(), n=m.n, total=n*n;
+  let pos;
+  if(fixed) pos=fixed.slice();
+  else{
+    const ban=new Set([safe].concat(mineNeighbors(safe,n)));
+    const pool=[]; for(let i=0;i<total;i++) if(!ban.has(i)) pool.push(i);
+    for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=pool[i]; pool[i]=pool[j]; pool[j]=t; }
+    pos=pool.slice(0,m.mines);
+  }
+  const set=new Set(pos);
+  m.cells.forEach((c,i)=>{ c.m=set.has(i)?-1:mineNeighbors(i,n).filter(k=>set.has(k)).length; });
+  m.laid=pos.slice();
+  m.started=true; m.t0=Date.now();
+}
+function mineInit(){
+  const m=mineState();
+  const cfg=MINE_LEVELS[m.level];
+  if(!Array.isArray(m.cells)||m.cells.length!==cfg.n*cfg.n||m.n!==cfg.n){ mineNew(m.level); }
+  if(mineTimer) clearInterval(mineTimer);
+  mineTimer=setInterval(()=>{
+    if(state.games.tab!=='mine') return;
+    const el=$('mineTime'); if(!el) return;
+    const g=mineState();
+    el.textContent=(g.started&&!g.over?Math.floor((Date.now()-g.t0)/1000):(g.elapsed||0))+'s';
+  },250);
+  bindMinePress();
+}
+function mineNew(level, useSaved){
+  const m=mineState();
+  const lv=MINE_LEVELS[level]?level:(m.level||'easy');
+  const cfg=MINE_LEVELS[lv];
+  m.level=lv; m.n=cfg.n; m.mines=cfg.m;
+  m.cells=Array.from({length:cfg.n*cfg.n},()=>({m:0,o:false,f:false}));
+  m.started=false; m.over=false; m.win=false; m.t0=0; m.elapsed=0; m.flagMode=false;
+  m.laid=null; m.fixed=false; m.cheated=false;
+  if(useSaved && m.saved && m.saved.level===lv && Array.isArray(m.saved.pos) && m.saved.pos.length===cfg.m){
+    mineLay(null,m.saved.pos.slice());
+    m.fixed=true; m.started=false; m.t0=0;   // 存图：等首点再计时，雷位不再重抽
+  }
+  saveGames(); mineRender();
+  const rs=$('mineResult'); if(rs) rs.textContent='点第一格才布雷，每局都不一样';
+}
+function mineSaveLayout(){
+  const m=mineState(), st=$('mineResult');
+  if(!m.laid){ if(st) st.textContent='先点开第一格，布好雷才能存这张图'; return; }
+  m.saved={level:m.level,pos:m.laid.slice()}; saveGames();
+  if(st) st.textContent='这张雷图存好了（本机，可不用）';
+}
+function mineUseSaved(){
+  const m=mineState(), st=$('mineResult');
+  if(!m.saved){ if(st) st.textContent='还没存过雷图，先点「📌 存这张图」'; return; }
+  mineNew(m.saved.level,true);
+  if(st) st.textContent='用回了存的那张图，其他局照样随机';
+}
+function mineFlagMode(v){
+  const m=mineState(); m.flagMode=!!v; saveGames(); mineRender();
+}
+function mineFlag(i){
+  const m=mineState(),c=m.cells[i];
+  if(!c||c.o||m.over) return;
+  c.f=!c.f; saveGames(); mineRender();
+}
+function mineOpen(i){
+  const m=mineState(),c=m.cells[i];
+  if(!c||c.o||c.f||m.over) return;
+  if(!m.started){
+    if(m.fixed&&m.laid){ m.started=true; m.t0=Date.now(); }
+    else mineLay(i);
+  }
+  c.o=true;
+  if(c.m===-1){ mineLose(); return; }
+  if(c.m===0){
+    const stack=[i],seen=new Set([i]);
+    while(stack.length){
+      const k=stack.pop();
+      mineNeighbors(k,m.n).forEach(nb=>{
+        const cc=m.cells[nb];
+        if(!cc.o&&!cc.f&&cc.m!==-1&&!seen.has(nb)){
+          cc.o=true; seen.add(nb); if(cc.m===0) stack.push(nb);
+        }
+      });
+    }
+  }
+  mineCheckWin(); saveGames(); mineRender();
+}
+function mineTap(i){
+  const m=mineState(); if(m.over) return;
+  const c=m.cells[i]; if(!c) return;
+  if(c.o){ mineChord(i); return; }
+  if(m.flagMode){ mineFlag(i); return; }
+  mineOpen(i);
+}
+function mineChord(i){
+  const m=mineState(),c=m.cells[i];
+  if(!c.o||!c.m||m.over) return;
+  const nb=mineNeighbors(i,m.n);
+  if(nb.filter(k=>m.cells[k].f).length!==c.m) return;
+  nb.forEach(k=>{ if(!m.cells[k].f&&!m.cells[k].o) mineOpen(k); });
+}
+function mineCheckWin(){
+  const m=mineState();
+  if(!m.started || m.over) return;
+  if(!m.cells.every(c=>c.m===-1||c.o)) return;
+  m.over=true; m.win=true; m.elapsed=Math.floor((Date.now()-m.t0)/1000);
+  const prev=m.best[m.level], isBest=(!prev||m.elapsed<prev)&&!m.cheated;
+  if(isBest) m.best[m.level]=m.elapsed;
+  m.winN=(m.winN||0)+1; saveGames(); mineRender(); mineReact(true,isBest,m.elapsed);
+}
+function mineLose(){
+  const m=mineState(); m.over=true; m.win=false;
+  m.elapsed=Math.floor((Date.now()-(m.t0||Date.now()))/1000);
+  m.cells.forEach(c=>{ if(c.m===-1) c.o=true; });
+  m.loseN=(m.loseN||0)+1; saveGames(); mineRender(); mineReact(false,false,0);
+}
+function mineReact(win,isBest,sec){
+  gameSay(gameLine(win?'mineWin':'mineLose')+(win?('（'+sec+' 秒'+(isBest?' · 新纪录':'')+'）'):''));
+  const st=$('mineResult');
+  if(st) st.textContent=win?('全清啦，'+sec+' 秒'+(isBest?' · 新纪录':'')):'踩到雷了，点「换一张图」再来';
+  // 只在破纪录 + 开关开 + 接了 API 时，最多 1 次请求
+  if(win&&isBest&&state.api.key&&state.games.recordApi) mineRecordApi(sec);
+}
+async function mineRecordApi(sec){
+  const out=await apiText('她刚在扫雷里用 '+sec+' 秒破了自己这个难度的最快纪录。请用这个角色的人设、说话风格和口癖，轻轻接一句、一两句口语中文，别解释规则、别提 API、别用动作标记。',
+    '（她在小游戏里破了纪录，轻轻接一句）',curRole(),null,'game');
+  if(out) gameSay(String(out).replace(/\[\[[\s\S]*?\]\]/g,'').trim().slice(0,120));
+}
+function mineRender(){
+  const box=$('mineBoard'); if(!box) return;
+  const m=mineState();
+  box.style.gridTemplateColumns='repeat('+m.n+',1fr)';
+  box.className='mine-board lv'+m.level;
+  box.innerHTML=m.cells.map((c,i)=>{
+    const cls='mine-cell'+(c.o?' op':'')+(c.f?' fl':'')+(c.o&&c.m===-1?' boom':'')+(c.o&&c.m>0?' n'+c.m:'');
+    let txt='';
+    if(c.f) txt='✦';
+    else if(c.o){ if(c.m===-1) txt='✕'; else if(c.m) txt=String(c.m); }
+    return '<div class="'+cls+'" data-mi="'+i+'" onclick="mineTap('+i+')">'+txt+'</div>';
+  }).join('');
+  const st=$('mineStat');
+  if(st) st.textContent='通关 '+(m.winN||0)+' · 踩雷 '+(m.loseN||0)+' · 最快 '+(m.best[m.level]?(m.best[m.level]+' 秒'):'—')
+    +' · 旗 '+m.cells.filter(c=>c.f).length+'/'+m.mines+' · '+(m.flagMode?'标旗中':'点开中');
+  const fm=$('mineFlagBtn'); if(fm) fm.textContent=m.flagMode?'点开中（点一下切回）':'标旗模式';
+  const lv=$('mineLevel'); if(lv) lv.value=m.level;
+  bindMinePress();
+}
+function bindMinePress(){
+  const box=$('mineBoard'); if(!box||box.dataset.bound) return;
+  box.dataset.bound='1';
+  const clear=()=>{ if(minePress){ clearTimeout(minePress); minePress=null; } };
+  box.addEventListener('touchstart',e=>{
+    const el=e.target.closest&&e.target.closest('[data-mi]'); if(!el) return;
+    mineLong=false; clear();
+    minePress=setTimeout(()=>{ mineLong=true; mineFlag(+el.dataset.mi); },420);
+  },{passive:true});
+  ['touchmove','touchend','touchcancel'].forEach(ev=>box.addEventListener(ev,clear,{passive:true}));
+  box.addEventListener('click',e=>{ if(mineLong){ e.stopPropagation(); e.preventDefault(); mineLong=false; } },true);
+}
+/* 作弊：只改本机雷图，不算纪录、不触发请求 */
+function cheatMineFlag(){
+  const m=mineState(); const cand=m.cells.map((c,i)=>({c,i})).filter(x=>x.c.m===-1&&!x.c.f&&!x.c.o);
+  if(!cand.length) return; const t=pick(cand); t.c.f=true; m.cheated=true;
+  saveGames(); mineRender(); gameSay('…这颗，我替你标了。');
+}
+function cheatMineOpen(){
+  const m=mineState(); const cand=m.cells.map((c,i)=>({c,i})).filter(x=>x.c.m!==-1&&!x.c.o&&!x.c.f);
+  if(!cand.length) return; m.cheated=true; mineOpen(pick(cand).i);
+}
+function cheatMineRevive(){
+  const m=mineState(); if(!m.over||m.win) return;
+  m.cells.forEach((c,i)=>{ if(c.m===-1){ c.o=false; c.f=false; } });
+  m.over=false; m.win=false; m.cheated=true; saveGames(); mineRender();
+  gameSay('…当没踩到，继续。');
 }
 
 /* ============================================================
-   4) 真心话大冒险：本机题库，0 请求
+   4) 一起养：每天一次互动，阶段按天数推进，断签不惩罚、不降温
+   ★ 0 请求；阶段变化可选 1 次 API（默认关）；手动存回忆卡
    ============================================================ */
-const TM_TRUTH=[
-  '最近一次偷偷开心是因为什么？','你最想和我一起做的一件小事是什么？',
-  '有没有一句话，你打了又删掉？','今天最累的那一刻在想什么？',
-  '你最舍不得我哪一点？','如果明天不用早起，你想怎么过？',
-  '你手机里最舍不得删的一张照片是什么？','上一次真心笑出声是因为谁？',
-  '有没有一个没说出口的愿望？','你最怕我突然不说话的哪一刻？'
-];
-const TM_DARE=[
-  '用最认真的话夸对面一句','学一句对方常说的话',
-  '给对方起一个只有你们知道的小名','立刻发一条只写「在吗」的消息',
-  '把手机里最近一张照片给对方看','对着屏幕笑三秒不许停',
-  '说一句平时绝对不好意思说的话','给对方挑一首歌',
-  '用三个词形容现在的心情','答应对方一件今天就能做到的小事'
-];
-function drawTruth(kind){
-  const k=kind||(Math.random()<.5?'truth':'dare');
-  const q=pick(k==='truth'?TM_TRUTH:TM_DARE);
-  const toHim=Math.random()<.5;
-  const r=curRole();
-  $('tmCard').innerHTML='<div class="tm-who">'+(k==='truth'?'💌 真心话':'🎯 大冒险')+' · 这题给'+(toHim?(r.name||'他'):'你')+'</div>'
-    +'<div class="tm-q">'+esc(q)+'</div>';
-  if(toHim) gameSay(gameLine(k==='truth'?'tmTruth':'tmDare'));
-  else gameSay('这题给你啦，我不偷看。');
+const GROW_STAGES=[{d:0,e:'🌰',name:'一颗小种子'},{d:1,e:'🌱',name:'发芽了'},{d:3,e:'🌿',name:'长叶了'},
+  {d:6,e:'🌷',name:'结了花苞'},{d:10,e:'🌸',name:'开花了'},{d:16,e:'🍓',name:'结小果子'}];
+const GROW_ACTS=[['water','✦ 浇点水'],['talk','♡ 说句话'],['song','♪ 听首歌']];
+function growState(){
+  if(!state.games.grow||typeof state.games.grow!=='object') state.games.grow={};
+  const g=state.games.grow;
+  if(typeof g.days!=='number') g.days=0;
+  if(!Array.isArray(g.log)) g.log=[];
+  return g;
+}
+function growStageOf(days){ let s=0; GROW_STAGES.forEach((x,i)=>{ if(days>=x.d) s=i; }); return s; }
+function growToday(){ return dateKey(new Date()); }
+let growLogAll=false;
+function growRender(){
+  const g=growState(), st=growStageOf(g.days), cur=GROW_STAGES[st], next=GROW_STAGES[st+1], done=g.today===growToday();
+  const art=$('growArt'); if(art) art.textContent=cur.e;
+  const tt=$('growTitle'); if(tt) tt.textContent='一起养了 '+g.days+' 天 · '+cur.name;
+  const sub=$('growSub');
+  if(sub) sub.textContent=next?('再陪它 '+(next.d-g.days)+' 天，就'+next.name):'已经长成我们的小果子啦';
+  const bar=$('growBar');
+  if(bar){ const a=GROW_STAGES[st].d, b=next?next.d:GROW_STAGES[st].d;
+    bar.style.width=(next?Math.min(100,Math.round((g.days-a)/Math.max(1,b-a)*100)):100)+'%'; }
+  const btn=$('growBtns');
+  if(btn) btn.innerHTML=GROW_ACTS.map(([k,t])=>
+    '<button class="btn '+(done?'ghost ':'')+'mini grow-care" '+(done?'disabled':'')+' onclick="growCare(\''+k+'\')">'+t+'</button>').join('');
+  const day=$('growDay'); if(day) day.textContent=done?'今天已经陪过它啦，明天再来':'今天还没陪它，点一下就好';
+  const log=$('growLog');
+  if(log){
+    const arr=growLogAll?g.log:g.log.slice(0,5);
+    log.innerHTML=arr.length?arr.map(x=>{
+      const a=GROW_ACTS.find(y=>y[0]===x.k)||GROW_ACTS[0];
+      return '<div class="grow-line"><span>'+esc(x.d)+'</span><span>'+esc(a[1])+'</span><span>'+esc(GROW_STAGES[x.stage]?GROW_STAGES[x.stage].name:'')+'</span></div>';
+    }).join(''):'<div class="grow-line"><span>还没有记录，今天开始吧</span></div>';
+  }
+  const more=$('growMore'); if(more) more.textContent=growLogAll?'收起':'展开全部（共 '+g.log.length+' 条）';
+}
+function growCare(kind){
+  const g=growState(), today=growToday();
+  if(g.today===today){ gameSay('今天已经陪过它啦，明天再来，不急。'); return; }
+  const before=growStageOf(g.days);
+  g.today=today; g.days++;
+  const after=growStageOf(g.days);
+  g.log.unshift({d:today,k:kind,stage:after}); if(g.log.length>60) g.log.length=60;
+  saveGames(); growRender();
+  const note=$('growStageNote');
+  if(after>before){
+    gameSay(gameLine('growStage')+'（'+GROW_STAGES[after].name+'）');
+    if(note) note.textContent='✦ 今天'+GROW_STAGES[after].name+'了，想留一张回忆卡可以点下面';
+    if(state.games.growApi&&state.api.key) growStageApi(GROW_STAGES[after].name);
+  }else{
+    gameSay(gameLine('growCare'));
+    if(note) note.textContent='';
+  }
+}
+async function growStageApi(name){
+  const out=await apiText('她和你一起养的小盆栽今天'+name+'了，已经一起陪了 '+growState().days+' 天。请用这个角色的人设、说话风格和口癖，轻轻接一句、一两句口语中文，别提 API、别用动作标记。',
+    '（一起养的小盆栽长大了，轻轻接一句）',curRole(),null,'game');
+  if(out) gameSay(String(out).replace(/\[\[[\s\S]*?\]\]/g,'').trim().slice(0,120));
+}
+function growMemory(){
+  const g=growState(), name=(curRole()&&curRole().name)||'他';
+  state.memories.unshift({id:'m_'+Date.now()+'_grow', date:growToday(),
+    text:'「'+name+'」和我的小盆栽：'+GROW_STAGES[growStageOf(g.days)].name+'（一起养了 '+g.days+' 天）', imgKey:''});
+  save(LS.memories,state.memories); renderUs(); renderDeskWidgets();
+  const st=$('growStageNote'); if(st) st.textContent='存好啦，回忆卡里多了一张';
+}
+function growToggleLog(){ growLogAll=!growLogAll; growRender(); }
+function cheatGrowDay(){
+  const g=growState(), before=growStageOf(g.days);
+  g.days=Math.max(0,g.days+1); g.today=''; g.log.unshift({d:'作弊',k:'water',stage:growStageOf(g.days)});
+  saveGames(); growRender(); gameSay('…悄悄多陪了一天。');
+  const note=$('growStageNote'); if(note&&growStageOf(g.days)>before) note.textContent='✦ 用作弊推进到了'+GROW_STAGES[growStageOf(g.days)].name;
+}
+function cheatGrowBack(){
+  const g=growState(); g.days=Math.max(0,g.days-1); g.today=''; g.log.shift();
+  saveGames(); growRender(); gameSay('退回一天，慢慢来。');
 }
 
 /* ============================================================
@@ -8614,7 +9101,7 @@ function drawTruth(kind){
 const FREE_DOCK_DEFAULT = ['chat','photos','music','settings'];
 const FREE_SIZES = [[1,1],[2,1],[2,2]];   // 小卡 / 横卡 / 大卡
 const FREE_ROWS = 10;                       // ★ 每页固定 10 行，刚好一屏，放不下自动去下一页
-const BUILD_TAG = 'v39 · 缓存友好';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
+const BUILD_TAG = 'v43 · 扫雷与一起养';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
 function freeCardKey(kind,id){ return kind+':'+id; }
 function freeAppList(){ return iconCfg().filter(i=>!(i.app==='weather'&&state.wx.hidden)); }
 function freeWdgList(){ return (state.widgets||[]).slice(0,3).filter(id=>WIDGETS.some(w=>w.id===id)); }
@@ -9251,7 +9738,7 @@ function freeTip(txt){
    每个 id 一套纯 CSS 几何小图形：颜色、圆光、方块点阵、弧线、波形柱，
    不引图片、不靠系统 emoji 字体，任何手机长一样（也不照搬任何现成卡面）。 */
 const WIDGET_SKINS = {
-  weather:{a:'#ffdca8',c:'wm-weather',h:'<div class="wm-glow"></div><div class="wm-sun"></div><div class="num">26°</div>'},
+  weather:{a:'#ffdca8',c:'wm-weather',h:'<div class="wm-glow"></div><div class="wm-sun"></div><div class="num" data-wxnum></div>'},
   todo:{a:'#d9f2d5',c:'wm-todo',h:'<i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i></i><i class="on"></i>'},
   diary:{a:'#ffe1ee',c:'wm-diary',h:'<div class="dbar"></div><div class="dnum">26</div>'},
   music:{a:'#e6ddff',c:'wm-music',h:'<i></i><i></i><i></i><i></i>'},
@@ -9266,7 +9753,15 @@ const WIDGET_SKINS = {
 function widgetSkin(id){ return WIDGET_SKINS[id]||WIDGET_SKINS.chat; }
 function widgetMini(id, big){
   const sk=widgetSkin(id);
-  return `<div class="wmini ${sk.c}${big?' big':''}" style="--wm-a:${sk.a}">${sk.h}</div>`;
+  let h=sk.h;
+  if(id==='weather'){
+    // 皮肤上的数字必须与卡片正文同源，不再留一个写死的装饰温度
+    let t=null;
+    try{ const d=wxCurrent()[0]; if(d) t=(d.now!=null?d.now:d.t); }catch(e){}
+    h = (t!=null && t!=='') ? h.replace('<div class="num" data-wxnum></div>','<div class="num" data-wxnum>'+Math.round(t)+'°</div>')
+                            : h.replace('<div class="num" data-wxnum></div>','');
+  }
+  return `<div class="wmini ${sk.c}${big?' big':''}" style="--wm-a:${sk.a}">${h}</div>`;
 }
 function widgetAccent(id){ return widgetSkin(id).a; }
 

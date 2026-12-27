@@ -44,7 +44,7 @@
    D. 摄像头 / 麦克风（https 或 localhost）   E. 人设 / 世界书上传文件
   13d. 状态与通知层（真实电量网络 / 锁屏通知 / 分享卡 / 用量看板 / 本机文件）
   13e. 假来电与通话页 / 通讯录拨号盘与最近通话 / 视频小窗 / 他的日记（一次通话 0~1 次请求）
-  13f. 🎮 小游戏一页四款（2048 / 五子棋 / 掷骰子 / 真心话），默认 0 请求
+  13f. 🎮 小游戏一页四款（2048 / 五子棋 / 扫雷 / 一起养），默认 0 请求
   13g. 桌面重构：自由栅格 / 卡片尺寸与拖动自排 / 胶囊 dock / 真机全屏（默认全关）
   13h. 收尾：小组件原创视觉皮肤 / 🔍 全局搜索（0 请求）/ 🎼 歌单分组与 m3u 文本
    14. 初始化
@@ -419,7 +419,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .world-tag{flex:none;text-align:center;font-size:10px;color:var(--sub);background:rgba(255,255,255,.6);padding:3px 0;letter-spacing:.5px}
 .chat-panel{display:none;flex:none;padding:10px 12px;background:rgba(255,255,255,.94);border-top:1px solid rgba(160,130,145,.18)}
 .chat-panel.on{display:block;max-height:min(380px,56vh);overflow-y:auto;
-  overscroll-behavior:contain;padding-bottom:20px;scrollbar-width:thin}
+  overscroll-behavior:contain;padding-bottom:26px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 /* ★ 面板顶部入口按钮：比普通 mini 稍大，点 ＋ 只出这一排，不再默认弹出照片格子 */
 .chat-tab{font-size:12.5px;padding:9px 12px;border-radius:12px;line-height:1.3}
 #chatTabs{gap:8px}
@@ -438,8 +438,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .foot-face{font-size:18px}
 .foot-send{padding:8px 13px;border-radius:14px;font-size:12.5px}
 #app-chat .app-foot{gap:6px}
-.panel-photos{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px;
-  max-height:224px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-bottom:2px}
+.panel-photos{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px;padding-bottom:2px}
 .panel-photo{aspect-ratio:1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;border:2px solid transparent;box-shadow:0 2px 8px rgba(150,110,130,.14)}
 .panel-photo:active{transform:scale(.94)}
 /* 图片气泡 */
@@ -548,8 +547,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
   font-size:12px;color:var(--ink);cursor:pointer;font-family:inherit;text-align:left}
 #msgMenu button:active{background:#ffe8f0}
 /* ========== 表情包（独立面板与独立存储，不混进相册） ========== */
-.sticker-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px;max-height:186px;
-  overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-bottom:2px}
+.sticker-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px;padding-bottom:2px}
 .sticker-item{aspect-ratio:1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:2px;font-size:26px;cursor:pointer;position:relative;border:2px solid transparent;box-shadow:0 2px 8px rgba(150,110,130,.14);overflow:hidden}
 .sticker-item:active{transform:scale(.94)}
@@ -1385,20 +1383,38 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
 .gob-board{width:100%;aspect-ratio:1;background:#f6dfb8;border-radius:14px;display:block;touch-action:manipulation;box-shadow:inset 0 0 0 1px rgba(150,110,70,.2)}
 .gob-status{display:flex;align-items:center;justify-content:space-between;margin-top:9px;font-size:11px;color:var(--ink)}
 .gob-status .gob-tag{background:#fff;border-radius:10px;padding:4px 9px;color:var(--sub);font-size:10px}
-/* 骰子 */
-.dice-row{display:flex;gap:12px;justify-content:center;margin:6px 0 2px}
-.dice-side{flex:1;background:#fff;border-radius:16px;padding:12px 6px;text-align:center}
-.dice-side .dn{font-size:10px;color:var(--sub);margin-bottom:4px}
-.dice-side .dv{font-size:52px;line-height:1.15;transition:transform .2s}
-.dice-side.rolling .dv{animation:diceshake .45s infinite}
-@keyframes diceshake{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
-.dice-result{text-align:center;font-size:13px;font-weight:700;color:#c4566f;margin-top:10px;min-height:18px}
-/* 真心话 */
-.tm-card{background:linear-gradient(160deg,#fff1f6,#f2eaff);border-radius:18px;padding:20px 16px;text-align:center;min-height:118px;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
-.tm-card .tm-who{font-size:10px;color:var(--sub);letter-spacing:1px}
-.tm-card .tm-q{font-size:15px;font-weight:700;color:var(--ink);line-height:1.6}
-.tm-cho{display:flex;gap:8px;justify-content:center;margin-top:10px}
+/* 扫雷 */
+.mine-head{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.mine-head .inp{flex:1;min-width:0;font-size:11px;padding:7px 8px}
+.mine-clock{background:#fff;border-radius:11px;padding:7px 9px;font-size:10px;color:var(--sub);white-space:nowrap}
+.mine-clock b{font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+.mine-board{display:grid;gap:2px;background:#eadfe6;border-radius:14px;padding:5px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.mine-cell{aspect-ratio:1;border-radius:5px;background:#fff;display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
+.mine-board.lvmid .mine-cell{font-size:10px;border-radius:4px}
+.mine-board.lvhard .mine-cell{font-size:9px;border-radius:3px}
+.mine-cell.op{background:#f7edf4;box-shadow:inset 0 1px 3px rgba(160,130,145,.14)}
+.mine-cell.fl{background:#ffe4ee}
+.mine-cell.boom{background:linear-gradient(135deg,#ffb6cd,#ffd8b1);font-size:13px}
+.mine-cell.n1{color:#6f96cf}.mine-cell.n2{color:#69b58e}.mine-cell.n3{color:#e08a7d}
+.mine-cell.n4{color:#9a83d0}.mine-cell.n5{color:#c4795f}.mine-cell.n6{color:#4fa8ad}
+.mine-cell.n7{color:#8d7a6a}.mine-cell.n8{color:#c4566f}
+.mine-result{text-align:center;font-size:12px;font-weight:700;color:#c4566f;margin:9px 0 6px;min-height:18px}
+.mine-ctrls{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+/* 一起养 */
+.grow-box{background:linear-gradient(160deg,#fff1f6,#eef7ee);border-radius:18px;padding:16px 12px;text-align:center}
+.grow-art{font-size:54px;line-height:1.3;filter:drop-shadow(0 6px 10px rgba(160,130,145,.18))}
+.grow-title{font-size:14px;font-weight:800;color:var(--ink);margin-top:4px}
+.grow-sub{font-size:10px;color:var(--sub);margin-top:3px}
+.grow-bar{height:8px;background:rgba(255,255,255,.8);border-radius:8px;overflow:hidden;margin:10px 18px 0}
+.grow-bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#ffb6cd,#a8d8b0);transition:width .3s}
+.grow-btns{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.grow-care{flex:1;font-size:11px;padding:8px 2px}
+.grow-care:disabled{opacity:.55}
+.grow-log{margin-top:9px;background:#fff;border-radius:12px;padding:4px 9px;font-size:10px;color:var(--sub)}
+.grow-line{display:flex;justify-content:space-between;gap:6px;padding:5px 0;border-bottom:1px solid rgba(160,130,145,.1)}
+.grow-line:last-child{border-bottom:none}
+.grow-more{display:block;margin:6px auto 0}
 
 /* ---- 批次7：通话 / 通讯录 / 他的日记 ---- */
 #callView{position:absolute;inset:0;z-index:62;display:none;flex-direction:column;align-items:center;
@@ -2276,7 +2292,7 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
       <button class="btn ghost" style="margin-top:14px">关闭 ✕</button>
     </div>
 
-    <!-- ============ 批次8：🎮 小游戏（4 个小游戏收一页，默认 0 请求） ============ -->
+    <!-- ============ 批次8：🎮 小游戏（2048 / 五子棋 / 扫雷 / 一起养，默认 0 请求） ============ -->
     <div class="layer" id="app-games">
       <div class="app-head">
         <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
@@ -2318,25 +2334,42 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
           <label class="game-opt"><input type="checkbox" id="gobApi" onchange="gameOpt('gobangApi',this.checked)"> 让他真的想一步（每步 1 次 API，一局几十步＝几十次请求，不推荐常开）</label>
         </div>
 
-        <div class="game-panel" id="gp-dice">
-          <div class="dice-row">
-            <div class="dice-side" id="diceMe"><div class="dn">我</div><div class="dv" id="diceMeV">⚀</div></div>
-            <div class="dice-side" id="diceHim"><div class="dn" id="diceHimN">他</div><div class="dv" id="diceHimV">⚀</div></div>
+        <div class="game-panel" id="gp-mine">
+          <div class="mine-head">
+            <select class="inp" id="mineLevel" onchange="mineNew(this.value)" style="flex:1;min-width:0">
+              <option value="easy">9×9 · 10 雷</option><option value="mid">12×12 · 22 雷</option><option value="hard">16×16 · 40 雷</option>
+            </select>
+            <div class="mine-clock">用时 <b id="mineTime">0s</b></div>
+            <button class="btn ghost mini" onclick="mineNew()">↻ 换一张图</button>
           </div>
-          <div class="dice-result" id="diceResult">点一下一起掷 🎲</div>
-          <div class="row" style="justify-content:center;margin-top:8px"><button class="btn" onclick="rollDice()">🎲 一起掷</button></div>
-          <div class="game-note" id="diceStat">战绩：你赢 0 · 他赢 0 · 平 0</div>
-          <div class="game-note">纯本地随机、0 请求；他会按人设接一句输赢，战绩随存读档走。</div>
+          <div class="mine-board lveasy" id="mineBoard"></div>
+          <div class="mine-result" id="mineResult">点第一格才布雷，每局都不一样</div>
+          <div class="mine-ctrls">
+            <button class="btn ghost mini" id="mineFlagBtn" onclick="mineFlagMode(!(state.games.mine&&state.games.mine.flagMode))">标旗模式</button>
+            <button class="btn ghost mini" onclick="mineSaveLayout()">存这张图</button>
+            <button class="btn ghost mini" onclick="mineUseSaved()">用存的</button>
+          </div>
+          <div class="game-note" id="mineStat">通关 0 · 踩雷 0 · 最快 —</div>
+          <div class="game-note">每局<b>随机布雷</b>：首次点开后才生成雷区，首点及其周围一定安全，不会背图；长按格子标旗，标旗模式或长按都能标，点已开的数字会在旗数对上时自动展开周围。纯本机计算、<b>0 请求</b>，战绩随存读档走；只有破纪录且你开了「破纪录点评」才最多 1 次请求。</div>
         </div>
 
-        <div class="game-panel" id="gp-truth">
-          <div class="tm-cho">
-            <button class="btn ghost mini" onclick="drawTruth('truth')">💌 真心话</button>
-            <button class="btn ghost mini" onclick="drawTruth('dare')">🎯 大冒险</button>
+        <div class="game-panel" id="gp-grow">
+          <div class="grow-box">
+            <div class="grow-art" id="growArt">🌰</div>
+            <div class="grow-title" id="growTitle">一起养了 0 天 · 一颗小种子</div>
+            <div class="grow-sub" id="growSub">再陪它 1 天，就发芽了 🌿</div>
+            <div class="grow-bar"><i id="growBar" style="width:0%"></i></div>
           </div>
-          <div class="tm-card" id="tmCard"><div class="tm-who">点上面抽一题</div><div class="tm-q">抽到「他」时，他会按人设答一句</div></div>
-          <div class="row" style="justify-content:center;margin-top:10px"><button class="btn mini" onclick="drawTruth()">🎲 换一题</button></div>
-          <div class="game-note">题库写在本机、0 请求；随机决定这题给谁，抽到他就按说话风格回一句。趣味向，不接 API 也能玩。</div>
+          <div class="grow-btns" id="growBtns"></div>
+          <div class="game-note" id="growDay">今天还没陪它，点一下就好</div>
+          <div class="img-status" id="growStageNote" style="margin:4px 0"></div>
+          <div class="row" style="justify-content:center;margin-top:6px">
+            <button class="btn ghost mini" onclick="growMemory()">♡ 存进回忆卡</button>
+            <label class="game-opt" style="margin:0"><input type="checkbox" id="growApi" onchange="gameOpt('growApi',this.checked)"> 阶段变化时让他真的写一句</label>
+          </div>
+          <div class="grow-log" id="growLog"></div>
+          <button class="btn ghost mini grow-more" id="growMore" onclick="growToggleLog()">展开全部</button>
+          <div class="game-note">每天一次互动（浇水 / 说句话 / 听首歌），阶段按<b>一起陪过的天数</b>推进：发芽→长叶→花苞→开花→结果。<b>断签不惩罚、不降温</b>，他不会冷你；默认全本机话术、<b>0 请求</b>，阶段变化想让他真的写才勾上面的开关（最多 1 次请求）。可手动存一张回忆卡。</div>
         </div>
 
         <div class="game-bubble" id="gameBubble">
@@ -2425,7 +2458,8 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
         <div class="card" data-cat="api">
           <h3>当前角色名字</h3>
           <div class="row"><input class="inp" id="setName" placeholder="角色名字"><button class="btn" onclick="saveRoleName()">保存</button></div>
-          <div class="hint">修改后聊天页顶部立即生效，并存入 localStorage。</div>
+          <div class="hint" id="setNameWho" style="color:var(--accent);font-weight:600"></div>
+          <div class="hint">修改后聊天页顶部、会话列表、锁屏通知与 system 里的名字立即生效，并存入 localStorage。等价于在「角色管理」里编辑同一个字段；<b>只改显示名</b>，不动人设、号码与头像。</div>
         </div>
         <div class="card" data-cat="look">
           <h3>壁纸配色与风格</h3>
@@ -2678,8 +2712,9 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
           <div class="hint" style="margin-top:4px">
             · <b>2048</b>：滑动/方向键合并，每滑一次纯本地计算；<b>只有破纪录那一局最多点评一句</b>，绝不每滑一次发请求。<br>
             · <b>五子棋</b>：15×15，他默认用<b>本地启发式棋力</b>＋按说话风格落一句话，界面写明「不是 AI」；可选「让他真的想一步」每步 1 次请求，一局几十步就是几十次，<b>不推荐常开</b>，坐标不合法会回退本地。<br>
-            · <b>掷骰子 / 真心话大冒险</b>：纯本地随机和本机题库，0 请求；他按人设接一句，战绩随存读档走。<br>
-            · 两个可选开关都在小游戏页里，默认关；用量看板会单列「🎮 小游戏」这一类。
+            · <b>扫雷</b>：每局<b>随机布雷</b>、首点后才生成，长按 / 🚩 模式标旗，数字格可自动展开；战绩与最快时间随存档走，纯本机 0 请求。<br>
+            · <b>一起养</b>：每天一次互动，按天数推进发芽→开花→结果，<b>断签不惩罚、不降温</b>；本机话术、0 请求，可手动存回忆卡。<br>
+            · 可选开关都在小游戏页里，默认关；只有破纪录 / 阶段变化这类节点最多 1 次请求，用量看板单列「小游戏」。
           </div>
         </div>
         <div class="card" data-cat="data about">
@@ -2738,11 +2773,44 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
         </div>
         <div class="card" data-cat="chat">
           <h3>🎤 语音 · 他能不能听懂</h3>
-          <label class="save-check"><input type="checkbox" id="optVoiceASR" onchange="saveOpts()"> ★ 接了 API 后，<b>把语音转成文字再给他</b>（每条语音额外一次转写请求，他会按你<b>说的内容</b>回复，不是只看到「[语音]」）</label>
+          <label class="save-check"><input type="checkbox" id="optVoiceASR" onchange="saveOpts()"> ★ <b>把语音转成文字再给他</b>（他会按你<b>说的内容</b>回复，不是只看到「[语音]」）</label>
+          <span class="label" style="margin-top:8px">转写方式</span>
+          <div class="row"><select class="inp" id="setAsrMode" onchange="saveOpts()">
+            <option value="browser">浏览器识别（免费 · 推荐）</option>
+            <option value="api">兼容 API（额外一次转写请求）</option>
+            <option value="off">关（只回一句「收到语音」）</option>
+          </select></div>
           <span class="label" style="margin-top:8px">转写模型名（服务商要支持 /audio/transcriptions）</span>
           <div class="row"><input class="inp" id="setAsrModel" placeholder="whisper-1"><button class="btn mini" onclick="saveAsrModel()">保存</button></div>
+          <span class="label" style="margin-top:8px">转写地址 / Key（<b>留空＝用聊天 API 的地址和 Key</b>，所以平时只填模型名就够）</span>
+          <div class="row"><input class="inp" id="setAsrBase" placeholder="留空＝聊天 API 地址"><input class="inp" id="setAsrKey" placeholder="留空＝聊天 Key" type="password"></div>
+          <div class="row" style="margin-top:6px"><button class="btn ghost mini" onclick="saveAsrCfg()">保存转写地址 / Key</button></div>
           <div class="img-status" id="asrStatus" style="margin:6px 0 4px"></div>
-          <div class="hint">· 录音本身<b>只存在本机</b>，点语音气泡可回放；开了转写才会把这段音频发给你<b>自己填的 API 服务商</b>（OpenAI 兼容的 <code style="font-size:10px">/audio/transcriptions</code>，Bearer 用你的 Key）。<br>· 不是所有服务商都有转写接口、浏览器跨域也可能被拦；<b>失败或没接 API 时不假装听懂</b>，只回一句按他说话风格写的「收到语音」话术，原音照样能播。<br>· 转写成功会把文字显示在小气泡下方，并写进聊天记录，所以之后的上下文和记忆沉淀也能带上。<br>· 纯前端不做本地语音识别（浏览器自带识别在国内多数不可用且要另授权），没接 API 就<b>不会</b>语音转文字。</div>
+          <div class="hint">· <b>浏览器识别</b>：用手机浏览器自带的听写（Web Speech API），<b>0 请求、0 Key、不花 ASR 的钱</b>，识别出的文字走本来就要发的那一次聊天请求。要 https 与麦克风授权，<code style="font-size:10px">file://</code> 打开不行；浏览器自己的实现可能把音频交给它的厂商服务（Chrome→Google、Safari→Apple），支持时优先要求本机处理，<b>不走你的 Key、不进用量看板</b>。不支持 / 拒绝 / 没听清就明确提示，<b>不假装听懂、不空发请求</b>。<br>· 录音本身<b>只存在本机</b>，点语音气泡可回放；只有选<b>兼容 API</b> 才会把这段音频发给你<b>自己填的 API 服务商</b>（OpenAI 兼容的 <code style="font-size:10px">/audio/transcriptions</code>，Bearer 用你的 Key）。<br>· 不是所有服务商都有转写接口、浏览器跨域也可能被拦；<b>失败或没接 API 时不假装听懂</b>，只回一句按他说话风格写的「收到语音」话术，原音照样能播。<br>· 转写成功会把文字显示在小气泡下方，并写进聊天记录，所以之后的上下文和记忆沉淀也能带上。<br>· 识别质量由浏览器当月用的模型决定，偶尔断句或错字；国内定制浏览器 / 部分内置 WebView 可能没有这个接口。<br>· <b>为什么只有一个模型名</b>：转写走同一家服务商的 <code style="font-size:10px">/audio/transcriptions</code>，地址和 Key 直接复用聊天那套，所以只需告诉它用哪个转写模型；想用<b>另一家</b>的 ASR，才在上面填独立地址与 Key。</div>
+        </div>
+        <div class="card" data-cat="chat">
+          <h3>✍️ 括号动作 · 出现频率</h3>
+          <div class="row"><select class="inp" id="setActFreq" onchange="saveOpts()"><option value="never">从不出现</option><option value="sometimes">偶尔（默认，不连续两轮）</option><option value="often">常出现</option></select></div>
+          <div class="row" style="margin-top:8px"><button class="btn ghost mini" onclick="clearOldActs()">🧹 清掉已有聊天里的括号动作</button></div>
+          <div class="img-status" id="actStatus" style="margin:6px 0 4px"></div>
+          <div class="hint">· 本机记住最近两轮有没有带过括号：选「偶尔」时不会连续两轮出现；<b>本地话术</b>和<b>喂给模型的历史</b>里旧括号段都会先洗掉，不再当范文照抄。<b>前面每条都带过也没关系</b>：发给模型的历史是临时清洗后的，本机计数从当前这轮重新开始，不会"以后每条都带"。<br>· 选「从不」则彻底不出现；选「常出现」放行，但仍限制每轮最多一处、不超过 12 字。<br>· 🧹 是给你手动点的一键清爽：只抹掉他文字消息里的括号段，<b>不动你的消息、图片说明、语音字幕，也不删消息</b>；不点就只做临时清洗，已存下的旧记录原样保留。<br>· 纯本机逻辑，0 请求、不改存档结构。</div>
+        </div>
+        <div class="card" data-cat="chat api">
+          <h3>🔊 他的声音 · 让文字真的读出来</h3>
+          <label class="save-check"><input type="checkbox" id="optTTS" onchange="saveOpts()"> ★ 接了 API 后，<b>把他的文字回复念出来</b>（LLM 照旧写文字，再由 TTS 合成语音气泡；分离架构，聊天人设/连发/缓存都不变）</label>
+          <span class="label" style="margin-top:8px">发音方式</span>
+          <div class="row"><select class="inp" id="setTtsEngine"><option value="api">API 合成（真实音质，按字符计费）</option><option value="browser">浏览器本机朗读（0 请求 0 Key，免费但偏机械）</option></select></div>
+          <span class="label" style="margin-top:8px">合成模型名 / 音色</span>
+          <div class="row"><input class="inp" id="setTtsModel" placeholder="tts-1"><input class="inp" id="setTtsVoice" placeholder="alloy"></div>
+          <span class="label" style="margin-top:8px">连发几条时怎么念</span>
+          <div class="row"><select class="inp" id="setTtsBurst"><option value="merge">合成一段（默认，1 次请求）</option><option value="each">逐条念（最多 4 次请求）</option></select></div>
+          <span class="label" style="margin-top:8px">合成地址 / Key（<b>留空＝用聊天 API 的地址和 Key</b>）</span>
+          <div class="row"><input class="inp" id="setTtsBase" placeholder="留空＝聊天 API 地址"><input class="inp" id="setTtsKey" placeholder="留空＝聊天 Key" type="password"></div>
+          <span class="label" style="margin-top:8px">合成路径（默认 /audio/speech，别家路径不同就改这里）</span>
+          <div class="row"><input class="inp" id="setTtsPath" placeholder="/audio/speech"></div>
+          <div class="row" style="margin-top:6px"><button class="btn mini" onclick="saveTtsCfg()">保存</button><button class="btn ghost mini" onclick="testTts()">🔊 试听一句</button></div>
+          <div class="img-status" id="ttsStatus" style="margin:6px 0 4px"></div>
+          <div class="hint">· 推荐 <b>三模型分离</b>：ASR（听）→ 聊天主模型（想）→ TTS（说）。三个都只填各自模型名，地址/Key 留空就共用聊天那套；想用别家再单独填。<br>· 文字气泡照常先落，语音气泡跟在后面、点一下可播，小字是字幕；连发可合成一段或逐条念。<br>· 合成<b>失败/没接 API/关开关</b>就只有文字，不卡死、不假装成功；音频只存本机，导出存档<b>不带</b>合成音频，也不带独立 Key（不勾「带 API 配置导出」）。<br>· TTS 按字符/按次计费，不计 token；用量看板归到「🔊 他的声音」。浏览器跨域被拦时同样只留文字。<br>· <b>不止 OpenAI</b>：凡是提供 OpenAI 兼容 <code style="font-size:10px">/audio/speech</code> 的服务都能用（智谱 GLM-TTS 就是 <code style="font-size:10px">glm-tts</code> + <code style="font-size:10px">female</code>，同路径同格式；很多兼容中转也有）。ElevenLabs、Azure 等是自家格式，路径/请求体不同，需要单独适配。<br>· <b>没有 TTS 服务也能有声音</b>：发音方式选「浏览器本机朗读」，用系统自带音源念，0 请求、0 Key、不花钱，音色由手机系统决定；点语音气泡可重播。<br>· <b>智谱语音同样接不了的情况</b>：聊天主接口若被浏览器跨域（CORS）拦下，同一域名的 <code style="font-size:10px">/audio/speech</code> 也会一样被拦——这是域名级的浏览器限制，与用哪个语音模型无关；这时请改用「浏览器本机朗读」，或换一家放行浏览器直连的兼容服务 / 自己加一层转发。</div>
         </div>
         <div class="card" data-cat="chat api">
           <h3>聊天记忆 · 接 API 后能记多少</h3>
