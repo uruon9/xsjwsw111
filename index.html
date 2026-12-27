@@ -970,7 +970,12 @@ body.theme-dark .br-trace.self{border-left-color:#8aa7d8}
 .br-cartbar{display:flex;align-items:center;justify-content:space-between;
   background:rgba(255,255,255,.82);border-radius:16px;padding:10px 13px;margin-top:10px;
   font-size:12px;color:var(--ink);box-shadow:0 3px 12px rgba(160,120,140,.09)}
-.br-cartbar b{background:var(--accent);color:#fff;font-size:11px;border-radius:11px;padding:6px 12px}
+.br-cartbar b{background:var(--accent);color:#fff;font-size:11px;border-radius:11px;padding:6px 12px;cursor:pointer}
+.br-add{flex:none;font-size:10px;font-weight:700;color:#fff;background:var(--accent);
+  border-radius:10px;padding:5px 9px;cursor:pointer}
+.br-sub{flex:none;font-size:11px;font-weight:700;color:var(--sub);background:rgba(160,130,145,.14);
+  border-radius:9px;padding:5px 8px;cursor:pointer}
+.br-price{flex:none}
 .br-search-fake{background:rgba(160,130,145,.09);border-radius:12px;padding:10px 12px;
   font-size:12px;color:var(--sub)}
 .br-query{display:flex;align-items:center;gap:8px;background:rgba(160,130,145,.09);
@@ -1484,6 +1489,22 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
 .diary-text{font-size:12px;line-height:1.9;color:var(--ink);margin-top:6px;white-space:pre-wrap}
 .diary-btns{display:flex;gap:6px;margin-top:8px}
 .diary-btns button{border:none;background:#fff0f5;color:#c4566f;border-radius:9px;font-size:10px;padding:4px 9px;cursor:pointer}
+
+/* v32：加号面板就地标注 / 本机文件折叠 */
+.panel-tag-sel{position:absolute;bottom:2px;left:2px;right:2px;width:auto;max-width:calc(100% - 4px);
+ font-size:8px;padding:1px 2px;border:1px solid rgba(160,130,145,.35);border-radius:6px;
+ background:rgba(255,255,255,.92);color:#7a5566;cursor:pointer}
+.panel-newtag{display:flex;align-items:center;gap:6px;margin-top:7px;padding:6px;
+ border:1px dashed rgba(190,130,155,.45);border-radius:12px;background:rgba(255,255,255,.72)}
+.panel-newtag img{width:38px;height:38px;object-fit:cover;border-radius:9px;flex:none}
+.panel-newtag .btn{flex:none;font-size:10px;padding:4px 8px}
+.file-chips{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0 6px}
+.file-chip{border:1px solid rgba(160,130,145,.3);background:rgba(255,255,255,.7);color:var(--sub);
+ border-radius:999px;font-size:10px;padding:3px 9px;cursor:pointer}
+.file-chip.on{background:#ffd7e5;border-color:#f0a8c0;color:#a94163}
+.file-head{cursor:pointer;user-select:none}
+.file-more{display:block;width:100%;margin-top:5px;border:1px dashed rgba(160,130,145,.35);
+ background:rgba(255,255,255,.7);color:#a95d79;border-radius:9px;font-size:10px;padding:4px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -1586,6 +1607,7 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
           <div id="panelPhoto" style="display:none;margin-top:8px">
             <span class="label" id="panelPhotoTip">选一张相册里的照片发出去</span>
             <div class="panel-photos" id="panelPhotos"></div>
+            <div id="panelNewTag"></div>
             <div class="row" style="margin-top:8px">
               <label class="btn ghost mini" for="chatImgFile">＋ 本机图片</label>
               <input type="file" id="chatImgFile" accept="image/*" class="hidden-file" onchange="sendLocalImage(this)" oncancel="onFileCancel()">
@@ -2362,7 +2384,7 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
       </div>
       <div class="app-body off" id="browserTracesView">
         <div id="browserTraces"></div>
-        <div class="br-status">↻ 换一批是本机题库 · ✎ 让他写一批才发 1 次请求<br>存进回忆只写本机，不进聊天提示词、不进小金库</div>
+        <div class="br-status">↻ 生成一批 / 换一批都是本机题库 · ✎ 让他写一批才发 1 次请求<br>清空后仍可再生成 · 存进回忆只写本机，不进聊天提示词、不进小金库</div>
       </div>
       <div class="br-tabbar" id="browserTabs">
         <button class="br-tab on" data-tab="home" onclick="setBrowserTab('home')"><span>🏠</span>起始页</button>
@@ -2472,12 +2494,23 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
             <input type="file" id="imgBg" accept="image/*" class="hidden-file" onchange="pickImage(this,'chatbg')" oncancel="onFileCancel()">
             <button class="btn ghost mini" onclick="removeImage('chatbg')">清除</button>
           </div>
+          <span class="label" style="margin-top:8px">聊天里的立绘浮层</span>
+          <select class="inp" id="chatPortraitSel" onchange="saveOpts();applyChatBackground()">
+            <option value="off">不显示（默认，立绘只留在锁屏 / 名片 / 通话页）</option>
+            <option value="r-s">右下角 · 小</option>
+            <option value="r-m">右下角 · 中（原来的样子）</option>
+            <option value="r-l">右下角 · 大</option>
+            <option value="l-s">左下角 · 小</option>
+            <option value="l-m">左下角 · 中</option>
+            <option value="l-l">左下角 · 大</option>
+          </select>
+          <div class="hint" id="chatPortraitHint" style="margin:4px 0 2px">上传立绘不再自动占住聊天区；想留浮层再在这里选，随时改、随存档走。</div>
           <div class="img-status" id="imgStatus">图片存在本机浏览器，刷新或关掉重开都还在</div>
           <div class="hint">
             · 点「选择图片」直接弹系统文件选择器，<b>不用联网、不用上传服务器</b>；图片支持 <b>png / jpg / jpeg / webp / gif 等</b>，选到非图片会红字提示。<br>
             · 壁纸会盖住原来的渐变与装饰，叠一层薄白纱保证时间文字可读；切换下方配色会自动恢复渐变壁纸。<br>
             · 壁纸全局共用；<b>聊天背景是默认兜底</b>——在下面「角色管理」编辑角色时上传「专属聊天背景」，就会只对这个男主生效，切角色自动换。<br>
-            · 每个角色自己的头像、立绘、专属背景都在角色表单里，角色再多也不用反复切来切去；立绘是右下角浮层，≠ 聊天背景。
+            · 每个角色自己的头像、立绘、专属背景都在角色表单里；<b>立绘 ≠ 聊天背景</b>，聊天里要不要浮层由上面那个下拉决定，默认不显示。
           </div>
         </div>
         <!-- ★ 所有上传入口的类型速查，免得每次翻设置找 -->
@@ -2755,7 +2788,7 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
               <button class="btn ghost mini" onclick="removeRoleImage('rolebg')">用全局背景</button>
               <button class="btn ghost mini" onclick="usePortraitAsBg()">⬆ 用立绘当背景</button>
             </div>
-            <div class="img-status" id="rfImgStatus" style="margin:6px 0 10px">不传就用设置里的全局聊天背景；立绘仍是右下角浮层，和背景是两回事</div>
+            <div class="img-status" id="rfImgStatus" style="margin:6px 0 10px">不传就用设置里的全局聊天背景；立绘浮层在「设置 → 图片与背景」里单独开关，和背景是两回事</div>
             <span class="label">人设文本（越具体越好）</span><textarea class="inp" id="rfPersona" rows="4" placeholder="性格、说话方式、和我的关系…"></textarea>
             <div class="row" style="margin-top:6px;flex-wrap:wrap">
               <label class="btn ghost mini" for="rfPersonaFile">📄 上传文件填人设</label>

@@ -577,6 +577,7 @@ const LS = {
   phonetab:'macaron_phone_tab',
   me:'macaron_me', wxtab:'macaron_wx_tab', cllogin:'macaron_cl_login',
   traces:'macaron_browser_traces', browsertab:'macaron_browser_tab',
+  browsercart:'macaron_browser_cart',
   tracelinks:'macaron_trace_links'
 };
 function load(k, fallback){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):fallback; }catch(e){ return fallback; } }
@@ -647,6 +648,7 @@ const state = {
   traces: load(LS.traces,null),            // ★ 他的痕迹：null=还没生成过，[]=手动清空
   traceLinks: load(LS.tracelinks,null),      // ★ 痕迹联动配额：按天记，防刷屏
   browserTab: load(LS.browsertab,'home'),   // ★ 浏览器当前页：起始页 / 他的痕迹
+  browserCart: load(LS.browsercart,[]),       // ★ 模拟购物车：随存档走，不扣钱、不进小金库
   browserSite: 'home',                    // 运行时：当前站点
   appStack: [],                         // App 间返回历史（运行时，不落盘）
   chatStack: [],                        // 聊天子视图返回历史（运行时）
@@ -680,6 +682,21 @@ let callNow=null, dialNum='';
 save(LS.roles, state.roles);   // 把补全的字段写回去
 if(!state.roles.some(r=>r.id===state.cur)) state.cur = state.roles[0].id;
 try{ state.wx.hidden = localStorage.getItem('macaron_wx_hidden')==='1'; }catch(e){}
+/* ★ 旧存档清理：每个男主只跟「我」有关系，彼此互不相识，不会去对方朋友圈点赞评论。
+   只清「角色发的动态」里别的角色的痕迹；我发的动态不动（他们各自看得到我的朋友圈）。 */
+function cleanMomentStrangers(){
+  let n=0;
+  (state.moments||[]).forEach(m=>{
+    if(!m || m.rid==='me' || !m.rid) return;
+    const before=(m.likes||[]).length+(m.comments||[]).length;
+    m.likes=(m.likes||[]).filter(x=>x==='me');
+    m.comments=(m.comments||[]).filter(c=>c && (c.rid==='me'||c.rid===m.rid));
+    n += before-(m.likes.length+m.comments.length);
+  });
+  if(n) save(LS.moments,state.moments);
+  return n;
+}
+cleanMomentStrangers();
 
 /* ============================================================
    3. SVG 立绘与头像生成（★ 画风都在这里，纯内联矢量，无图片文件）
@@ -2212,11 +2229,11 @@ function ensureTraces(){
 }
 function freshTraces(){
   state.traces=makeTraces(); save(LS.traces,state.traces);
-  renderBrowser(); setBrowserStatus('换了一批本机模拟的痕迹 · 0 请求');
+  renderBrowser(); setBrowserStatus('生成了一批本机模拟的痕迹 · 0 请求');
 }
 function clearTraces(){
   state.traces=[]; save(LS.traces,[]); renderBrowser();
-  setBrowserStatus('已清空，点「↻ 生成一批」可以重新生成');
+  setBrowserStatus('已清空，点上面的「↻ 生成一批」随时重新生成（购物车不受影响）');
 }
 function delTrace(id){
   state.traces=(state.traces||[]).filter(x=>x.id!==id);
@@ -2236,6 +2253,44 @@ function setBrowserTab(tab){
   renderBrowser();
 }
 function setBrowserStatus(msg){ const e=$('browserStatus'); if(e) e.textContent=msg; }
+/* ========== ★ 模拟购物车：能点、能加、能结算成剧情订单（不真付款、不联网） ========== */
+function cartItems(site){ return (state.browserCart||[]).filter(x=>x.site===site); }
+function cartQty(site,i){ const x=cartItems(site).find(y=>y.i===i); return x?x.qty:0; }
+function cartTotal(site){
+  const items=site==='shop'?SHOP_ITEMS:FOOD_ITEMS;
+  return cartItems(site).reduce((a,x)=>a+(parseFloat(String((items[x.i]||{}).p||'0').replace(/[^\d.]/g,''))||0)*x.qty,0);
+}
+function addBrowserCart(site,i){
+  if(!state.browserCart) state.browserCart=[];
+  const n=(site==='shop'?SHOP_ITEMS:FOOD_ITEMS)[i]; if(!n) return;
+  const x=state.browserCart.find(y=>y.site===site&&y.i===i);
+  if(x) x.qty=Math.min(9,x.qty+1); else state.browserCart.push({site,i,qty:1});
+  save(LS.browsercart,state.browserCart); renderBrowserSite();
+  setBrowserStatus('已加入：'+n.n+' ×'+cartQty(site,i)+'（本机模拟，不扣钱）');
+}
+function subBrowserCart(site,i){
+  const x=(state.browserCart||[]).find(y=>y.site===site&&y.i===i); if(!x) return;
+  x.qty--; if(x.qty<=0) state.browserCart=state.browserCart.filter(y=>y!==x);
+  save(LS.browsercart,state.browserCart); renderBrowserSite();
+  setBrowserStatus('已从模拟购物车减掉一份');
+}
+function checkoutBrowserCart(site){
+  const picked=cartItems(site);
+  if(!picked.length){ setBrowserStatus('模拟购物车是空的，先点商品加几件'); return; }
+  const items=site==='shop'?SHOP_ITEMS:FOOD_ITEMS;
+  const names=picked.map(x=>items[x.i].n+(x.qty>1?' ×'+x.qty:''));
+  const trace={id:'tr_order_'+Date.now(), type:site==='shop'?'order':'takeout', about:'me',
+    text:names.join('、').slice(0,60),
+    note:site==='shop'?'备注：别放贺卡，别写是谁':'备注：别让她自己付，放前台就好',
+    src:'local', t:Date.now()};
+  state.traces=(state.traces||[]).concat([trace]); save(LS.traces,state.traces);
+  state.browserCart=(state.browserCart||[]).filter(x=>x.site!==site);
+  save(LS.browsercart,state.browserCart);
+  renderBrowser();
+  setBrowserStatus('模拟订单已生成，落进「他的痕迹」✔ 不扣钱、不真下单、不进小金库');
+  try{ traceLinkTick('browser'); }catch(e){}
+}
+
 function goBrowserSite(id){
   if(!BROWSER_SITES[id]){ setBrowserStatus('本机模拟 · 只打开内置的 4 个站点，不联网'); return; }
   state.browserSite=id;
@@ -2275,12 +2330,15 @@ function renderBrowserSite(){
       <div class="br-chips">`+cats.map(c=>`<button class="br-chip${c===cur?' on':''}"
         onclick="setBrowserCat('${isShop?'shop':'food'}','${esc(c)}')">${esc(c)}</button>`).join('')+`</div>
       <div class="br-card"><div class="br-list-head">${esc(cur)} · ${show.length} 件</div>`+
-      show.map(x=>`<div class="br-goods"><span class="br-goods-ico" style="background:${x.g}">${x.ico}</span>
+      show.map(x=>{const i=items.indexOf(x),q=cartQty(isShop?'shop':'food',i);
+        return `<div class="br-goods"><span class="br-goods-ico" style="background:${x.g}">${x.ico}</span>
         <div class="br-goods-mid"><b>${x.n}</b><small>${x.s}</small></div>
-        <span class="br-price">${x.p}</span></div>`).join('')+
-      `</div><div class="br-cartbar"><span>🛒 ${isShop?'购物车 (2)':'已选 2 份'}</span>
-        <b>${isShop?'去结算':'提交订单'}</b></div>
-      <div class="hint" style="margin-top:8px">本机模拟的商品与价格 · 不能真下单、不能真付款、不进小金库</div>`;
+        <span class="br-price">${x.p}</span>
+        <span class="br-add" onclick="addBrowserCart('${isShop?'shop':'food'}',${i})">${q?'＋ '+q:'＋ 加入'}</span>
+        ${q?`<span class="br-sub" onclick="event.stopPropagation();subBrowserCart('${isShop?'shop':'food'}',${i})">−</span>`:''}</div>`;}).join('')+
+      `</div><div class="br-cartbar"><span>🛒 ${isShop?'购物车':'已选'} ${cartItems(isShop?'shop':'food').length} 件${cartTotal(isShop?'shop':'food')?' · 假价合计 ¥'+cartTotal(isShop?'shop':'food'):''}</span>
+        <b onclick="checkoutBrowserCart('${isShop?'shop':'food'}')">${isShop?'去结算':'提交订单'}</b></div>
+      <div class="hint" style="margin-top:8px">点商品加进模拟购物车 → 结算只生成本机订单痕迹，<b>不能真下单、不能真付款、不进小金库</b></div>`;
   }else if(id==='find'){
     inner=`<div class="br-card"><div class="br-search-fake">🔍 搜点什么</div>
       <span class="label" style="margin-top:10px">搜索建议（点一下只填地址栏，不联网）</span>`+
@@ -2308,7 +2366,11 @@ function renderTraces(){
   ensureTraces();
   const list=(state.traces||[]).slice().sort((a,b)=>(b.t||0)-(a.t||0));
   if(!list.length){
-    box.innerHTML=`<div class="ph-empty">这里空着 · 点「↻ 生成一批」让他按人设留点痕迹<br>全本机模拟，0 请求</div>`;
+    box.innerHTML=`<div class="ph-empty">这里空着 · 点「↻ 生成一批」让他按人设留点痕迹<br>全本机模拟，0 请求</div>
+      <div class="row" style="gap:6px;margin-top:12px;justify-content:center">
+        <button class="btn mini" onclick="freshTraces()">↻ 生成一批</button>
+        ${(state.api.key && state.opts.traceAI)?'<button class="btn ghost mini" onclick="freshTracesAI()">✎ 让他写一批</button>':''}
+      </div>`;
     return;
   }
   const meN=list.filter(x=>x.about==='me').length;
@@ -2924,8 +2986,12 @@ function msgDigest(m){
 function msgDigestBody(m){
   if(m.revoked) return '[已撤回的消息]';
   if(m.type==='image'){
+    const who=m.who==='role'?'他发来的图片':'图片';
     const t=tagInfo(tagOf(m.imgKey||''));
-    return t ? '[图片：'+t.hint+']' : '[图片]';
+    if(t) return '['+who+'：'+t.hint+']';
+    if(m.tagHint) return '['+who+'：'+m.tagHint+']';
+    if(m.photo!=null && PHOTOS[m.photo]) return '['+who+'：一张照片（'+PHOTOS[m.photo].cap+'）]';
+    return '['+who+']';
   }
   if(m.type==='sticker'){ const f=stickerInfo(m.stk); return '[表情包：'+(f?f.name:'一个表情')+']'; }
   if(m.type==='voice') return m.asrText ? '[语音] 她说：'+m.asrText : '[语音]';
@@ -2960,7 +3026,10 @@ function askRole(userText, visionKey, tagHint, giftName, excludeMsgs, apiText){
   setTimeout(async ()=>{
     const role = state.roles.find(x=>x.id===roleId) || curRole();
     let reply = null, fromApi = false;
-    if(state.api.key) reply = await apiReply(apiText||userText, role, roleId, visionKey, tagHint, excludeMsgs||[]);
+    // ★ 看不到图又没标签：别花一次请求让模型凭空猜图里有什么；直接走本地话术
+    const canSee = !!(state.opts.vision && visionKey && (state.images[visionKey]||state.stickerImgs[visionKey]));
+    const skipApi = !!(visionKey && !tagHint && !canSee);
+    if(state.api.key && !skipApi) reply = await apiReply(apiText||userText, role, roleId, visionKey, tagHint, excludeMsgs||[]);
     if(reply) fromApi = true;
     else if(giftName) reply = pick(GIFT_REPLIES[(role&&role.voice)]||GIFT_REPLIES.shy);
     else if(tagHint==='sticker') reply = pick(STICKER_REPLIES[(role&&role.voice)]||STICKER_REPLIES.shy);
@@ -3223,20 +3292,26 @@ async function apiReply(userText, role, roleId, visionKey, tagHint, excludeMsgs,
       .map(m=>({role:m.who==='me'?'user':'assistant', content:msgDigest(m)}));
     const wc = opt.worldContext!==undefined ? opt.worldContext : worldContext(role, userText, histories);
     // ★ 识图：OpenAI 兼容的 vision 消息，图片压到 768px 的 jpeg data URL 再发
+    const PIC_ID='画面里如果出现人，那是她本人或她身边的人，不是你；';
+    const NO_LOOK='（她发来一张图片，但你现在看不到图的内容，别猜图里有什么、别编细节，只按她发了张照片这件事自然接一句）';
     const bodyText = opt.digestText || userText || '（她发来一张图片）';
     let userContent = opt.preHistory ? (opt.preHistory+'\n\n她刚说：'+(bodyText||'')) : bodyText;
-    if(!visionKey && tagHint) userContent = (userText||'') + '（'+tagHint+'，请按你的人设自然回应，一两句）';
     const vUrl = visionKey && (state.images[visionKey] || state.stickerImgs[visionKey]);
-    if(visionKey && state.opts.vision && vUrl){
+    const willSendImage = !!(visionKey && state.opts.vision && vUrl);
+    // 没开视觉 / 没图可看且没标签：明说看不到，避免瞎编，也不白花请求
+    if(visionKey && !tagHint && !willSendImage) userContent = NO_LOOK;
+    // ★ 以前只在 !visionKey 时用 tagHint，导致本机图打了「我的自拍」标签也等于白打
+    // 现在只要不真发图（没开视觉），标签一律拼进文本；真发图时由下面的 text 段带上
+    if(tagHint && !willSendImage) userContent = (userText||'') + '（这张图是「'+tagHint+'」。'+PIC_ID+'请按你的人设自然回应，一两句）';
+    if(willSendImage){
       const dataUrl = await imageToDataUrl(vUrl);
       if(dataUrl){
         userContent = [
           {type:'text', text:(userText||'')+'\n'+(
             tagHint && tagHint.indexOf('她送给你')===0 ? '（'+tagHint+'，请按你的人设、关于她的长期设定和你们的关系，自然地回应收到这份礼物的心情，一两句口语化中文，别描述得像图库说明，也别解释自己是AI）'
             : tagHint==='sticker' ? '（她发来一个表情包，请按你的人设、说话风格、我们的关系和当前世界观，读懂这个表情的意思并自然接话，一两句口语化中文，不要描述图片细节，别解释自己是AI）'
-            : (tagHint?('（这张图是「'+tagHint+'」'):'（她发来一张图片')+'，请按你的人设、我们的关系、关于她的长期设定和当前世界观，自然地回应你看到的内容，一两句口语化中文，别描述得像图库说明，也别解释自己是AI）')
-          }, 
-        
+            : '（'+(tagHint?('这张图是「'+tagHint+'」'):'她发来一张图片')+'。'+PIC_ID+'请按你的人设、我们的关系、关于她的长期设定和当前世界观，自然地回应你看到的内容，一两句口语化中文，别描述得像图库说明，也别解释自己是AI）'
+          )},
           {type:'image_url', image_url:{url:dataUrl, detail:'low'}}
         ];
       }
@@ -4691,6 +4766,16 @@ function portraitHTML(r, px){
            : portraitSVG(r,px);
 }
 
+/* ★ 聊天里的立绘浮层：位置 + 高度，off = 完全不出现在聊天消息区 */
+const CHAT_PORTRAIT={
+  'r-s':{size:'auto 36%', pos:'right 2px bottom 10px'},
+  'r-m':{size:'auto 52%', pos:'right 2px bottom 10px'},
+  'r-l':{size:'auto 70%', pos:'right 2px bottom 10px'},
+  'l-s':{size:'auto 36%', pos:'left 2px bottom 10px'},
+  'l-m':{size:'auto 52%', pos:'left 2px bottom 10px'},
+  'l-l':{size:'auto 70%', pos:'left 2px bottom 10px'}
+};
+function chatPortraitMode(){ return CHAT_PORTRAIT[state.opts.chatPortrait] ? state.opts.chatPortrait : 'off'; }
 /* ---- 聊天背景：CSS 多层背景（立绘 / 白纱 / 背景图），气泡永远在最上层 ---- */
 function applyChatBackground(){
   const el=$('chatMsgs'); if(!el) return;
@@ -4698,7 +4783,9 @@ function applyChatBackground(){
   const bg=imgUrl('rolebg',curRole()) || imgUrl('chatbg');
   const pt=imgUrl('portrait',curRole());
   const layers=[], sizes=[], positions=[];
-  if(pt){ layers.push(`url("${pt}")`); sizes.push('auto 52%'); positions.push('right 2px bottom 10px'); }
+  // ★ 立绘不再自动钉在右下角：按「聊天里的立绘浮层」档位决定，默认 off（旧存档也是 off）
+  const cfg=CHAT_PORTRAIT[chatPortraitMode()];
+  if(pt && cfg){ layers.push(`url("${pt}")`); sizes.push(cfg.size); positions.push(cfg.pos); }
   // ★ 暗色风格包用深色磨砂纱，别把深色壁纸压成中性灰
   const dk=!!(curTheme()&&curTheme().dark);
   const veil = bg ? (dk?'.42':'.62') : (dk?'.55':'.48');
@@ -4846,7 +4933,7 @@ function removeRoleImage(kind){
     setRfImgStatus('已取消选图，保留 SVG 立绘');
   }
 }
-/* 把当前角色的立绘复制一份当专属聊天背景（立绘本身仍是右下角浮层） */
+/* 把当前角色的立绘复制一份当专属聊天背景（浮层由设置里的档位决定） */
 async function usePortraitAsBg(){
   const r=rfRole(), u=imgUrl('portrait',r);
   if(!u){ setRfImgStatus('这个角色还没上传立绘，先传一张立绘吧',true); return; }
@@ -5230,7 +5317,8 @@ async function exportSave(){
       [LS.desklayout]:state.deskLayout, [LS.playlists]:state.playlists, [LS.freepage]:state.freePage,
       [LS.theme]:state.theme, [LS.me]:state.me, [LS.wxtab]:state.wxTab, [LS.phonetab]:state.phoneTab,
       [LS.cllogin]:load(LS.cllogin,false),
-      [LS.traces]:state.traces, [LS.browsertab]:state.browserTab, [LS.tracelinks]:state.traceLinks
+      [LS.traces]:state.traces, [LS.browsertab]:state.browserTab, [LS.tracelinks]:state.traceLinks,
+      [LS.browsercart]:state.browserCart
     };
     Object.keys(snap).forEach(k=>{ if(!(k in pack.ls)) pack.ls[k]=JSON.stringify(snap[k]); });
     if(!includeApi) delete pack.ls[LS.api];   // 不勾就完全不带 Key，也不删新设备已有配置
@@ -5386,6 +5474,7 @@ function renderOpts(){
   $('optRolePhoto').checked = !!state.opts.roleSendPhoto;
   $('optRoleMoney').checked = !!state.opts.roleSendMoney;
   $('optVision').checked = !!state.opts.vision;
+  if($('chatPortraitSel')) $('chatPortraitSel').value = chatPortraitMode();
   $('optProactive').checked = !!state.opts.proactive;
   $('optMomentPost').checked = !!state.opts.momentPost;
   $('optMomentAI').checked = !!state.opts.momentAI;
@@ -5441,6 +5530,7 @@ function saveOpts(){
   state.opts={roleSendSticker:$('optRoleSticker').checked,
               roleSendPhoto:$('optRolePhoto').checked, roleSendMoney:$('optRoleMoney').checked,
               vision:$('optVision').checked, proactive:$('optProactive').checked,
+              chatPortrait:$('chatPortraitSel')?$('chatPortraitSel').value:(state.opts.chatPortrait||'off'),
               momentPost:$('optMomentPost').checked, momentAI:$('optMomentAI').checked,
               momentDM:$('optMomentDM').checked,
               voiceASR:$('optVoiceASR').checked, asrModel:(state.opts.asrModel||'whisper-1'),
@@ -5842,19 +5932,13 @@ function postMoment(){
   // ★ 每条动态都有一条"当前男主"的评论：接 API 由模型按原文写，没接/关闭/失败自动回退本地话术
   setTimeout(()=>momentTextReaction(m), 1400+Math.random()*700);
 }
-// 角色反应：所有人点赞，约一半按自己说话风格留一句评论
-function roleReactMoment(mid, fromRole){
-  const m=state.moments.find(x=>x.id===mid); if(!m) return;
-  const owner=m.rid;
-  (state.roles||[]).forEach(r=>{
-    if(r.id===owner) return;                    // 自己不给自己的动态点赞
-    if(m.rid==='me' && r.id===state.cur) return;  // 当前男主的评论统一由 momentTextReaction 给，避免重复
-    if(!(m.likes||[]).includes(r.id)) (m.likes=m.likes||[]).push(r.id);
-    if(Math.random()<0.55){
-      const pool=(m.selfie?SELFIE_COMMENTS[r.voice]:null) || MOMENT_COMMENTS[r.voice] || MOMENT_COMMENTS.shy;
-      (m.comments=m.comments||[]).push({rid:r.id, text:pick(pool)});
-    }
-  });
+// ★ 朋友圈社交圈：每个男主只跟「我」有关系，彼此互不相识
+// 角色发的动态：别的男主不点赞、不评论（只有我手动点赞/评论、以及他本人回我）
+// 我发的动态：只有「当前陪你的那个男主」点赞；评论同样只由 momentTextReaction 给他一人
+function roleReactMoment(mid){
+  const m=state.moments.find(x=>x.id===mid); if(!m || m.rid!=='me') return;
+  const r=state.roles.find(x=>x.id===state.cur);
+  if(r && !(m.likes||[]).includes(r.id)) (m.likes=m.likes||[]).push(r.id);
   save(LS.moments,state.moments);
   if(!$('momentsView').classList.contains('off')) renderMomentList();
 }
@@ -5915,11 +5999,40 @@ function panelPickPhoto(){
   const mine=Object.keys(state.images).filter(k=>/^(photo_|momentimg_|chatimg_)/.test(k)).sort();
   $('panelPhotos').innerHTML = PHOTOS.map((x,i)=>
     `<div class="panel-photo" style="background:${x.g}" title="${x.cap}" onclick="sendPhotoMsg(${i})">${x.emoji}</div>`).join('')
-    + mine.map(k=>{
-      const t=tagInfo(tagOf(k));
-      return `<div class="panel-photo" style="background:url('${state.images[k]}') center/cover;background-size:cover" title="${t?t.name:'我的本机照片'}" onclick="sendMyPhoto('${k}')">${t?`<span class="p-tag">${t.name}</span>`:''}</div>`;
-    }).join('');
-  $('panelPhotoTip').textContent = mine.length ? '下面是你上传/拍过的本机照片（相册里可标记「自拍/合照/吃火锅」等，他会照着认）' : '选一张相册里的照片发出去';
+    + mine.map(k=>`<div class="panel-photo" style="background:url('${state.images[k]}') center/cover;background-size:cover" title="点一下发给他" onclick="sendMyPhoto('${k}')">
+        <select class="panel-tag-sel" onclick="event.stopPropagation()" onchange="setPhotoTag('${k}',this.value);event.stopPropagation()" title="这张是什么？他会照着认">
+          <option value="">🏷 标记</option>
+          ${PHOTO_TAGS.map(t=>`<option value="${t.id}" ${tagOf(k)===t.id?'selected':''}>${t.name}</option>`).join('')}
+        </select></div>`).join('');
+  $('panelPhotoTip').textContent = mine.length ? '点图发出去；每张底下的小下拉可以标「自拍/合照」等，他会照着认' : '选一张相册里的照片发出去';
+  renderNewTagBar();
+}
+/* ★ 刚从加号上传的图：就地给一行「这张是什么」，可跳过、以后再发 */
+let pendingPhotoKey=null;
+function tagOptions(sel){
+  return '<option value="">🏷 不标记</option>' + PHOTO_TAGS.map(t=>`<option value="${t.id}" ${sel===t.id?'selected':''}>${t.name}</option>`).join('');
+}
+function renderNewTagBar(){
+  const box=$('panelNewTag'); if(!box) return;
+  if(!pendingPhotoKey || !state.images[pendingPhotoKey]){ box.innerHTML=''; return; }
+  box.innerHTML=`<div class="panel-newtag">
+    <img src="${state.images[pendingPhotoKey]}" alt="刚选的图">
+    <div style="flex:1;min-width:0"><div class="hint" style="margin:0">刚选的这张是什么？（可跳过）</div>
+      <select id="newTagSel" class="inp" style="padding:3px 5px;font-size:11px;margin-top:3px">${tagOptions('')}</select></div>
+    <button class="btn mini" onclick="confirmPendingPhoto()">发送给他</button>
+    <button class="btn ghost mini" onclick="skipPendingPhoto()">先不发</button>
+  </div>`;
+}
+function confirmPendingPhoto(){
+  const k=pendingPhotoKey, sel=$('newTagSel'); if(!k) return;
+  const id=sel?sel.value:'';
+  pendingPhotoKey=null;
+  if(id) setPhotoTag(k,id); else renderNewTagBar();
+  sendMyPhoto(k);
+}
+function skipPendingPhoto(){
+  pendingPhotoKey=null; renderNewTagBar();
+  setImgStatus('这张已经放进相册/加号面板，随时可以再发');
 }
 function sendMyPhoto(key){
   const rid=state.cur;
@@ -6029,15 +6142,12 @@ function sendLocalImage(input){
   if(!f){ setImgStatus('已取消，没有改动'); return; }
   if(!/^image\//.test(f.type)){ alert('请选图片文件'); return; }
   const key='chatimg_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
-  imgPut({key,blob:f}).then(()=>{
+  const done=(ok)=>{
     state.images[key]=URL.createObjectURL(f);
-    const rid=state.cur; pushSpecial(rid,{who:'me', type:'image', imgKey:key});
-    closeChatPanel(); askRole('', key, photoTagHint(key));
-  }).catch(()=>{
-    state.images[key]=URL.createObjectURL(f);
-    const rid2=state.cur; pushSpecial(rid2,{who:'me', type:'image', imgKey:key});
-    closeChatPanel(); askRole('', key, photoTagHint(key)); setImgStatus('图片仅本次有效（隐私模式或空间不足）',true);
-  });
+    pendingPhotoKey=key; panelPickPhoto();
+    setImgStatus(ok?'选好了：先标一下这张是什么，再发给他':'已选好，仅本次有效（隐私模式或空间不足）',!ok);
+  };
+  imgPut({key,blob:f}).then(()=>done(true)).catch(()=>done(false));
 }
 /* ============================================================
    13c. ★ 送礼：预设 / 自定义名字 / 礼物图片 → 他识图回应 → 晒朋友圈 → 偶尔回赠
@@ -6167,21 +6277,24 @@ function tapMoney(i){
 function roleSendPhoto(roleId, forcedIdx){
   if(forcedIdx!=null){ pushSpecial(roleId,{who:'role', type:'image', photo:forcedIdx}); return; }
   // 你本机导入过的聊天图/相册照/朋友圈图也放进他的可选池
-  const mine=Object.keys(state.images).filter(k=>/^(chatimg_|photo_|momentimg_|giftimg_)/.test(k));
+  // ★ 只有明确标了「可共享类型」的图才能由他发回来；
+  //   她从加号传的、没标签的图、以及标了「我的自拍」的图，一律不进他的池子
+  const mine=Object.keys(state.images).filter(k=>/^(chatimg_|photo_|momentimg_|giftimg_)/.test(k) && tagOf(k) && tagOf(k)!=='selfie');
   const last=chatsFor(roleId).slice(-4).map(x=>x.text||'').join(' ');
   // ★ 语境命中某个标签 → 优先翻出那类照片发给你（合照、吃火锅、自拍…）
   const recent=chatsFor(roleId).slice(-6).reverse().find(x=>x.who==='me' && x.text);
   const scan=(recent && recent.text) || '';
   // 一句话可能同时命中好几类（"和朋友吃火锅"= 朋友 + 美食），依次找有图的
-  const wanted=PHOTO_TAGS.filter(t=>t.words && (t.words.test(scan)||t.words.test(last))).map(t=>t.id);
+  const wanted=PHOTO_TAGS.filter(t=>t.id!=='selfie' && t.words && (t.words.test(scan)||t.words.test(last))).map(t=>t.id);
   for(const id of wanted){
     const hit=mine.filter(k=>tagOf(k)===id);
-    if(hit.length){ pushSpecial(roleId,{who:'role', type:'image', imgKey:pick(hit)}); return; }
+    if(hit.length){ const k=pick(hit); pushSpecial(roleId,{who:'role', type:'image', imgKey:k, tagHint:photoTagHint(k)}); return; }
   }
   if(mine.length && Math.random()<0.25){
     // 没点名时，也更偏爱标了「我们的合照」的图，像翻旧相册
     const couple=mine.filter(k=>tagOf(k)==='couple');
-    pushSpecial(roleId,{who:'role', type:'image', imgKey:pick(couple.length&&Math.random()<0.6?couple:mine)}); return;
+    const k=pick(couple.length&&Math.random()<0.6?couple:mine);
+    pushSpecial(roleId,{who:'role', type:'image', imgKey:k, tagHint:photoTagHint(k)}); return;
   }
   let idx=Math.floor(Math.random()*PHOTOS.length);
   if(/云|天空|天/.test(last)) idx=0;
@@ -7138,6 +7251,10 @@ function imgRecLabel(k){
   if(/^voice_/.test(k)) return '语音';
   return '本机图片';
 }
+let fileFilter='all', fileOpen={}, fileExpandAll={};
+function setFileFilter(f){ fileFilter=f; renderLocalFiles(); }
+function toggleFileGroup(g){ fileOpen[g]=!fileOpen[g]; renderLocalFiles(); }
+function expandFileGroupAll(g){ fileExpandAll[g]=true; renderLocalFiles(); }
 async function renderLocalFiles(){
   const box=$('fileGroups'); if(!box) return;
   box.innerHTML='<div class="hint">读取本机文件中…</div>';
@@ -7153,12 +7270,21 @@ async function renderLocalFiles(){
   ];
   let total=0; groups.forEach(g=>g.list.forEach(x=>total+=x.size));
   $('fileTotal').textContent='共 '+groups.reduce((a,g)=>a+g.list.length,0)+' 项 · 约 '+fmtSize(total);
-  box.innerHTML=groups.map(g=>`
-    <div class="file-group">
-      <div class="file-head"><span>${g.name} <span class="hint">${g.list.length} 项 · ${fmtSize(g.list.reduce((a,x)=>a+x.size,0))}</span></span>
-        ${g.list.length?`<button class="btn ghost mini" onclick="clearFileGroup('${g.id}')">清空</button>`:''}</div>
-      <div class="file-list">${g.list.length?g.list.map(x=>`<div class="file-item"><span class="fi-n">${esc(String(x.label).slice(0,26))} <span style="opacity:.7">${esc(String(x.k).slice(0,22))}</span></span><span>${fmtSize(x.size)}</span><button onclick="delFile('${g.id}','${esc(String(x.k))}')">✕</button></div>`).join(''):'<div class="hint" style="margin:2px 0">（空）</div>'}</div>
-    </div>`).join('');
+  const chips=[{id:'all',name:'全部'}].concat(groups.map(g=>({id:g.id,name:g.name.split(' ')[0]})));
+  const shown=groups.filter(g=>fileFilter==='all'||g.id===fileFilter);
+  box.innerHTML='<div class="file-chips">'+chips.map(c=>
+    `<button class="file-chip ${fileFilter===c.id?'on':''}" onclick="setFileFilter('${c.id}')">${c.name}</button>`).join('')+'</div>'
+    + shown.map(g=>{
+      const open=!!fileOpen[g.id], all=!!fileExpandAll[g.id];
+      const list=open?(all?g.list:g.list.slice(0,8)):[];
+      return `<div class="file-group">
+        <div class="file-head" onclick="toggleFileGroup('${g.id}')"><span>${open?'▾':'▸'} ${g.name} <span class="hint">${g.list.length} 项 · ${fmtSize(g.list.reduce((a,x)=>a+x.size,0))}</span></span>
+          ${g.list.length?`<button class="btn ghost mini" onclick="event.stopPropagation();clearFileGroup('${g.id}')">清空</button>`:''}</div>
+        ${open?`<div class="file-list">${list.length?list.map(x=>`<div class="file-item"><span class="fi-n">${esc(String(x.label).slice(0,26))} <span style="opacity:.7">${esc(String(x.k).slice(0,22))}</span></span><span>${fmtSize(x.size)}</span><button onclick="delFile('${g.id}','${esc(String(x.k))}')">✕</button></div>`).join(''):'<div class="hint" style="margin:2px 0">（空）</div>'}
+        </div>
+          ${!all&&g.list.length>8?`<button class="file-more" onclick="expandFileGroupAll('${g.id}')">展开全部（共 ${g.list.length} 项）</button>`:''}`:''}
+      </div>`;
+    }).join('');
 }
 async function delFile(gid,k){
   if(!confirm('从本机删掉这一项？正在被引用的地方会显示不出图。')) return;
@@ -8222,7 +8348,7 @@ function drawTruth(kind){
 const FREE_DOCK_DEFAULT = ['chat','photos','music','settings'];
 const FREE_SIZES = [[1,1],[2,1],[2,2]];   // 小卡 / 横卡 / 大卡
 const FREE_ROWS = 10;                       // ★ 每页固定 10 行，刚好一屏，放不下自动去下一页
-const BUILD_TAG = 'v29 · 人设优先';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
+const BUILD_TAG = 'v34 · 能用的小店与痕迹';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
 function freeCardKey(kind,id){ return kind+':'+id; }
 function freeAppList(){ return iconCfg().filter(i=>!(i.app==='weather'&&state.wx.hidden)); }
 function freeWdgList(){ return (state.widgets||[]).slice(0,3).filter(id=>WIDGETS.some(w=>w.id===id)); }
@@ -9083,6 +9209,7 @@ renderIcons(); applyWall(); applyTheme(); renderDeskClock(); bindCallSlide();
 applyDeskMode(); renderFreeModeCfg();   // ★ 批次9：桌面模式、自由栅格与胶囊 dock
 renderPlaylists(); globalSearch('');   // ★ 批次10：歌单卡片与全局搜索空态
 syncChatFoot();   // ★ 输入栏初始态：右边是笑脸，打了字才出「发送」
+if($('chatPortraitSel')) $('chatPortraitSel').value = chatPortraitMode();  // ★ 进设置之前下拉也和存档一致
 $('listenTogether').checked = state.opts.listenTogether!==false;   // 开关初始态与提示词行为一致
 ensureGreeting(state.cur);
 initStatusLayer();
