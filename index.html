@@ -157,7 +157,7 @@ body{
 .icon-cfg-row input[type=color]{width:34px;height:30px;border:none;background:none;padding:0;cursor:pointer}
 .icon-cfg-row.hl{background:#fff2f6;border-radius:12px}
 /* ---- 层 ---- */
-.layer{position:absolute;inset:0;z-index:10;padding:44px 0 26px;display:none;flex-direction:column}
+.layer{position:absolute;inset:0;z-index:10;padding:44px 0 34px;display:none;flex-direction:column}
 .layer.active{display:flex}
 /* ---- 桌面 ---- */
 #desk{padding:56px 22px 30px}
@@ -418,7 +418,8 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 /* ========== 世界书 / 聊天扩展 / 朋友圈 样式 ========== */
 .world-tag{flex:none;text-align:center;font-size:10px;color:var(--sub);background:rgba(255,255,255,.6);padding:3px 0;letter-spacing:.5px}
 .chat-panel{display:none;flex:none;padding:10px 12px;background:rgba(255,255,255,.94);border-top:1px solid rgba(160,130,145,.18)}
-.chat-panel.on{display:block}
+.chat-panel.on{display:block;max-height:min(380px,56vh);overflow-y:auto;
+  overscroll-behavior:contain;padding-bottom:20px;scrollbar-width:thin}
 /* ★ 面板顶部入口按钮：比普通 mini 稍大，点 ＋ 只出这一排，不再默认弹出照片格子 */
 .chat-tab{font-size:12.5px;padding:9px 12px;border-radius:12px;line-height:1.3}
 #chatTabs{gap:8px}
@@ -437,7 +438,8 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .foot-face{font-size:18px}
 .foot-send{padding:8px 13px;border-radius:14px;font-size:12.5px}
 #app-chat .app-foot{gap:6px}
-.panel-photos{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.panel-photos{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px;
+  max-height:224px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-bottom:2px}
 .panel-photo{aspect-ratio:1;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;border:2px solid transparent;box-shadow:0 2px 8px rgba(150,110,130,.14)}
 .panel-photo:active{transform:scale(.94)}
 /* 图片气泡 */
@@ -546,7 +548,8 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
   font-size:12px;color:var(--ink);cursor:pointer;font-family:inherit;text-align:left}
 #msgMenu button:active{background:#ffe8f0}
 /* ========== 表情包（独立面板与独立存储，不混进相册） ========== */
-.sticker-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px;max-height:186px;overflow-y:auto}
+.sticker-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px;max-height:186px;
+  overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-bottom:2px}
 .sticker-item{aspect-ratio:1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:2px;font-size:26px;cursor:pointer;position:relative;border:2px solid transparent;box-shadow:0 2px 8px rgba(150,110,130,.14);overflow:hidden}
 .sticker-item:active{transform:scale(.94)}
@@ -606,6 +609,7 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .photo-tag-sel{display:block;width:100%;margin-top:4px;font-size:9px;padding:3px 4px;border:1px solid rgba(160,130,145,.3);
   border-radius:8px;background:rgba(255,255,255,.85);color:var(--ink);cursor:pointer}
 .panel-photo{position:relative}
+.panel-photo .photo-owner-badge{font-size:7px;padding:1px 3px;top:2px;left:2px}
 .panel-photo .p-tag{position:absolute;bottom:2px;left:2px;right:2px;font-size:8px;text-align:center;
   background:rgba(255,255,255,.82);border-radius:6px;color:#a8587a;overflow:hidden;white-space:nowrap}
 .moment-photo.pic{background-size:cover;background-position:center;cursor:pointer}
@@ -979,6 +983,10 @@ body.theme-dark .br-trace.self{border-left-color:#8aa7d8}
 .ct-row{display:flex;align-items:center;gap:6px;padding:7px 2px;border-bottom:1px solid rgba(160,130,145,.14);font-size:11px}
 .ct-row b{font-size:11px;color:var(--ink)}
 .ct-owner{background:rgba(255,180,205,.32);color:var(--ink);border-radius:8px;padding:2px 6px;font-size:9px}
+.ct-owner-role{background:rgba(190,225,215,.5)}
+.photo-owner-badge{position:absolute;top:3px;left:3px;z-index:2;background:rgba(255,255,255,.9);color:var(--ink);
+  border-radius:7px;padding:1px 5px;font-size:8px;font-weight:700;box-shadow:0 1px 4px rgba(150,110,130,.2);pointer-events:none}
+body.theme-dark .photo-owner-badge{background:rgba(50,38,64,.9);color:#ffe6f2}
 body.theme-dark .ct-owner{background:rgba(255,170,205,.2)}
 .br-search-fake{background:rgba(160,130,145,.09);border-radius:12px;padding:10px 12px;
   font-size:12px;color:var(--sub)}
@@ -2525,6 +2533,8 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
           <input class="inp" id="ctName" placeholder="比如：他的照片 / 白衬衫那张" maxlength="16">
           <span class="label">这张是什么（发给他的一句说明）</span>
           <input class="inp" id="ctHint" placeholder="比如：他穿白衬衫站在窗边" maxlength="60">
+          <span class="label">属于哪个男主（多角色时不会认错人）</span>
+          <select class="inp" id="ctForRole"></select>
           <span class="label">画面里是谁</span>
           <select class="inp" id="ctOwner">
             <option value="me">她（她本人或她身边的人）</option>
@@ -2536,7 +2546,7 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
             <button class="btn mini" id="ctSave" onclick="addCustomTag()">＋ 添加标签</button>
             <button class="btn ghost mini" onclick="tagEditorReset()">清空输入</button>
           </div>
-          <div class="hint" id="ctStatus" style="margin-top:6px">全本机 · 0 请求 · 随存读档走；没开识图时靠这句说明认，开了识图他还能当轮看懂画面</div>
+          <div class="hint" id="ctStatus" style="margin-top:6px">全本机 · 0 请求 · 随存读档走；也可以在相册每张图的下拉里单独「指定属于谁」。切到别的男主时会明确告诉他"不是你"。</div>
           <div id="ctList" style="margin-top:8px"></div>
         </div>
         <!-- ★ 所有上传入口的类型速查，免得每次翻设置找 -->
@@ -2744,12 +2754,12 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
           <div class="img-status" id="distillStatus" style="margin:6px 0 4px"></div>
           <span class="label" style="margin-top:10px">✍️ 回复长度（★ 人设优先，不再被风格/范文压成短句）</span>
           <select class="inp" id="replyLenSel" onchange="saveReplyLen()">
-            <option value="short">简短 · 一两句（默认，最省钱）</option>
-            <option value="mid">适中 · 2~4 句，带点细节</option>
+            <option value="short">简短 · 一两句（最省钱）</option>
+            <option value="mid">适中 · 2~4 句，可连发几条（默认）</option>
             <option value="long">详细 · 分段展开，按人设说透</option>
           </select>
           <div class="img-status" id="replyLenHint" style="margin:6px 0 4px"></div>
-          <div class="hint">· 人设文本已提到 <b>最高优先级</b>：说话风格下拉降级成「参考语气」，和人设冲突时以人设为准；历史里那些极短、带省略号的早期本机模拟话术会明确标注<b>不要模仿</b>；发图片/红包/转账的规则压成一小段，不再挤掉人设。<br>· 三档只改「回复要求」那一句，<b>不多发请求、不换模型</b>；详细档输出 token 会多一些（如实提醒，会多花一点点，但花在内容上）。<br>· 设置随存读档导出导入；旧存档没这个字段就是「简短」，跟以前一样。</div>
+          <div class="hint">· 人设文本已提到 <b>最高优先级</b>：说话风格下拉降级成「参考语气」，和人设冲突时以人设为准；历史里那些极短、带省略号的早期本机模拟话术会明确标注<b>不要模仿</b>；发图片/红包/转账的规则压成一小段，不再挤掉人设。<br>· 三档只改「回复要求」那一句，<b>不多发请求、不换模型</b>；详细档输出 token 会多一些（如实提醒，会多花一点点，但花在内容上）。<br>· 设置随存读档导出导入；<b>v38 起默认「适中」</b>——旧存档没这个字段自动取适中，你自己选过「简短」就仍是简短。</div>
           <div class="hint">· <b>上下文</b>是最近 N 条原文，越多越记得住细节，但每条都算 input token，每次请求更贵；主流模型上下文 32K~128K，几十条中文聊天完全放得下。<br>· 超出窗口的旧话不会真的消失在"设定"里：开了自动沉淀，或点一次「立即沉淀」，会把旧聊天里的喜好、约定、事件提炼成要点追加进长期记忆，<b>每轮随 system 带上</b>，等于永久记忆；你也可以在上面手动写。<br>· 沉淀只在你接了 API 且开了开关时才发生，默认关闭，不会偷偷扣费；失败不影响聊天，会回退本地话术。</div>
         </div>
         <div class="card" data-cat="chat">
@@ -2764,7 +2774,9 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
         </div>
         <div class="card" data-cat="chat">
           <h3>聊天小开关</h3>
-          <label class="save-check"><input type="checkbox" id="optMergeBurst" onchange="saveOpts()"> ★ 连发合并回复（我连着发好几条时，<b>等我说完只回一条</b>，不再一条条刷屏；长按气泡还能「引用」某句话）</label>
+          <label class="save-check"><input type="checkbox" id="optMergeBurst" onchange="saveOpts()"> ★ 连发合并（我连着发好几条时，<b>等我说完再回一轮</b>，不再一条条排队；长按气泡还能「引用」某句话）</label>
+          <label class="save-check"><input type="checkbox" id="optMsgGroup" checked onchange="saveOpts()"> ★ 像真实手机聊天（一轮回复可以<b>连发 2~4 条气泡</b>或一整段，逐条带打字态落下；仍是同 1 次请求）</label>
+          <div class="hint">· <b>省 token 的小优化</b>：每轮提示词已排成「稳定前缀 + 本轮补充」，服务商做前缀缓存时更容易命中，命中部分通常更便宜；用量看板会显示命中 token 数。<br>· 亲密是恒定设定：<b>我可以冷淡他，他不能冷淡我</b>；回得少/回得晚只会让他更小心更黏，不降温、不赌气、不已读不回。<br>· 括号动作<b>不全禁</b>：发图、久别、通话前后、情绪到点上才偶尔带一小句，一轮最多一处。<br>· 安静时段 / 每天 1 条主动消息是系统防打扰，不是他冷你。</div>
           <label class="save-check"><input type="checkbox" id="optListenTogether" checked onchange="saveOpts()"> 🫶 一起听（把正在播放的歌名带给他，不额外花请求；音乐 App 里也有同一个开关）</label>
           <label class="save-check"><input type="checkbox" id="optCalLunar" onchange="saveOpts();renderCalendar()"> 日历格子上显示<b>农历小字</b>（如「正月初一」「腊月廿九」，1900–2099 自动换算，节日名照样显示）</label>
           <label class="save-check"><input type="checkbox" id="optRoleSticker" onchange="saveOpts()"> 允许男主按语境发表情包（从「＋ → 😊 表情」那个池子里挑，<b>不混进相册</b>）</label>

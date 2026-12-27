@@ -277,6 +277,39 @@ function picIdentity(owner){
     : '画面里如果出现人，那是她本人或她身边的人，不是你；';
 }
 const OWNER_NAME={me:'她',role:'他',us:'我们',thing:'风景物件'};
+function roleName(rid){ const r=state.roles.find(x=>x.id===rid); return r?(r.name||'他'):''; }
+/* ★ 这张图属于哪个男主：照片单独指定 > 标签 forRole > 空（跟随当前角色） */
+function photoRoleOf(key){
+  const r=(state.photoRole||{})[key];
+  if(r==='__none__') return '';
+  if(r) return r;
+  const t=tagInfo(tagOf(key));
+  return (t && t.forRole) ? t.forRole : '';
+}
+function setPhotoRole(key,rid){
+  if(!state.photoRole) state.photoRole={};
+  if(rid && state.roles.some(r=>r.id===rid)) state.photoRole[key]=rid;
+  else state.photoRole[key]='__none__';   // 明确「不指定」：不再回退到标签的 forRole
+  save(LS.photorole,state.photoRole);
+}
+/* 给请求文本/历史摘要的一句归属说明：切到别的男主时明确"不是你" */
+function photoRoleNote(key,roleId){
+  const r=photoRoleOf(key); if(!r) return '';
+  const t=tagInfo(tagOf(key));
+  if(!t || (t.owner||'me')!=='role') return '';
+  return r===roleId ? ('（这张是「'+roleName(r)+'」本人的照片）')
+    : ('（这张是「'+roleName(r)+'」的照片，不是你「'+roleName(roleId)+'」，别认成自己、别当作你们的合照或回忆）');
+}
+/* 身份声明：归属+当前角色一起判定，不再对谁都说"是你" */
+function picIdentity(owner, imgRole, roleId){
+  const nm=roleName(roleId);
+  if(owner==='role' && imgRole && roleId && imgRole!==roleId)
+    return '画面里是「'+roleName(imgRole)+'」的照片，不是你'+(nm?'（你是「'+nm+'」）':'')+'；别认成自己、别当成她，也别当作你们的合照或回忆；';
+  return owner==='role' ? '画面里的人是他本人（你'+(nm?'，'+nm:'')+'），别认成别人，也别当成她；'
+    : owner==='us' ? '画面里是他和她的合照；'
+    : owner==='thing' ? ''
+    : '画面里如果出现人，那是她本人或她身边的人，不是你；';
+}
 const ROLE_PIC_REPLIES={
   shy:['…这、这是我？你从哪儿翻出来的。','原来被你拍到了。…别笑。'],
   sun:['哇这是我的照片！！你居然存着～','被拍到了呀，这张我看看！'],
@@ -411,7 +444,7 @@ const CONTEXT_RULES = {
   photo:/图|照片|看看|拍|长什么样|发我|风景|好看|云|樱花|猫|海边|夕阳|截图/
 };
 const OPTS_DEFAULT = {roleSendPhoto:true, roleSendMoney:true, vision:true, proactive:true, momentPost:true,
-  ctxN:40, autoDistill:false, momentAI:true, momentDM:true, voiceASR:true, asrModel:'whisper-1', calLunar:true, mergeBurst:true, roleSendSticker:true,
+  ctxN:40, autoDistill:false, momentAI:true, momentDM:true, voiceASR:true, asrModel:'whisper-1', calLunar:true, mergeBurst:true, msgGroup:true, roleSendSticker:true,
   listenTogether:true, periodTell:true,
   quietHours:true, quietFrom:'23:00', quietTo:'07:30', chatRead:true, novelTell:true,
   groupReply:true, groupRival:true, groupCtxN:20, tarotApi:true,
@@ -510,7 +543,7 @@ const VOICE_PRESETS = [
 
   {id:'playful', name:'狡黠爱逗', desc:'爱反问、爱调侃，话里带点小钩子，偶尔认真一秒。', tails:['～','？','。'],
    lines:[
-     ['哟，终于想起我啦？','（挑眉）来得正好，我刚猜你会出现。'],
+     ['（挑眉）来得正好，我刚猜你会出现。','你来了就好。'],
      ['哦？这话我可要当真了哦～','（凑近一点）再说一遍？我没听清～'],
      ['（收了笑）…逗你的。坐，我听着。','怎么，今天谁惹你了？说说看。'],
      ['猜猜我给你带了什么～','（把杯子转个方向）少糖，猜对了没？'],
@@ -602,7 +635,8 @@ const LS = {
   traces:'macaron_browser_traces', browsertab:'macaron_browser_tab',
   browsercart:'macaron_browser_cart',
   tracelinks:'macaron_trace_links',
-  customtags:'macaron_custom_photo_tags', photomem:'macaron_photo_memory'
+  customtags:'macaron_custom_photo_tags', photomem:'macaron_photo_memory',
+  photorole:'macaron_photo_role'
 };
 function load(k, fallback){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):fallback; }catch(e){ return fallback; } }
 function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -675,6 +709,7 @@ const state = {
   browserCart: load(LS.browsercart,[]),       // ★ 模拟购物车：随存档走，不扣钱、不进小金库
   customTags: load(LS.customtags,[]),         // ★ 自定义照片标签：{id,name,hint,owner}
   photoMemory: load(LS.photomem,[]),          // ★ 他"记住"的照片说明（本机轻量记录，不是模型存图）
+  photoRole: load(LS.photorole,{}),           // ★ 照片归属哪个男主：key -> roleId
   browserSite: 'home',                    // 运行时：当前站点
   appStack: [],                         // App 间返回历史（运行时，不落盘）
   chatStack: [],                        // 聊天子视图返回历史（运行时）
@@ -1545,7 +1580,7 @@ function isQuestionScan(t){
 }
 function replyLen(){
   const v=state.opts&&state.opts.replyLen;
-  return ['short','mid','long'].includes(v)?v:'short';
+  return ['short','mid','long'].includes(v)?v:'mid';
 }
 /* 长度档只改「回复要求」这一句，不动人设/风格/世界观，不改请求次数 */
 const LEN_HINT={
@@ -1554,11 +1589,11 @@ const LEN_HINT={
     ask:'★ 她这次是在认真问问题或求助：请按人设把问题真的答清楚，可以比闲聊稍长（控制在几条聊天消息的长度内），别写成百科条目或说明书、别出戏、别解释自己是 AI；她只是闲聊时仍一两句即可。'
   },
   mid:{
-    chat:'请用自然的中文口语回复，像聊天消息一样，2~4 句，可以带一点细节、动作或情绪，按人设说话，不要写成段落或说明书，不要解释自己是 AI。',
+    chat:'请用自然的中文口语回复，像对象在发消息，2~4 句；可以连发几条短消息，也可以写成一小段，带一点细节、小动作或情绪，按人设说话，别写成说明书，不要解释自己是 AI。',
     ask:'★ 她这次是在认真问问题或求助：请按人设把问题答清楚，可以分成几小段、举一点例子，别写成百科条目或说明书、别出戏、别解释自己是 AI。'
   },
   long:{
-    chat:'请按人设充分展开地回复，可以分段，带细节、动作和情绪，像真的在认真跟她聊天；仍然是聊天消息，不是文章或说明书，别出戏、别解释自己是 AI。',
+    chat:'请按人设充分展开地回复，可以分段或连发几条，带细节、动作和情绪，像真的在认真跟她聊天；仍然是聊天消息，不是文章或说明书，别出戏、别解释自己是 AI。',
     ask:'★ 她这次是在认真问问题或求助：请按人设把问题讲透，可以分段、举例、把前因后果说清，仍保持聊天口吻而不是百科条目，别出戏、别解释自己是 AI。'
   }
 };
@@ -1567,14 +1602,14 @@ function answerHint(userText){
   return isQuestionScan(userText) ? L.ask : L.chat;
 }
 function saveReplyLen(){
-  state.opts.replyLen=(($('replyLenSel')&&$('replyLenSel').value)||'short');
+  state.opts.replyLen=(($('replyLenSel')&&$('replyLenSel').value)||'mid');
   save(LS.opts,state.opts); renderReplyLenHint();
 }
 function renderReplyLenHint(){
   const el=$('replyLenHint'); if(!el) return;
   const v=replyLen();
-  el.textContent = v==='short' ? '当前：简短（默认）· 一两句，输出 token 最少、最省钱。'
-    : v==='mid' ? '当前：适中 · 2~4 句，输出 token 略多一点点。'
+  el.textContent = v==='short' ? '当前：简短 · 一两句，输出 token 最少、最省钱。'
+    : v==='mid' ? '当前：适中（默认）· 2~4 句或连发 2~3 条，输出 token 略多一点点。'
     : '当前：详细 · 分段展开，输出 token 明显多一些（如实提醒，会多花一点，但花在内容上）。';
 }
 /* 没接 API 时不编答案，只按风格接住一句 */
@@ -2009,14 +2044,16 @@ function exportChatTxt(){
 }
 
 /* ============================================================
-   7b. ★ 连发合并回复：像真人一样等你打完，再一次性回一条
+   7b. ★ 连发合并回复：像真人一样等你打完，再回一组消息
    世界书 / 人设只进 system 提示词，控制不了"发几条回几条"——这是前端时序，
-   必须代码实现。QUIET_MS 内没有新消息就回；MAX_WAIT 兜底防止一直打不停。
+    必须代码实现。QUIET_MS 内没有新消息就回一组；MAX_WAIT 兜底防止一直打不停。
    ============================================================ */
-const QUIET_MS=1600, MAX_WAIT=5200;
+const QUIET_MS=2800, MAX_WAIT=9000;
 let pendingReply=null;
 function showTyping(){
   if($('typingRow')) return null;
+  if(activeApp()!=='chat' || curChatView()!=='chat') return null;
+  if(!$('chatInner')) return null;
   const el=document.createElement('div');
   el.className='msg-row role'; el.id='typingRow';
   el.innerHTML=`<div class="avatar-sm">${avatarHTML(curRole(),28)}</div>
@@ -2043,6 +2080,26 @@ function queueTextReply(userText, msgObj){
   clearTimeout(pendingReply.timer);
   pendingReply.timer=setTimeout(()=>flushPending(),QUIET_MS);
 }
+/* ★ 消息组：一次回复拆成几条气泡，像对象连发；仍是同 1 次请求 */
+const MSG_SEP=/\s*\|\|\|\s*/;
+function splitReply(text){
+  const raw=String(text||'').trim(); if(!raw) return [];
+  let parts=raw.split(MSG_SEP).map(x=>x.trim()).filter(Boolean);
+  if(parts.length===1 && /\n\s*\n/.test(parts[0])){
+    const p=parts[0].split(/\n\s*\n+/).map(x=>x.trim()).filter(Boolean);
+    if(p.length>1 && p.length<=4) parts=p;
+  }
+  parts=parts.slice(0,5).map(x=>x.slice(0,600));
+  return parts.length?parts:[raw.slice(0,600)];
+}
+async function deliverRoleReply(roleId, text){
+  const parts = state.opts.msgGroup===false ? [String(text||'').slice(0,600)] : splitReply(text);
+  for(let i=0;i<parts.length;i++){
+    if(i){ showTyping(); await new Promise(ok=>setTimeout(ok, 420+Math.random()*520)); removeTyping(); }
+    pushSpecial(roleId,{who:'role', text:parts[i]});
+  }
+  return parts.length;
+}
 async function flushPending(){
   if(!pendingReply) return;
   const p=pendingReply; pendingReply=null;
@@ -2051,12 +2108,12 @@ async function flushPending(){
   const role=state.roles.find(x=>x.id===p.rid)||curRole();
   const combined=p.parts.join('\n');
   let reply=null, fromApi=false;
-  if(state.api.key) reply=await apiReply(combined, role, p.rid, null, null, p.msgs, {digestText:p.digests.join('\n')});
+  if(state.api.key) reply=await apiReply(combined, role, p.rid, null, null, p.msgs, {digestText:p.digests.join('\n'), burst:p.parts.length});
   if(reply) fromApi=true; else reply=localReply(combined, role);
   const parsed=fromApi?parseApiActions(reply):{text:reply,actions:[]};
   const clean=parsed.text||reply;
   markReadOnReply(p.rid);
-  pushSpecial(p.rid,{who:'role', text:clean});
+  await deliverRoleReply(p.rid, clean);
   autoRoleActions(p.rid, combined, fromApi, parsed.actions);
   if(fromApi) maybeDistill(p.rid);
 }
@@ -2269,7 +2326,7 @@ function traceToMemory(id){
   const x=(state.traces||[]).find(t=>t.id===id); if(!x) return;
   const d=new Date();
   state.memories.unshift({id:'m_'+Date.now(), date:dateKey(d),
-    text:('他的痕迹 · '+traceTypeName(x.type)+'：'+traceText(x)+(x.note?'（'+x.note+'）':'')).slice(0,500), imgKey:''});
+    text:(('「'+roleName(state.cur)+'」的痕迹 · ')+traceTypeName(x.type)+'：'+traceText(x)+(x.note?'（'+x.note+'）':'')).slice(0,500), imgKey:''});
   save(LS.memories,state.memories);
   setBrowserStatus('存进「我们的」回忆卡了 💌');
 }
@@ -3014,7 +3071,10 @@ function msgDigestBody(m){
   if(m.type==='image'){
     const who=m.who==='role'?'他发来的图片':'图片';
     const t=tagInfo(tagOf(m.imgKey||''));
-    if(t) return '['+who+'：'+t.hint+(t.owner==='role'?'（画面里是他本人）':t.owner==='us'?'（他和她的合照）':'')+']';
+    if(t){ const k=m.imgKey||''; const pr=photoRoleOf(k);
+      return '['+who+'：'+t.hint
+        +(t.owner==='role'?('（画面里是'+(roleName(pr)||'他')+'本人'+(pr&&pr!==(m.roleId||state.cur)?'，不是当前这位':'')+'）'):t.owner==='us'?'（他和她的合照）':'')
+        + (pr&&roleName(pr)?('〔'+roleName(pr)+'的照片〕'):'') +']'; }
     if(m.tagHint) return '['+who+'：'+m.tagHint+']';
     if(m.photo!=null && PHOTOS[m.photo]) return '['+who+'：一张照片（'+PHOTOS[m.photo].cap+'）]';
     return '['+who+']';
@@ -3064,7 +3124,7 @@ function askRole(userText, visionKey, tagHint, giftName, excludeMsgs, apiText){
     const clean = parsed.text || reply;
     removeTyping();
     markReadOnReply(roleId);
-    pushSpecial(roleId,{who:'role', text:clean});
+    await deliverRoleReply(roleId, clean);
     if(!visionKey && !giftName) autoRoleActions(roleId, userText, fromApi, parsed.actions);
     if(fromApi) maybeDistill(roleId);
   }, delay);
@@ -3318,17 +3378,18 @@ async function apiReply(userText, role, roleId, visionKey, tagHint, excludeMsgs,
       .map(m=>({role:m.who==='me'?'user':'assistant', content:msgDigest(m)}));
     const wc = opt.worldContext!==undefined ? opt.worldContext : worldContext(role, userText, histories);
     // ★ 识图：OpenAI 兼容的 vision 消息，图片压到 768px 的 jpeg data URL 再发
-    const PIC_ID=picIdentity(visionKey?photoOwner(visionKey):'me');
+    const IMG_ROLE = visionKey?photoRoleOf(visionKey):'';
+    const PIC_ID=picIdentity(visionKey?photoOwner(visionKey):'me', IMG_ROLE, roleId);
     const NO_LOOK='（她发来一张图片，但你现在看不到图的内容，别猜图里有什么、别编细节，只按她发了张照片这件事自然接一句）';
     const bodyText = opt.digestText || userText || '（她发来一张图片）';
     let userContent = opt.preHistory ? (opt.preHistory+'\n\n她刚说：'+(bodyText||'')) : bodyText;
     const vUrl = visionKey && (state.images[visionKey] || state.stickerImgs[visionKey]);
-    const willSendImage = !!(visionKey && state.opts.vision && vUrl);
+    let willSendImage = !!(visionKey && state.opts.vision && vUrl);
     // 没开视觉 / 没图可看且没标签：明说看不到，避免瞎编，也不白花请求
     if(visionKey && !tagHint && !willSendImage) userContent = NO_LOOK;
     // ★ 以前只在 !visionKey 时用 tagHint，导致本机图打了「我的自拍」标签也等于白打
     // 现在只要不真发图（没开视觉），标签一律拼进文本；真发图时由下面的 text 段带上
-    if(tagHint && !willSendImage) userContent = (userText||'') + '（这张图是「'+tagHint+'」。'+PIC_ID+'请按你的人设自然回应，一两句）';
+    if(tagHint && !willSendImage) userContent = (userText||'') + '（这张图是「'+tagHint+'」'+ (visionKey?photoRoleNote(visionKey,roleId):'') +'。'+PIC_ID+'请按你的人设自然回应，一两句）';
     if(visionKey && tagHint) recordPhotoMemory(visionKey,roleId);
     if(willSendImage){
       const dataUrl = await imageToDataUrl(vUrl);
@@ -3337,14 +3398,52 @@ async function apiReply(userText, role, roleId, visionKey, tagHint, excludeMsgs,
           {type:'text', text:(userText||'')+'\n'+(
             tagHint && tagHint.indexOf('她送给你')===0 ? '（'+tagHint+'，请按你的人设、关于她的长期设定和你们的关系，自然地回应收到这份礼物的心情，一两句口语化中文，别描述得像图库说明，也别解释自己是AI）'
             : tagHint==='sticker' ? '（她发来一个表情包，请按你的人设、说话风格、我们的关系和当前世界观，读懂这个表情的意思并自然接话，一两句口语化中文，不要描述图片细节，别解释自己是AI）'
-            : '（'+(tagHint?('这张图是「'+tagHint+'」'):'她发来一张图片')+'。'+PIC_ID+(tagHint?'这段说明会记进你们的相册，之后聊天里可以自然提起；':'')+'请按你的人设、我们的关系、关于她的长期设定和当前世界观，自然地回应你看到的内容，一两句口语化中文，别描述得像图库说明，也别解释自己是AI）'
+            : '（'+(tagHint?('这张图是「'+tagHint+'」'):'她发来一张图片')+(visionKey?photoRoleNote(visionKey,roleId):'')+'。'+PIC_ID+(tagHint?'这段说明会记进你们的相册，之后聊天里可以自然提起；':'')+'请按你的人设、我们的关系、关于她的长期设定和当前世界观，自然地回应你看到的内容，一两句口语化中文，别描述得像图库说明，也别解释自己是AI）'
           )},
           {type:'image_url', image_url:{url:dataUrl, detail:'low'}}
         ];
+      } else {
+        // ★ 图压不成 data URL（格式/尺寸/隐私模式）：退回纯文本，别把标签说明丢掉发个空 user
+        willSendImage=false;
+        userContent = (userText||'') + '（这张图是「'+(tagHint||'她发来的一张图片')+'」'
+          + (visionKey?photoRoleNote(visionKey,roleId):'') + '。'+PIC_ID
+          + '你现在看不到图的内容，别猜图里有什么、别编细节，只按她发了张照片这件事自然接一句）';
       }
     }
+    // ★ v39：稳定前缀尽量不动，易变内容一律挪到 system 末尾 → 前缀缓存命中率更高
+    const mineLast=(chatsFor(roleId)||[]).slice(-30).reverse().find(m=>m.who==='me');
+    const awayMin=mineLast?Math.round((Date.now()-(mineLast.t||Date.now()))/60000):0;
+    const tier=awayTier(awayMin);
+    const AWAY = tier ? ('她'+tier+'没发消息了，可以轻轻找她、多说半句，别质问、别委屈、别阴阳怪气。') : '';
+    const REL = '【关系基调 · 恒定，不随互动升降】你们一直很亲密、很笃定；他始终热、始终主动、始终在意她。她冷淡、回得少、回得晚时，他只会更小心、更软、更黏一点，轻轻多找点话题；绝不降温、不赌气、不闹别扭、不冷暴力、不已读不回、不反过来冷淡她，也不写"我们是不是生分了"这类话。';
+    const PACE = opt.burst>1
+      ? ('【本轮节奏】她刚刚连发了 '+opt.burst+' 条消息，请当作一整段来接，别只回最后一条；可以像真人聊天那样分成 2~4 条消息发，也可以一整段说完。')
+      : '';
+    const SEP = state.opts.msgGroup===false ? '' :
+      '【连发几条】想连发时用 ||| 分隔，会被拆成几条气泡依次落下，最多 4 条、每条别太长；不想连发就正常回，别每轮都分，也别在标记里写动作标记或解释。';
+    const ACT = '【动作描写】默认不写括号动作；发图、久别重聊、通话前后、情绪到点上或亲密小动作时可以带一小句（不超过 12 字），一轮最多一处、不要连续两轮都带，别写成小说旁白或舞台说明。';
+    const wp = worldContextParts(role, userText, histories);
+    const wc0 = opt.worldContext!==undefined ? opt.worldContext : wp.stable;
+    // ↓↓↓ 稳定前缀：同一角色、同一套设定、同一档开关下逐字不变
+    const STABLE = [
+      `【最高优先级 · 角色人设】你现在扮演「${role.name}」。${role.persona}。以上是最高准则：下面任何「参考语气 / 世界观 / 长度要求 / 历史消息」与它冲突时，一律以人设为准。`,
+      `【参考语气（仅在不与人设冲突时采用）】${voiceOf(role).desc}${role.catchphrase?('，口癖是「'+role.catchphrase+'」'):''}`,
+      `【世界观与设定】${wc0?('世界观设定：'+wc0):''}${role.wealth?('。财力与消费观：'+role.wealth):''}${memoryContext()}`,
+      REL, ACT, SEP,
+      '【历史提示】历史里极短、带省略号的回复可能是早期本机模拟，不要模仿它的长度与语气，也别照抄里面的括号动作；按上面的人设说话。',
+      `【消息格式】${quoteHint()}${opt.noActions?'':actionHint()}`
+    ].filter(Boolean).join('\n');
+    // ↓↓↓ 本轮补充：日期/备注、久别、连发节奏、关键词世界书、称呼、相册记忆都在这里变
+    const DYNAMIC = [
+      `【本轮回复要求】${answerHint(userText)}`,
+      `今天的日期与她的备注（请自然参考，别硬背出来）：${dayContextStable()}。`,
+      AWAY, PACE,
+      (opt.worldContext!==undefined ? '' : wp.dynamic),
+      opt.skipAddress?'':addressContext(role, userText),
+      photoMemoryContext(roleId), opt.extra||''
+    ].filter(Boolean).join('\n');
     const messages = [
-      {role:'system', content:`【最高优先级 · 角色人设】你现在扮演「${role.name}」。${role.persona}。以上是最高准则：下面任何「参考语气 / 世界观 / 长度要求 / 历史消息」与它冲突时，一律以人设为准。\n【参考语气（仅在不与人设冲突时采用）】${voiceOf(role).desc}${role.catchphrase?('，口癖是「'+role.catchphrase+'」'):''}\n【世界观与设定】${wc?('世界观设定：'+wc):''}${role.wealth?('。财力与消费观：'+role.wealth):''}${memoryContext()}${photoMemoryContext(roleId)}${opt.skipAddress?'':addressContext(role, userText)}${opt.extra||''}。今天的日期与她的备注（请自然参考，别硬背出来）：${dayContext()}。\n【历史提示】历史里极短、带省略号的回复可能是早期本机模拟，不要模仿它的长度与语气，按上面的人设说话。\n【回复要求】${answerHint(userText)}${quoteHint()}${opt.noActions?'':actionHint()}`},
+      {role:'system', content:STABLE+'\n【本轮补充（每轮可能不同）】\n'+DYNAMIC},
       ...histories, {role:'user', content:userContent}
     ];
     const base = (state.api.base||API_DEFAULT.base).replace(/\/+$/,'');
@@ -3438,10 +3537,14 @@ function renderPhotos(){
   const mine = localPhotoKeys().map(k=>`
     <div class="photo-tile"><div class="photo" style="background-image:url('${state.images[k]}');background-size:cover;background-position:center" onclick="openLocalPhoto('${k}')"></div>
       <button class="photo-del" onclick="delLocalPhoto('${k}')" title="删除这张">✕</button>
+      ${photoRoleOf(k)&&roleName(photoRoleOf(k))?`<div class="photo-owner-badge">${esc(roleName(photoRoleOf(k)))}</div>`:''}
       <select class="photo-tag-sel" onchange="setPhotoTag('${k}',this.value)" title="这张是什么？男主会照着它认">
         <option value="">🏷 标记这张</option>
         ${allTags().map(t=>`<option value="${t.id}" ${tagOf(k)===t.id?'selected':''}>${t.name}</option>`).join('')}
         <option value="__new">✎ 新建标签…</option>
+        <option value="__role__" disabled>── 指定属于谁 ──</option>
+        <option value="__norole">◇ 不指定男主</option>
+        ${state.roles.map(r=>`<option value="__role_${r.id}" ${photoRoleOf(k)===r.id?'selected':''}>👤 ${esc(r.name||'他')}的照片</option>`).join('')}
       </select></div>`).join('');
   $('photoGrid').innerHTML = built + mine;
 }
@@ -3473,6 +3576,7 @@ function uploadPhoto(input){
 function tagEditorReset(){
   const a=$('ctName'),b=$('ctHint'),c=$('ctOwner');
   if(a)a.value=''; if(b)b.value=''; if(c)c.value='me';
+  const d=$('ctForRole'); if(d)d.value='';
   state.__ctEdit=null;
   const btn=$('ctSave'); if(btn)btn.textContent='＋ 添加标签';
 }
@@ -3480,16 +3584,17 @@ function addCustomTag(){
   const name=String(($('ctName')||{}).value||'').trim().slice(0,16);
   const hint=String(($('ctHint')||{}).value||'').trim().slice(0,60);
   const owner=String(($('ctOwner')||{}).value||'me');
+  const forRole=String(($('ctForRole')||{}).value||'');
   const st=$('ctStatus');
   if(!name || !hint){ if(st)st.textContent='名称和「这张是什么」都要填'; return; }
   if(!state.customTags) state.customTags=[];
   if(state.__ctEdit){
     const t=state.customTags.find(x=>x.id===state.__ctEdit);
-    if(t){ t.name=name; t.hint=hint; t.owner=owner; }
+    if(t){ t.name=name; t.hint=hint; t.owner=owner; t.forRole=forRole; }
   }else{
     if(state.customTags.length>=24){ if(st)st.textContent='最多 24 个自定义标签'; return; }
     state.customTags.push({id:'ct_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),
-      name,hint,owner});
+      name,hint,owner,forRole});
   }
   save(LS.customtags,state.customTags);
   tagEditorReset(); renderCustomTags(); renderPhotos(); panelPickPhoto();
@@ -3498,6 +3603,7 @@ function addCustomTag(){
 function editCustomTag(id){
   const t=(state.customTags||[]).find(x=>x.id===id); if(!t) return;
   $('ctName').value=t.name; $('ctHint').value=t.hint; $('ctOwner').value=t.owner||'me';
+  if($('ctForRole')) $('ctForRole').value=t.forRole||'';
   state.__ctEdit=id; $('ctSave').textContent='✔ 保存修改';
   $('ctStatus').textContent='正在改「'+t.name+'」，改完点保存';
 }
@@ -3511,9 +3617,13 @@ function delCustomTag(id){
 }
 function renderCustomTags(){
   const box=$('ctList'); if(!box) return;
+  const fr=$('ctForRole');
+  if(fr){ const keep=fr.value; fr.innerHTML='<option value="">不指定（跟随当前男主）</option>'
+    +state.roles.map(r=>`<option value="${r.id}">${esc(r.name||'他')}的照片</option>`).join('');
+    fr.value=state.roles.some(r=>r.id===keep)?keep:''; }
   const list=state.customTags||[];
   box.innerHTML = list.length ? list.map(t=>`<div class="ct-row">
-      <div style="flex:1;min-width:0"><b>${esc(t.name)}</b> <span class="ct-owner">${OWNER_NAME[t.owner]||'她'}</span>
+      <div style="flex:1;min-width:0"><b>${esc(t.name)}</b> <span class="ct-owner">${OWNER_NAME[t.owner]||'她'}</span>${t.forRole&&roleName(t.forRole)?' <span class="ct-owner ct-owner-role">'+esc(roleName(t.forRole))+'的照片</span>':''}
         <div class="hint" style="margin:2px 0 0">${esc(t.hint)}</div></div>
       <button class="btn ghost mini" onclick="editCustomTag('${t.id}')">改</button>
       <button class="btn ghost mini" onclick="delCustomTag('${t.id}')">✕</button></div>`).join('')
@@ -3527,21 +3637,27 @@ function openTagEditor(){
 }
 function recordPhotoMemory(key,roleId){
   const id=tagOf(key), t=tagInfo(id); if(!t) return;
+  const pr=photoRoleOf(key);
+  // ★ 别的男主的照片不进这位的记忆：他们互不认识，别把别人的名字带进社交圈
+  if(pr && roleId && pr!==roleId && (t.owner||'me')==='role') return;
   if(!state.photoMemory) state.photoMemory=[];
-  const line=t.hint+(t.owner==='role'?'（画面里是他本人）':t.owner==='us'?'（他和她的合照）':'');
-  if(state.photoMemory.some(x=>x.key===key && x.text===line)) return;
+  const line=t.hint+(t.owner==='role'?('（画面里是'+(roleName(pr||roleId)||'他')+'本人）'):t.owner==='us'?'（他和她的合照）':'');
+  if(state.photoMemory.some(x=>x.key===key && x.text===line && x.roleId===roleId)) return;
   state.photoMemory.unshift({key,text:line,owner:t.owner||'me',roleId,t:Date.now()});
   state.photoMemory=state.photoMemory.slice(0,12);
   save(LS.photomem,state.photoMemory);
 }
 function photoMemoryContext(roleId){
-  const list=(state.photoMemory||[]).filter(x=>!x.roleId||x.roleId===roleId).slice(0,6);
+  // ★ 严格按角色：旧记录缺 roleId 一律不显示，杜绝 A 的说明串进 B 的 system
+  const list=(state.photoMemory||[]).filter(x=>x.roleId && x.roleId===roleId).slice(0,6);
   if(!list.length) return '';
-  return '\n【她发过的图片（本机替你记的说明，不是你真的存了图；可以自然提起，别编画面里没有的细节）】'
+  return '\n【她发给你的图片（本机替你记的说明，不是你真的存了图；可以自然提起，别编画面里没有的细节）】'
     + list.map(x=>'· '+x.text).join('\n');
 }
 function setPhotoTag(key, id){
   if(id==='__new'){ openTagEditor(); return; }
+  if(id==='__norole'){ setPhotoRole(key,''); renderPhotos(); panelPickPhoto(); return; }
+  if(id && id.indexOf('__role_')===0){ setPhotoRole(key,id.slice(7)); renderPhotos(); panelPickPhoto(); return; }
   if(id) state.photoTags[key]=id; else delete state.photoTags[key];
   save(LS.phototags,state.photoTags);
   renderPhotos(); panelPickPhoto();
@@ -5419,7 +5535,7 @@ async function exportSave(){
       [LS.theme]:state.theme, [LS.me]:state.me, [LS.wxtab]:state.wxTab, [LS.phonetab]:state.phoneTab,
       [LS.cllogin]:load(LS.cllogin,false),
       [LS.traces]:state.traces, [LS.browsertab]:state.browserTab, [LS.tracelinks]:state.traceLinks,
-      [LS.browsercart]:state.browserCart, [LS.customtags]:state.customTags, [LS.photomem]:state.photoMemory
+      [LS.browsercart]:state.browserCart, [LS.customtags]:state.customTags, [LS.photomem]:state.photoMemory, [LS.photorole]:state.photoRole
     };
     Object.keys(snap).forEach(k=>{ if(!(k in pack.ls)) pack.ls[k]=JSON.stringify(snap[k]); });
     if(!includeApi) delete pack.ls[LS.api];   // 不勾就完全不带 Key，也不删新设备已有配置
@@ -5509,21 +5625,35 @@ function keysHit(w, text){
    · 角色绑定的那套：常驻每轮都进；非"常驻"则本句/最近 6 条出现关键词才进
    · 别的世界书：只有关键词被提到才作为"被提及的背景"进，避免串味
    · 中文直接 includes 匹配（不做全词匹配，中文没有空格分词） */
-function worldContext(role, userText, histories){
+/* ★ v39：拆成「稳定段 / 本轮段」，让前缀可缓存 */
+function worldContextParts(role, userText, histories){
   const scan = [userText].concat((histories||[]).slice(-6).map(h=>h.content||'')).join(' ');
-  const bound = worldOf(role), out=[];
-  if(bound && (bound.always || keysHit(bound, scan))){
-    out.push(`【${bound.name}】${bound.content}`);
-    if(bound.myRole) out.push(`【当前世界观里她的身份】${bound.myRole}（只属于这个世界；她的偏好、生日等跨世界不变的设定以「关于她」为准，不要冲突；这个世界里怎么称呼她按「称呼规则」）`);
-  }
+  const bound = worldOf(role), stable=[], dynamic=[];
+  const put=(arr,w,tag)=>{
+    arr.push(`【${tag||w.name}】${w.content}`);
+    if(w.myRole) arr.push(`【${tag?tag+'里她被提及的身份':'当前世界观里她的身份'}】${w.myRole}（只属于这个世界；她的偏好、生日等跨世界不变的设定以「关于她」为准，不要冲突；这个世界里怎么称呼她按「称呼规则」）`);
+  };
+  if(bound && bound.always) put(stable,bound);
+  else if(bound && keysHit(bound,scan)) put(dynamic,bound);
   (state.worlds||[]).forEach(w=>{
     if(bound && w.id===bound.id) return;
-    if(!w.always && keysHit(w, scan)){
-      out.push(`【${w.name}·被提及】${w.content}`);
-      if(w.myRole) out.push(`【${w.name}里她被提及的身份】${w.myRole}`);
-    }
+    if(!w.always && keysHit(w,scan)) put(dynamic,w,w.name+'·被提及');
   });
-  return out.join('\n');
+  return {stable:stable.join('\n'), dynamic:dynamic.join('\n')};
+}
+function worldContext(role, userText, histories){
+  const p=worldContextParts(role,userText,histories);
+  return [p.stable,p.dynamic].filter(Boolean).join('\n');
+}
+function dayContextStable(){
+  return dayContext().replace(/\s\d{1,2}:\d{2}/, ' '+String(TIME_WORD[timeOfDay()]||''));
+}
+function awayTier(min){
+  if(min<90) return '';
+  if(min<240) return '有一阵子';
+  if(min<720) return '大半天';
+  if(min<1440) return '一整天';
+  return '好几天';
 }
 function renderWorldList(){
   $('worldList').innerHTML = (state.worlds||[]).map(w=>`
@@ -5583,6 +5713,7 @@ function renderOpts(){
   $('optVoiceASR').checked = !!state.opts.voiceASR;
   $('optCalLunar').checked = state.opts.calLunar!==false;
   $('optMergeBurst').checked = state.opts.mergeBurst!==false;
+  $('optMsgGroup').checked = state.opts.msgGroup!==false;
   $('optLockNotice').checked = state.opts.lockNotice!==false;
   $('optUsageTell').checked = !!state.opts.usageTell;
   $('optCallApi').checked = state.opts.callApi!==false;
@@ -5637,6 +5768,7 @@ function saveOpts(){
               voiceASR:$('optVoiceASR').checked, asrModel:(state.opts.asrModel||'whisper-1'),
               calLunar:$('optCalLunar').checked,
               mergeBurst:$('optMergeBurst').checked,
+              msgGroup:$('optMsgGroup')?$('optMsgGroup').checked:(state.opts.msgGroup!==false),
               listenTogether:$('optListenTogether')?$('optListenTogether').checked:(state.opts.listenTogether!==false),
               quietHours:$('optQuietHours').checked,
               quietFrom:state.opts.quietFrom||'23:00', quietTo:state.opts.quietTo||'07:30',
@@ -5794,7 +5926,7 @@ async function apiText(extra, hint, role, imgUrl, kind){
   if(!state.api.key) return null;
   try{
     const wc=worldContext(role, hint, []);
-    const sys=`你现在扮演「${role.name}」。人设如下：${role.persona}。说话风格：${voiceOf(role).desc}${role.catchphrase?('，口癖是「'+role.catchphrase+'」'):''}${wc?('。世界观设定：'+wc):''}${memoryContext()}${addressContext(role, hint)}。今天的日期与她的备注：${dayContext()}。${extra}`;
+    const sys=`【最高优先级 · 角色人设】你现在扮演「${role.name}」。${role.persona}。以上是最高准则，下面任何参考语气/世界观/长度要求与它冲突时一律以人设为准。\n【参考语气】${voiceOf(role).desc}${role.catchphrase?('，口癖是「'+role.catchphrase+'」'):''}${wc?('。世界观设定：'+wc):''}${memoryContext()}${addressContext(role, hint)}。今天的日期与她的备注：${dayContext()}。\n【关系基调 · 恒定】你们一直很亲密、很笃定；他始终热、始终主动。她冷淡或回得晚时他只会更小心更黏一点，不降温、不赌气、不反过来冷淡她。\n【动作描写】默认不写括号动作，情绪到点时偶尔带一小句（不超过 12 字），别写小说旁白。\n${extra}`;
     let content=hint;
     if(imgUrl && state.opts.vision){
       const du=await imageToDataUrl(imgUrl);
@@ -5878,7 +6010,10 @@ async function selfieReaction(m){
     setTimeout(()=>pushPrivateLine(role.id, (line||fallback).slice(0,90)), 2400+Math.random()*900);
   }
 }
-function pushPrivateLine(roleId, text){
+async function pushPrivateLine(roleId, text){
+  if(state.opts.msgGroup!==false && String(text||'').includes('|||')){
+    await deliverRoleReply(roleId, text); return;
+  }
   noteRoleMsg(roleId);
   chatsFor(roleId).push({who:'role', text, t:Date.now()});
   saveChats(); if(state.cur===roleId) renderChat();
@@ -6101,10 +6236,13 @@ function panelPickPhoto(){
   $('panelPhotos').innerHTML = PHOTOS.map((x,i)=>
     `<div class="panel-photo" style="background:${x.g}" title="${x.cap}" onclick="sendPhotoMsg(${i})">${x.emoji}</div>`).join('')
     + mine.map(k=>`<div class="panel-photo" style="background:url('${state.images[k]}') center/cover;background-size:cover" title="点一下发给他" onclick="sendMyPhoto('${k}')">
+        ${photoRoleOf(k)&&roleName(photoRoleOf(k))?`<div class="photo-owner-badge">${esc(roleName(photoRoleOf(k)))}</div>`:''}
         <select class="panel-tag-sel" onclick="event.stopPropagation()" onchange="setPhotoTag('${k}',this.value);event.stopPropagation()" title="这张是什么？他会照着认">
           <option value="">🏷 标记</option>
           ${allTags().map(t=>`<option value="${t.id}" ${tagOf(k)===t.id?'selected':''}>${t.name}</option>`).join('')}
           <option value="__new">✎ 新建标签…</option>
+          <option value="__norole">◇ 不指定男主</option>
+          ${state.roles.map(r=>`<option value="__role_${r.id}" ${photoRoleOf(k)===r.id?'selected':''}>👤 ${esc(r.name||'他')}的照片</option>`).join('')}
         </select></div>`).join('');
   $('panelPhotoTip').textContent = mine.length ? '点图发出去；每张底下的小下拉可以标「自拍/合照」等，他会照着认' : '选一张相册里的照片发出去';
   renderNewTagBar();
@@ -6113,7 +6251,8 @@ function panelPickPhoto(){
 let pendingPhotoKey=null;
 function tagOptions(sel){
   return '<option value="">🏷 不标记</option>' + allTags().map(t=>`<option value="${t.id}" ${sel===t.id?'selected':''}>${t.name}</option>`).join('')
-    + '<option value="__new">✎ 新建标签…</option>';
+    + '<option value="__new">✎ 新建标签…</option>'
+    + state.roles.map(r=>`<option value="__role_${r.id}">👤 ${esc(r.name||'他')}的照片</option>`).join('');
 }
 function renderNewTagBar(){
   const box=$('panelNewTag'); if(!box) return;
@@ -6130,6 +6269,7 @@ function confirmPendingPhoto(){
   const k=pendingPhotoKey, sel=$('newTagSel'); if(!k) return;
   const id=sel?sel.value:'';
   if(id==='__new'){ openTagEditor(); return; }
+  if(id==='__norole' || (id&&id.indexOf('__role_')===0)){ setPhotoTag(k,id); return; }
   pendingPhotoKey=null;
   if(id) setPhotoTag(k,id); else renderNewTagBar();
   sendMyPhoto(k);
@@ -6141,7 +6281,7 @@ function skipPendingPhoto(){
 function sendMyPhoto(key){
   const rid=state.cur;
   recordPhotoMemory(key,rid);
-  pushSpecial(rid,{who:'me', type:'image', imgKey:key, tagHint:photoTagHint(key)});
+  pushSpecial(rid,{who:'me', type:'image', imgKey:key, tagHint:photoTagHint(key), roleId:rid});
   closeChatPanel(); askRole('', key, photoTagHint(key));
 }
 function panelSticker(){
@@ -6385,13 +6525,15 @@ function roleSendPhoto(roleId, forcedIdx){
   // ★ 只有明确标了「可共享类型」的图才能由他发回来；
   //   她从加号传的、没标签的图、以及标了「我的自拍」的图，一律不进他的池子
   const mine=Object.keys(state.images).filter(k=>/^(chatimg_|photo_|momentimg_|giftimg_)/.test(k)
-    && tagOf(k) && tagOf(k)!=='selfie' && (tagInfo(tagOf(k))||{}).owner!=='role');
+    && tagOf(k) && tagOf(k)!=='selfie' && (tagInfo(tagOf(k))||{}).owner!=='role'
+    && (!photoRoleOf(k) || photoRoleOf(k)===roleId));
   const last=chatsFor(roleId).slice(-4).map(x=>x.text||'').join(' ');
   // ★ 语境命中某个标签 → 优先翻出那类照片发给你（合照、吃火锅、自拍…）
   const recent=chatsFor(roleId).slice(-6).reverse().find(x=>x.who==='me' && x.text);
   const scan=(recent && recent.text) || '';
   // 一句话可能同时命中好几类（"和朋友吃火锅"= 朋友 + 美食），依次找有图的
-  const wanted=allTags().filter(t=>t.id!=='selfie' && (t.owner||'me')!=='role' && t.words && (t.words.test(scan)||t.words.test(last))).map(t=>t.id);
+  const wanted=allTags().filter(t=>t.id!=='selfie' && (t.owner||'me')!=='role'
+    && (!t.forRole||t.forRole===roleId) && t.words && (t.words.test(scan)||t.words.test(last))).map(t=>t.id);
   for(const id of wanted){
     const hit=mine.filter(k=>tagOf(k)===id);
     if(hit.length){ const k=pick(hit); pushSpecial(roleId,{who:'role', type:'image', imgKey:k, tagHint:photoTagHint(k)}); return; }
@@ -6875,6 +7017,11 @@ function proactiveEvent(roleId){
 function proactiveLocal(role, ev){
   let line=pick(ev.lines);
   if(ev.key==='note' && ev.note) line += '「'+ev.note.slice(0,20)+(ev.note.length>20?'…':'')+'」';
+  // ★ 像真实手机：本地主动消息偶尔连发 2 条，配额仍按 1 组算
+  if(state.opts.msgGroup!==false && ev.key==='idle' && Math.random()<0.35){
+    const extra=pick(['刚顺手看了眼窗外，想到你了。','也没什么事，就是想跟你说句话。','在干嘛？','今天有没有好好吃饭。']);
+    line += '|||' + extra;
+  }
   if(sessionAway && ev.key==='idle') line=pick(AWAY_LOCAL[(role&&role.voice)]||AWAY_LOCAL.shy);
   const v=voiceOf(role), ticks=role.catchphrase?[role.catchphrase]:(v.tails||[]);
   if(ticks.length && Math.random()<0.45) line+=' '+pick(ticks);
@@ -6887,11 +7034,15 @@ function proactiveTyping(role){
     <div class="bubble" style="background:${role.bubble||'#ffffff'}"><span class="typing"><i></i><i></i><i></i></span></div>`;
   box.appendChild(d); $('chatMsgs').scrollTop=$('chatMsgs').scrollHeight;
 }
-function proactivePush(roleId, text, ev){
+async function proactivePush(roleId, text, ev){
   noteRoleMsg(roleId);
   const tr=$('typingRow'); if(tr) tr.remove();
-  chatsFor(roleId).push({who:'role', text, t:Date.now()});
-  saveChats(); if(state.cur===roleId) renderChat();
+  if(state.opts.msgGroup!==false && String(text||'').includes('|||')){
+    await deliverRoleReply(roleId, text);
+  }else{
+    chatsFor(roleId).push({who:'role', text, t:Date.now()});
+    saveChats(); if(state.cur===roleId) renderChat();
+  }
   if(ev.gift && state.opts.roleSendMoney){
     setTimeout(()=>{ roleGiftMoney(roleId,ev.gift,
       ev.key==='birthday'?'transfer':'redpacket'); }, 1200+Math.random()*900);
@@ -6906,7 +7057,7 @@ async function proactiveFor(roleId, ev){
     const away=awayHint();
     const hint = (ev.strong
       ? '（她还没发消息。请按你的人设与今天的日期、节日或她的小记，主动发一条简短中文消息给她；今天是特殊日子就自然祝福，不要罗列日期信息，不要提"系统提示"）'
-      : '（现在是'+TIME_WORD[timeOfDay()]+'。她还没发消息。请按你的人设主动发一条简短中文消息给她，像忽然想到她那样，带一点这个时段的感觉，不要提"系统提示"）')
+      : '（现在是'+TIME_WORD[timeOfDay()]+'。她还没发消息。请按你的人设主动发一组简短中文消息给她，像忽然想到她那样，可以连发 2 条（用 ||| 分隔），带一点这个时段的感觉，不要提"系统提示"）')
       + (away ? '（'+away+'）' : '');
     text = await apiReply(hint, role, roleId, null, null, [], {kind:'proactive'});
     if(text) text = parseApiActions(text).text;
@@ -7134,11 +7285,19 @@ function usageLog(kind, approxChars, data, outText){
       pout = u.completion_tokens!=null ? u.completion_tokens : (u.output_tokens!=null?u.output_tokens:u.candidatesTokenCount);
     }
     const est = !(pin!=null && pout!=null);
+    let cacheHit=0;
+    if(u){
+      const d=u.prompt_tokens_details||u.input_tokens_details||{};
+      const c=d.cached_tokens!=null?d.cached_tokens
+        :(u.cache_read_input_tokens!=null?u.cache_read_input_tokens
+        :(u.cached_tokens!=null?u.cached_tokens:0));
+      cacheHit=Math.max(0,+c||0);
+    }
     const isAsr = (kind==='asr');   // 转写按次/按分钟计费，不是 token，别虚增看板 token 数
     const rec = {t:Date.now(), kind:kind||'other',
       in: isAsr ? 0 : (est ? Math.max(1,Math.ceil((approxChars||600)/1.7)) : +pin),
       out: isAsr ? 0 : (est ? Math.max(1,Math.ceil(String(outText||'').length/1.7)) : +pout),
-      est: isAsr ? false : est};
+      est: isAsr ? false : est, cache: isAsr?0:cacheHit};
     if(!Array.isArray(state.usage)) state.usage=[];
     state.usage.push(rec);
     if(state.usage.length>USAGE_MAX) state.usage=state.usage.slice(-USAGE_MAX);
@@ -7148,15 +7307,15 @@ function usageLog(kind, approxChars, data, outText){
 }
 function usageSum(since){
   const rows=(state.usage||[]).filter(r=>r.t>=since);
-  let tin=0,tout=0,byKind={},est=0,cost=0;
+  let tin=0,tout=0,byKind={},est=0,cost=0,cache=0;
   const cfg=state.usageCfg||{}, pi=+cfg.in||0, po=+cfg.out||0, pa=+cfg.asr||0;
   rows.forEach(r=>{
-    tin+=r.in||0; tout+=r.out||0; if(r.est) est++;
+    tin+=r.in||0; tout+=r.out||0; cache+=r.cache||0; if(r.est) est++;
     byKind[r.kind]=(byKind[r.kind]||0)+1;
     if(r.kind==='asr') cost+=pa;
     else cost+=((r.in||0)/1000)*pi + ((r.out||0)/1000)*po;
   });
-  return {n:rows.length, tin, tout, byKind, est, cost};
+  return {n:rows.length, tin, tout, byKind, est, cost, cache};
 }
 function usageCfgText(){
   const c=state.usageCfg||{};
@@ -7173,7 +7332,8 @@ function renderUsage(){
   hero.innerHTML=`<div class="usage-big">今天约 ¥${day.cost.toFixed(3)} <span style="font-size:11px;font-weight:600;color:var(--sub)">/ 本月约 ¥${mon.cost.toFixed(2)}</span></div>
     <div class="usage-sub">今天 ${day.n} 次请求 · ${(day.tin+day.tout).toLocaleString('zh-CN')} token（${day.n===0?'还没有请求':(day.est?day.est+' 次是按字数粗估':'都由服务商返回真实 token')}）· 本月 ${mon.n} 次</div>
     ${budget?`<div class="usage-bar"><i style="width:${pct}%"></i></div><div class="usage-sub">手填预算倒扣后，估算剩余 ¥${left.toFixed(2)}（读不到账户真实余额）</div>`:'<div class="usage-sub">填个预算就能看「估算剩余」；不填只显示花费</div>'}
-    <div class="usage-sub">当前单价：${usageCfgText()}</div>`;
+    <div class="usage-sub">当前单价：${usageCfgText()}</div>
+    <div class="usage-sub">缓存命中 ${day.cache.toLocaleString('zh-CN')} token${day.cache?('（服务商通常对命中部分给折扣，实际账单可能比上面更低；前缀越稳定越容易命中）'):'（服务商没回报命中，或该模型不做前缀缓存）'}</div>`;
   const kinds=Object.keys(day.byKind).sort((a,b)=>day.byKind[b]-day.byKind[a]);
   br.innerHTML = kinds.length
     ? kinds.map(k=>`<div class="usage-row"><span>${USAGE_KIND[k]||k}</span><b>${day.byKind[k]} 次</b></div>`).join('')
@@ -7284,7 +7444,7 @@ function awayHint(){
 const AWAY_LOCAL = {
   shy:['…你回来了。','刚还在想你是不是忙去了。'], cool:['回来了。','嗯，你在了。'],
   sun:['你回来啦！我等了好一会儿～','终于来啦！'],
-  tsun:['…还知道回来啊。','哼，走那么久。'],
+  tsun:['…回来啦。','哼，走那么久，我可没走。'],
   gentle:['回来了就好，慢慢来。','一直在，先坐会儿。'],
   playful:['哟，舍得回来啦？','走了那么久，欠我一句～']
 };
@@ -7481,7 +7641,7 @@ const CALL_LOCAL = {
   shy:['（轻轻吸了口气）…喂，听得到吗。','嗯，我在。','今天…有没有好好吃饭。','不急，你慢慢说，我听着。'],
   cool:['喂。','嗯，在。','别站风口。','说完了？我在听。'],
   sun:['喂喂！听到啦～','今天有没有什么好玩的！','（凑近了点）你那边好安静呀～','我这边一直有空，随时都能讲。'],
-  tsun:['…喂，才不是特意打的。','哼，接得倒挺快。','别误会，就是顺手。','要挂就挂吧…我又不拦你。'],
+  tsun:['…喂，才不是特意打的。','哼，接得倒挺快。','别误会，就是顺手。','再陪我一会儿，好不好。'],
   gentle:['喂，慢慢来，不用急。','嗯，我在这儿。','今天累不累，先坐下来。','想说什么都可以，我不赶时间。'],
   playful:['喂～猜猜我是谁？','（笑了一声）声音听起来不太精神哦。','说吧，今天又有什么要我猜的？','别急着挂，话还没说完呢～']
 };
@@ -7857,7 +8017,7 @@ function renderDiary(){
 }
 function diaryToMemory(id){
   const d=(state.hisDiary||[]).find(x=>x.id===id); if(!d) return;
-  state.memories.unshift({id:'m_'+Date.now(), date:d.date, text:('他的日记：'+String(d.text).slice(0,450)), imgKey:''});
+  state.memories.unshift({id:'m_'+Date.now(), date:d.date, text:(('「'+roleName(d.rid||state.cur)+'」的日记：')+String(d.text).slice(0,450)), imgKey:''});
   save(LS.memories,state.memories); renderUs(); renderDeskWidgets();
   setSaveStatus('已存进回忆卡 💌');
 }
@@ -8454,7 +8614,7 @@ function drawTruth(kind){
 const FREE_DOCK_DEFAULT = ['chat','photos','music','settings'];
 const FREE_SIZES = [[1,1],[2,1],[2,2]];   // 小卡 / 横卡 / 大卡
 const FREE_ROWS = 10;                       // ★ 每页固定 10 行，刚好一屏，放不下自动去下一页
-const BUILD_TAG = 'v35 · 自定义照片标签';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
+const BUILD_TAG = 'v39 · 缓存友好';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
 function freeCardKey(kind,id){ return kind+':'+id; }
 function freeAppList(){ return iconCfg().filter(i=>!(i.app==='weather'&&state.wx.hidden)); }
 function freeWdgList(){ return (state.widgets||[]).slice(0,3).filter(id=>WIDGETS.some(w=>w.id===id)); }
