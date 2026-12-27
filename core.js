@@ -1500,9 +1500,39 @@ function isQuestionScan(t){
   if(s.length<4 || s.length>400) return false;
   return ASK_KEYS.some(k=>s.includes(k));
 }
+function replyLen(){
+  const v=state.opts&&state.opts.replyLen;
+  return ['short','mid','long'].includes(v)?v:'short';
+}
+/* 长度档只改「回复要求」这一句，不动人设/风格/世界观，不改请求次数 */
+const LEN_HINT={
+  short:{
+    chat:'请用简短口语化的中文回复，像聊天消息一样，一两句即可，按人设说话，不要长篇大论，不要解释自己是AI。',
+    ask:'★ 她这次是在认真问问题或求助：请按人设把问题真的答清楚，可以比闲聊稍长（控制在几条聊天消息的长度内），别写成百科条目或说明书、别出戏、别解释自己是 AI；她只是闲聊时仍一两句即可。'
+  },
+  mid:{
+    chat:'请用自然的中文口语回复，像聊天消息一样，2~4 句，可以带一点细节、动作或情绪，按人设说话，不要写成段落或说明书，不要解释自己是 AI。',
+    ask:'★ 她这次是在认真问问题或求助：请按人设把问题答清楚，可以分成几小段、举一点例子，别写成百科条目或说明书、别出戏、别解释自己是 AI。'
+  },
+  long:{
+    chat:'请按人设充分展开地回复，可以分段，带细节、动作和情绪，像真的在认真跟她聊天；仍然是聊天消息，不是文章或说明书，别出戏、别解释自己是 AI。',
+    ask:'★ 她这次是在认真问问题或求助：请按人设把问题讲透，可以分段、举例、把前因后果说清，仍保持聊天口吻而不是百科条目，别出戏、别解释自己是 AI。'
+  }
+};
 function answerHint(userText){
-  if(!isQuestionScan(userText)) return '请用简短口语化的中文回复，像聊天消息一样，一两句即可，符合这个说话风格，不要长篇大论，不要解释自己是AI。';
-  return '★ 她这次是在认真问问题或求助：请始终用「这个角色」的人设、说话风格、口癖、财力与你们的关系去回答，把问题真的答清楚，可以比闲聊稍长（控制在几条聊天消息的长度内），别写成百科条目或说明书、别出戏、别解释自己是 AI；她只是闲聊时仍一两句即可。';
+  const L=LEN_HINT[replyLen()];
+  return isQuestionScan(userText) ? L.ask : L.chat;
+}
+function saveReplyLen(){
+  state.opts.replyLen=(($('replyLenSel')&&$('replyLenSel').value)||'short');
+  save(LS.opts,state.opts); renderReplyLenHint();
+}
+function renderReplyLenHint(){
+  const el=$('replyLenHint'); if(!el) return;
+  const v=replyLen();
+  el.textContent = v==='short' ? '当前：简短（默认）· 一两句，输出 token 最少、最省钱。'
+    : v==='mid' ? '当前：适中 · 2~4 句，输出 token 略多一点点。'
+    : '当前：详细 · 分段展开，输出 token 明显多一些（如实提醒，会多花一点，但花在内容上）。';
 }
 /* 没接 API 时不编答案，只按风格接住一句 */
 const ASK_LOCAL=['这个我慢慢跟你说，别急。','让我想想怎么讲给你听。','你问的这个，我认真记下了。','等我理一理，再好好答你。'];
@@ -3017,13 +3047,10 @@ function voiceOf(r){
 /* ★ 让 API 真正"懂语境主动发"：模型可在文字后附一个动作标记，前端解析成特殊消息
    标记本身不会显示给用户；不写标记就只是普通一句话。 */
 function actionHint(){
-  return `你还可以主动发图片、红包或转账：当语境自然合适时（她缺钱、过生日节日、累了委屈、想要礼物、想看照片风景等），在回复最末尾另起一行附一个标记，格式严格如下：
-[[photo]] 发一张图片（会按聊天语境从相册、你传过的照片里挑，合照/自拍都可能翻出来）；[[photo:0~11]] 发指定编号的内置图片；
-[[sticker]] 发一个表情包（会按当前语境从「＋ → 😊 表情」那个池子里挑合适情绪的，跟相册图片分开）；
-[[next]] 帮她切到曲库里的下一首；[[play:序号]] 切到曲库里指定序号的那首（序号看她当前在听什么，不知道就别用）；
-[[gift:金额|留言]] 发红包；[[transfer:金额|留言]] 转账（| 后面是留言）。
-★ 金额完全由你根据「这个角色的人设、财力与消费观、你们的关系、当前语境」自行决定，没有固定档位也没有固定区间：他是学生党就克制些，是总裁/财阀继承人/不差钱就随手几万几十万，生日节日可以更郑重，别每轮都发、也别小气到不合人设。
-今天是她的生日或特殊节日时，可以主动送出祝福或礼物，但别把日期信息念一遍。只在真的合适时偶尔用，一轮最多一个，不要向用户解释这些标记，也不要把标记写进句子里。`;
+  return '需要时可主动发图片/红包/转账：在回复最后另起一行附一个标记，一轮最多一个，别解释、别写进句子。'
+    +'格式：[[photo]] 或 [[photo:0~11]] 发图，[[sticker]] 发表情，[[next]] 或 [[play:序号]] 切歌，'
+    +'[[gift:金额|留言]] 发红包，[[transfer:金额|留言]] 转账。'
+    +'★ 金额按「角色财力与消费观、你们的关系、当前语境」自行决定，没有固定档位；只在语境真的合适时偶尔用。';
 }
 function parseApiActions(raw){
   const out=[];
@@ -3215,7 +3242,7 @@ async function apiReply(userText, role, roleId, visionKey, tagHint, excludeMsgs,
       }
     }
     const messages = [
-      {role:'system', content:`你现在扮演「${role.name}」。人设如下：${role.persona}。说话风格：${voiceOf(role).desc}${role.catchphrase?('，口癖是「'+role.catchphrase+'」'):''}${wc?('。世界观设定（必须严格遵守）：'+wc):''}${role.wealth?('。财力与消费观：'+role.wealth):''}${memoryContext()}${opt.skipAddress?'':addressContext(role, userText)}${opt.extra||''}。今天的日期与她的备注（请自然参考，别硬背出来）：${dayContext()}。${answerHint(userText)}${quoteHint()}${opt.noActions?'':actionHint()}`},
+      {role:'system', content:`【最高优先级 · 角色人设】你现在扮演「${role.name}」。${role.persona}。以上是最高准则：下面任何「参考语气 / 世界观 / 长度要求 / 历史消息」与它冲突时，一律以人设为准。\n【参考语气（仅在不与人设冲突时采用）】${voiceOf(role).desc}${role.catchphrase?('，口癖是「'+role.catchphrase+'」'):''}\n【世界观与设定】${wc?('世界观设定：'+wc):''}${role.wealth?('。财力与消费观：'+role.wealth):''}${memoryContext()}${opt.skipAddress?'':addressContext(role, userText)}${opt.extra||''}。今天的日期与她的备注（请自然参考，别硬背出来）：${dayContext()}。\n【历史提示】历史里极短、带省略号的回复可能是早期本机模拟，不要模仿它的长度与语气，按上面的人设说话。\n【回复要求】${answerHint(userText)}${quoteHint()}${opt.noActions?'':actionHint()}`},
       ...histories, {role:'user', content:userContent}
     ];
     const base = (state.api.base||API_DEFAULT.base).replace(/\/+$/,'');
@@ -3289,7 +3316,7 @@ async function testApiConnection(){
     say('⚠️ 连上了，但返回体里没有 choices[0].message.content，不是 OpenAI 兼容格式，聊天仍会回退本地话术。\n返回片段：'+em(),true);
     return;
   }
-  say('✅ 通了：'+model+' 回了「'+out.slice(0,40)+'」。\n现在聊天应该走 API 了；如果回得短，是提示词限定「闲聊一两句」，属正常。\n⚠️ 测的是输入框当前值（留空则用已保存配置），没自动保存——改过配置记得点「保存配置」。',false);
+  say('✅ 通了：'+model+' 回了「'+out.slice(0,40)+'」。\n现在聊天应该走 API 了；回得短是「回复长度」选了简短档，去聊天记忆卡可改。\n⚠️ 测的是输入框当前值（留空则用已保存配置），没自动保存——改过配置记得点「保存配置」。',false);
 }
 function clearChat(all){
   if(pendingReply){ pendingReply=null; removeTyping(); }
@@ -5392,6 +5419,7 @@ function renderOpts(){
     : '填了会出现「在一起 N 天」和「纪念日倒计」两个可选小组件，去「桌面小组件」里勾；留空就不显示天数。';
   if(document.activeElement!==$('setAsrModel')) $('setAsrModel').value=state.opts.asrModel||'whisper-1';
   $('optAutoDistill').checked = !!state.opts.autoDistill;
+  const rl=$('replyLenSel'); if(rl) rl.value=replyLen(); renderReplyLenHint();
   $('optTraceAI').checked = !!state.opts.traceAI;
   $('optTraceLink').checked = !!state.opts.traceLink;
   $('optTraceMemory').checked = !!state.opts.traceMemory;
@@ -5433,7 +5461,7 @@ function saveOpts(){
               diaryTell:$('optDiaryTell')?!!$('optDiaryTell').checked:!!state.opts.diaryTell,
               callMaxTurns:callMaxTurns(),
               freeDesk:state.opts.freeDesk===true, realFull:state.opts.realFull===true,
-              ctxN:ctxN(), autoDistill:$('optAutoDistill').checked,
+              ctxN:ctxN(), autoDistill:$('optAutoDistill').checked, replyLen:replyLen(),
               traceAI:$('optTraceAI')?!!$('optTraceAI').checked:!!state.opts.traceAI,
               traceLink:$('optTraceLink')?!!$('optTraceLink').checked:!!state.opts.traceLink,
               traceMemory:$('optTraceMemory')?!!$('optTraceMemory').checked:!!state.opts.traceMemory};
@@ -8194,7 +8222,7 @@ function drawTruth(kind){
 const FREE_DOCK_DEFAULT = ['chat','photos','music','settings'];
 const FREE_SIZES = [[1,1],[2,1],[2,2]];   // 小卡 / 横卡 / 大卡
 const FREE_ROWS = 10;                       // ★ 每页固定 10 行，刚好一屏，放不下自动去下一页
-const BUILD_TAG = 'v28 · 痕迹联动';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
+const BUILD_TAG = 'v29 · 人设优先';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
 function freeCardKey(kind,id){ return kind+':'+id; }
 function freeAppList(){ return iconCfg().filter(i=>!(i.app==='weather'&&state.wx.hidden)); }
 function freeWdgList(){ return (state.widgets||[]).slice(0,3).filter(id=>WIDGETS.some(w=>w.id===id)); }

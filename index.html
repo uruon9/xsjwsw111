@@ -2683,6 +2683,14 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
           <label class="save-check"><input type="checkbox" id="optAutoDistill" onchange="saveOpts()"> ★ 聊久了自动沉淀长期记忆（每约 12 条额外调一次 API 提炼要点，写进上面的「关于我」，<b>会多花那一次请求的钱</b>）</label>
           <div class="row" style="margin-top:8px"><button class="btn ghost mini" onclick="distillMemory(state.cur,true)">✨ 立即沉淀一次</button></div>
           <div class="img-status" id="distillStatus" style="margin:6px 0 4px"></div>
+          <span class="label" style="margin-top:10px">✍️ 回复长度（★ 人设优先，不再被风格/范文压成短句）</span>
+          <select class="inp" id="replyLenSel" onchange="saveReplyLen()">
+            <option value="short">简短 · 一两句（默认，最省钱）</option>
+            <option value="mid">适中 · 2~4 句，带点细节</option>
+            <option value="long">详细 · 分段展开，按人设说透</option>
+          </select>
+          <div class="img-status" id="replyLenHint" style="margin:6px 0 4px"></div>
+          <div class="hint">· 人设文本已提到 <b>最高优先级</b>：说话风格下拉降级成「参考语气」，和人设冲突时以人设为准；历史里那些极短、带省略号的早期本机模拟话术会明确标注<b>不要模仿</b>；发图片/红包/转账的规则压成一小段，不再挤掉人设。<br>· 三档只改「回复要求」那一句，<b>不多发请求、不换模型</b>；详细档输出 token 会多一些（如实提醒，会多花一点点，但花在内容上）。<br>· 设置随存读档导出导入；旧存档没这个字段就是「简短」，跟以前一样。</div>
           <div class="hint">· <b>上下文</b>是最近 N 条原文，越多越记得住细节，但每条都算 input token，每次请求更贵；主流模型上下文 32K~128K，几十条中文聊天完全放得下。<br>· 超出窗口的旧话不会真的消失在"设定"里：开了自动沉淀，或点一次「立即沉淀」，会把旧聊天里的喜好、约定、事件提炼成要点追加进长期记忆，<b>每轮随 system 带上</b>，等于永久记忆；你也可以在上面手动写。<br>· 沉淀只在你接了 API 且开了开关时才发生，默认关闭，不会偷偷扣费；失败不影响聊天，会回退本地话术。</div>
         </div>
         <div class="card" data-cat="chat">
