@@ -250,19 +250,39 @@ const MONEY_MAX = 9999999;   // 只防数值溢出，不是"档位上限"
 /* 收到图片但没法真识图（没接 API / 模型不支持）时的本地话术，按角色风格 */
 /* ★ 照片标签：给本机照片一个"是什么"的说明，接 API 时一起发给模型，
    不接 API 时也能按标签给对应话术；男主主动发图时会按语境优先挑对应标签的图 */
-const PHOTO_TAGS = [
-  {id:'selfie', name:'我的自拍', hint:'她的一张自拍', words:/自拍|我好看|拍我|认出我/},
-  {id:'couple', name:'我们的合照', hint:'她和我的合照', words:/合照|一起拍|合个影|合个照|我们的照片/},
-  {id:'friends',name:'和朋友玩',   hint:'她和朋友出去玩', words:/朋友|姐妹|聚会|出去玩|一起玩/},
-  {id:'food',   name:'吃火锅美食', hint:'她在吃火锅/美食', words:/火锅|吃|美食|饭|奶茶|餐厅/},
-  {id:'view',   name:'风景',       hint:'她拍的风景', words:/风景|云|海|天空|花|日落/},
-  {id:'gift',   name:'礼物',       hint:'一份礼物', words:/礼物|送我|收到/}
+/* owner = 画面里是谁：me=她 / role=他 / us=两人 / thing=风景物件。
+   决定发给模型的身份声明，也决定本地回退话术与他能不能把这张图翻出来发回去。 */
+const BUILTIN_PHOTO_TAGS = [
+  {id:'selfie', name:'我的自拍', hint:'她的一张自拍', owner:'me', words:/自拍|我好看|拍我|认出我/},
+  {id:'couple', name:'我们的合照', hint:'她和我的合照', owner:'us', words:/合照|一起拍|合个影|合个照|我们的照片/},
+  {id:'friends',name:'和朋友玩',   hint:'她和朋友出去玩', owner:'me', words:/朋友|姐妹|聚会|出去玩|一起玩/},
+  {id:'food',   name:'吃火锅美食', hint:'她在吃火锅/美食', owner:'thing', words:/火锅|吃|美食|饭|奶茶|餐厅/},
+  {id:'view',   name:'风景',       hint:'她拍的风景', owner:'thing', words:/风景|云|海|天空|花|日落/},
+  {id:'gift',   name:'礼物',       hint:'一份礼物', owner:'thing', words:/礼物|送我|收到/}
 ];
+function allTags(){ return BUILTIN_PHOTO_TAGS.concat(state.customTags||[]); }
 function tagOf(key){ return (state.photoTags||{})[key]||''; }
-function tagInfo(id){ return PHOTO_TAGS.find(t=>t.id===id); }
+function tagInfo(id){ return allTags().find(t=>t.id===id); }
 function photoTagHint(key){
   const t=tagInfo(tagOf(key)); return t ? t.hint : '';
 }
+function photoOwner(key){
+  const t=tagInfo(tagOf(key)); return t ? (t.owner||'me') : 'me';
+}
+/* ★ 身份声明按归属走：自定义「他的照片」不会再被写死成「不是你」 */
+function picIdentity(owner){
+  return owner==='role' ? '画面里的人是他本人（你），别认成别人，也别当成她；'
+    : owner==='us' ? '画面里是他和她的合照；'
+    : owner==='thing' ? ''
+    : '画面里如果出现人，那是她本人或她身边的人，不是你；';
+}
+const OWNER_NAME={me:'她',role:'他',us:'我们',thing:'风景物件'};
+const ROLE_PIC_REPLIES={
+  shy:['…这、这是我？你从哪儿翻出来的。','原来被你拍到了。…别笑。'],
+  sun:['哇这是我的照片！！你居然存着～','被拍到了呀，这张我看看！'],
+  tsun:['…谁让你拍的。哼，也没拍得多好。'], cool:['嗯，是我。'],
+  gentle:['是我呀，难为你留着。'], playful:['哦？这张归我了，不许乱发。']
+};
 /* 收到带标签照片时，不接 API 的本地话术（按说话风格） */
 const TAGGED_PHOTO_REPLIES = {
   selfie:{shy:['…是你。我看了很久。','（屏幕亮着，没舍得按灭）…收到了。'],
@@ -286,7 +306,10 @@ const TAGGED_PHOTO_REPLIES = {
 function taggedPhotoReply(role, key){
   const id=tagOf(key), v=(role&&role.voice)||'shy';
   const g=TAGGED_PHOTO_REPLIES[id];
-  return g ? pick(g[v]||g.shy) : null;
+  if(g) return pick(g[v]||g.shy);
+  const t=tagInfo(id);
+  if(t && t.owner==='role') return pick(ROLE_PIC_REPLIES[v]||ROLE_PIC_REPLIES.shy);
+  return null;
 }
 /* ============================================================
    12d. ★ 朋友圈文本感知：她写了美甲 / 火锅 / 心情不好 / 出去玩，他真的读得懂
@@ -578,7 +601,8 @@ const LS = {
   me:'macaron_me', wxtab:'macaron_wx_tab', cllogin:'macaron_cl_login',
   traces:'macaron_browser_traces', browsertab:'macaron_browser_tab',
   browsercart:'macaron_browser_cart',
-  tracelinks:'macaron_trace_links'
+  tracelinks:'macaron_trace_links',
+  customtags:'macaron_custom_photo_tags', photomem:'macaron_photo_memory'
 };
 function load(k, fallback){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):fallback; }catch(e){ return fallback; } }
 function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -649,6 +673,8 @@ const state = {
   traceLinks: load(LS.tracelinks,null),      // ★ 痕迹联动配额：按天记，防刷屏
   browserTab: load(LS.browsertab,'home'),   // ★ 浏览器当前页：起始页 / 他的痕迹
   browserCart: load(LS.browsercart,[]),       // ★ 模拟购物车：随存档走，不扣钱、不进小金库
+  customTags: load(LS.customtags,[]),         // ★ 自定义照片标签：{id,name,hint,owner}
+  photoMemory: load(LS.photomem,[]),          // ★ 他"记住"的照片说明（本机轻量记录，不是模型存图）
   browserSite: 'home',                    // 运行时：当前站点
   appStack: [],                         // App 间返回历史（运行时，不落盘）
   chatStack: [],                        // 聊天子视图返回历史（运行时）
@@ -2988,7 +3014,7 @@ function msgDigestBody(m){
   if(m.type==='image'){
     const who=m.who==='role'?'他发来的图片':'图片';
     const t=tagInfo(tagOf(m.imgKey||''));
-    if(t) return '['+who+'：'+t.hint+']';
+    if(t) return '['+who+'：'+t.hint+(t.owner==='role'?'（画面里是他本人）':t.owner==='us'?'（他和她的合照）':'')+']';
     if(m.tagHint) return '['+who+'：'+m.tagHint+']';
     if(m.photo!=null && PHOTOS[m.photo]) return '['+who+'：一张照片（'+PHOTOS[m.photo].cap+'）]';
     return '['+who+']';
@@ -3292,7 +3318,7 @@ async function apiReply(userText, role, roleId, visionKey, tagHint, excludeMsgs,
       .map(m=>({role:m.who==='me'?'user':'assistant', content:msgDigest(m)}));
     const wc = opt.worldContext!==undefined ? opt.worldContext : worldContext(role, userText, histories);
     // ★ 识图：OpenAI 兼容的 vision 消息，图片压到 768px 的 jpeg data URL 再发
-    const PIC_ID='画面里如果出现人，那是她本人或她身边的人，不是你；';
+    const PIC_ID=picIdentity(visionKey?photoOwner(visionKey):'me');
     const NO_LOOK='（她发来一张图片，但你现在看不到图的内容，别猜图里有什么、别编细节，只按她发了张照片这件事自然接一句）';
     const bodyText = opt.digestText || userText || '（她发来一张图片）';
     let userContent = opt.preHistory ? (opt.preHistory+'\n\n她刚说：'+(bodyText||'')) : bodyText;
@@ -3303,6 +3329,7 @@ async function apiReply(userText, role, roleId, visionKey, tagHint, excludeMsgs,
     // ★ 以前只在 !visionKey 时用 tagHint，导致本机图打了「我的自拍」标签也等于白打
     // 现在只要不真发图（没开视觉），标签一律拼进文本；真发图时由下面的 text 段带上
     if(tagHint && !willSendImage) userContent = (userText||'') + '（这张图是「'+tagHint+'」。'+PIC_ID+'请按你的人设自然回应，一两句）';
+    if(visionKey && tagHint) recordPhotoMemory(visionKey,roleId);
     if(willSendImage){
       const dataUrl = await imageToDataUrl(vUrl);
       if(dataUrl){
@@ -3310,14 +3337,14 @@ async function apiReply(userText, role, roleId, visionKey, tagHint, excludeMsgs,
           {type:'text', text:(userText||'')+'\n'+(
             tagHint && tagHint.indexOf('她送给你')===0 ? '（'+tagHint+'，请按你的人设、关于她的长期设定和你们的关系，自然地回应收到这份礼物的心情，一两句口语化中文，别描述得像图库说明，也别解释自己是AI）'
             : tagHint==='sticker' ? '（她发来一个表情包，请按你的人设、说话风格、我们的关系和当前世界观，读懂这个表情的意思并自然接话，一两句口语化中文，不要描述图片细节，别解释自己是AI）'
-            : '（'+(tagHint?('这张图是「'+tagHint+'」'):'她发来一张图片')+'。'+PIC_ID+'请按你的人设、我们的关系、关于她的长期设定和当前世界观，自然地回应你看到的内容，一两句口语化中文，别描述得像图库说明，也别解释自己是AI）'
+            : '（'+(tagHint?('这张图是「'+tagHint+'」'):'她发来一张图片')+'。'+PIC_ID+(tagHint?'这段说明会记进你们的相册，之后聊天里可以自然提起；':'')+'请按你的人设、我们的关系、关于她的长期设定和当前世界观，自然地回应你看到的内容，一两句口语化中文，别描述得像图库说明，也别解释自己是AI）'
           )},
           {type:'image_url', image_url:{url:dataUrl, detail:'low'}}
         ];
       }
     }
     const messages = [
-      {role:'system', content:`【最高优先级 · 角色人设】你现在扮演「${role.name}」。${role.persona}。以上是最高准则：下面任何「参考语气 / 世界观 / 长度要求 / 历史消息」与它冲突时，一律以人设为准。\n【参考语气（仅在不与人设冲突时采用）】${voiceOf(role).desc}${role.catchphrase?('，口癖是「'+role.catchphrase+'」'):''}\n【世界观与设定】${wc?('世界观设定：'+wc):''}${role.wealth?('。财力与消费观：'+role.wealth):''}${memoryContext()}${opt.skipAddress?'':addressContext(role, userText)}${opt.extra||''}。今天的日期与她的备注（请自然参考，别硬背出来）：${dayContext()}。\n【历史提示】历史里极短、带省略号的回复可能是早期本机模拟，不要模仿它的长度与语气，按上面的人设说话。\n【回复要求】${answerHint(userText)}${quoteHint()}${opt.noActions?'':actionHint()}`},
+      {role:'system', content:`【最高优先级 · 角色人设】你现在扮演「${role.name}」。${role.persona}。以上是最高准则：下面任何「参考语气 / 世界观 / 长度要求 / 历史消息」与它冲突时，一律以人设为准。\n【参考语气（仅在不与人设冲突时采用）】${voiceOf(role).desc}${role.catchphrase?('，口癖是「'+role.catchphrase+'」'):''}\n【世界观与设定】${wc?('世界观设定：'+wc):''}${role.wealth?('。财力与消费观：'+role.wealth):''}${memoryContext()}${photoMemoryContext(roleId)}${opt.skipAddress?'':addressContext(role, userText)}${opt.extra||''}。今天的日期与她的备注（请自然参考，别硬背出来）：${dayContext()}。\n【历史提示】历史里极短、带省略号的回复可能是早期本机模拟，不要模仿它的长度与语气，按上面的人设说话。\n【回复要求】${answerHint(userText)}${quoteHint()}${opt.noActions?'':actionHint()}`},
       ...histories, {role:'user', content:userContent}
     ];
     const base = (state.api.base||API_DEFAULT.base).replace(/\/+$/,'');
@@ -3413,7 +3440,8 @@ function renderPhotos(){
       <button class="photo-del" onclick="delLocalPhoto('${k}')" title="删除这张">✕</button>
       <select class="photo-tag-sel" onchange="setPhotoTag('${k}',this.value)" title="这张是什么？男主会照着它认">
         <option value="">🏷 标记这张</option>
-        ${PHOTO_TAGS.map(t=>`<option value="${t.id}" ${tagOf(k)===t.id?'selected':''}>${t.name}</option>`).join('')}
+        ${allTags().map(t=>`<option value="${t.id}" ${tagOf(k)===t.id?'selected':''}>${t.name}</option>`).join('')}
+        <option value="__new">✎ 新建标签…</option>
       </select></div>`).join('');
   $('photoGrid').innerHTML = built + mine;
 }
@@ -3440,7 +3468,80 @@ function uploadPhoto(input){
     alert('保存失败，这张仅本次有效（隐私模式或空间不足）');
   });
 }
+
+/* ========== ★ 自定义照片标签：自己写"是什么"，他会照着认、并记进相册记忆 ========== */
+function tagEditorReset(){
+  const a=$('ctName'),b=$('ctHint'),c=$('ctOwner');
+  if(a)a.value=''; if(b)b.value=''; if(c)c.value='me';
+  state.__ctEdit=null;
+  const btn=$('ctSave'); if(btn)btn.textContent='＋ 添加标签';
+}
+function addCustomTag(){
+  const name=String(($('ctName')||{}).value||'').trim().slice(0,16);
+  const hint=String(($('ctHint')||{}).value||'').trim().slice(0,60);
+  const owner=String(($('ctOwner')||{}).value||'me');
+  const st=$('ctStatus');
+  if(!name || !hint){ if(st)st.textContent='名称和「这张是什么」都要填'; return; }
+  if(!state.customTags) state.customTags=[];
+  if(state.__ctEdit){
+    const t=state.customTags.find(x=>x.id===state.__ctEdit);
+    if(t){ t.name=name; t.hint=hint; t.owner=owner; }
+  }else{
+    if(state.customTags.length>=24){ if(st)st.textContent='最多 24 个自定义标签'; return; }
+    state.customTags.push({id:'ct_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),
+      name,hint,owner});
+  }
+  save(LS.customtags,state.customTags);
+  tagEditorReset(); renderCustomTags(); renderPhotos(); panelPickPhoto();
+  if(st)st.textContent='已保存：所有照片下拉里都能选到，发出去时他会照着这段说明认';
+}
+function editCustomTag(id){
+  const t=(state.customTags||[]).find(x=>x.id===id); if(!t) return;
+  $('ctName').value=t.name; $('ctHint').value=t.hint; $('ctOwner').value=t.owner||'me';
+  state.__ctEdit=id; $('ctSave').textContent='✔ 保存修改';
+  $('ctStatus').textContent='正在改「'+t.name+'」，改完点保存';
+}
+function delCustomTag(id){
+  const t=(state.customTags||[]).find(x=>x.id===id); if(!t) return;
+  if(!confirm('删掉标签「'+t.name+'」？（已经标了它的照片会退回「不标记」）')) return;
+  state.customTags=state.customTags.filter(x=>x.id!==id);
+  Object.keys(state.photoTags||{}).forEach(k=>{ if(state.photoTags[k]===id) delete state.photoTags[k]; });
+  save(LS.customtags,state.customTags); save(LS.phototags,state.photoTags);
+  tagEditorReset(); renderCustomTags(); renderPhotos(); panelPickPhoto();
+}
+function renderCustomTags(){
+  const box=$('ctList'); if(!box) return;
+  const list=state.customTags||[];
+  box.innerHTML = list.length ? list.map(t=>`<div class="ct-row">
+      <div style="flex:1;min-width:0"><b>${esc(t.name)}</b> <span class="ct-owner">${OWNER_NAME[t.owner]||'她'}</span>
+        <div class="hint" style="margin:2px 0 0">${esc(t.hint)}</div></div>
+      <button class="btn ghost mini" onclick="editCustomTag('${t.id}')">改</button>
+      <button class="btn ghost mini" onclick="delCustomTag('${t.id}')">✕</button></div>`).join('')
+    : '<div class="hint">还没有自定义标签。比如「他的照片」＋说明「他穿白衬衫站在窗边」＋归属「他」。</div>';
+}
+function openTagEditor(){
+  openApp('settings');
+  setSetTab('look');
+  const c=document.querySelector('#app-settings .card[data-cat="look"]:has(#ctList)')||document.getElementById('ctCard');
+  if(c){ c.scrollIntoView({block:'center'}); c.classList.add('set-card-flash'); setTimeout(()=>c.classList.remove('set-card-flash'),1200); }
+}
+function recordPhotoMemory(key,roleId){
+  const id=tagOf(key), t=tagInfo(id); if(!t) return;
+  if(!state.photoMemory) state.photoMemory=[];
+  const line=t.hint+(t.owner==='role'?'（画面里是他本人）':t.owner==='us'?'（他和她的合照）':'');
+  if(state.photoMemory.some(x=>x.key===key && x.text===line)) return;
+  state.photoMemory.unshift({key,text:line,owner:t.owner||'me',roleId,t:Date.now()});
+  state.photoMemory=state.photoMemory.slice(0,12);
+  save(LS.photomem,state.photoMemory);
+}
+function photoMemoryContext(roleId){
+  const list=(state.photoMemory||[]).filter(x=>!x.roleId||x.roleId===roleId).slice(0,6);
+  if(!list.length) return '';
+  return '\n【她发过的图片（本机替你记的说明，不是你真的存了图；可以自然提起，别编画面里没有的细节）】'
+    + list.map(x=>'· '+x.text).join('\n');
+}
 function setPhotoTag(key, id){
+  if(id==='__new'){ openTagEditor(); return; }
   if(id) state.photoTags[key]=id; else delete state.photoTags[key];
   save(LS.phototags,state.photoTags);
   renderPhotos(); panelPickPhoto();
@@ -5041,7 +5142,7 @@ function renderSettings(){
   $('rfTheme').innerHTML = PORTRAIT_THEMES.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
   $('rfVoice').innerHTML = VOICE_PRESETS.map(v=>`<option value="${v.id}">${v.name}</option>`).join('');
   renderSwatches(); renderThemeCfg(); renderRoleList(); renderDots(); renderThemePreview(); renderVoiceDesc(); updateImageCard();
-  renderWorldList(); renderWorldOptions(); renderOpts(); renderIconPresetUI(); renderIconCfg(); renderWdgCfg();
+  renderWorldList(); renderWorldOptions(); renderOpts(); renderIconPresetUI(); renderIconCfg(); renderWdgCfg(); renderCustomTags();
   $('wxRestoreBtn').style.display = state.wx.hidden ? 'inline-block' : 'none';
   applySetTab();
 }
@@ -5318,7 +5419,7 @@ async function exportSave(){
       [LS.theme]:state.theme, [LS.me]:state.me, [LS.wxtab]:state.wxTab, [LS.phonetab]:state.phoneTab,
       [LS.cllogin]:load(LS.cllogin,false),
       [LS.traces]:state.traces, [LS.browsertab]:state.browserTab, [LS.tracelinks]:state.traceLinks,
-      [LS.browsercart]:state.browserCart
+      [LS.browsercart]:state.browserCart, [LS.customtags]:state.customTags, [LS.photomem]:state.photoMemory
     };
     Object.keys(snap).forEach(k=>{ if(!(k in pack.ls)) pack.ls[k]=JSON.stringify(snap[k]); });
     if(!includeApi) delete pack.ls[LS.api];   // 不勾就完全不带 Key，也不删新设备已有配置
@@ -6002,7 +6103,8 @@ function panelPickPhoto(){
     + mine.map(k=>`<div class="panel-photo" style="background:url('${state.images[k]}') center/cover;background-size:cover" title="点一下发给他" onclick="sendMyPhoto('${k}')">
         <select class="panel-tag-sel" onclick="event.stopPropagation()" onchange="setPhotoTag('${k}',this.value);event.stopPropagation()" title="这张是什么？他会照着认">
           <option value="">🏷 标记</option>
-          ${PHOTO_TAGS.map(t=>`<option value="${t.id}" ${tagOf(k)===t.id?'selected':''}>${t.name}</option>`).join('')}
+          ${allTags().map(t=>`<option value="${t.id}" ${tagOf(k)===t.id?'selected':''}>${t.name}</option>`).join('')}
+          <option value="__new">✎ 新建标签…</option>
         </select></div>`).join('');
   $('panelPhotoTip').textContent = mine.length ? '点图发出去；每张底下的小下拉可以标「自拍/合照」等，他会照着认' : '选一张相册里的照片发出去';
   renderNewTagBar();
@@ -6010,7 +6112,8 @@ function panelPickPhoto(){
 /* ★ 刚从加号上传的图：就地给一行「这张是什么」，可跳过、以后再发 */
 let pendingPhotoKey=null;
 function tagOptions(sel){
-  return '<option value="">🏷 不标记</option>' + PHOTO_TAGS.map(t=>`<option value="${t.id}" ${sel===t.id?'selected':''}>${t.name}</option>`).join('');
+  return '<option value="">🏷 不标记</option>' + allTags().map(t=>`<option value="${t.id}" ${sel===t.id?'selected':''}>${t.name}</option>`).join('')
+    + '<option value="__new">✎ 新建标签…</option>';
 }
 function renderNewTagBar(){
   const box=$('panelNewTag'); if(!box) return;
@@ -6026,6 +6129,7 @@ function renderNewTagBar(){
 function confirmPendingPhoto(){
   const k=pendingPhotoKey, sel=$('newTagSel'); if(!k) return;
   const id=sel?sel.value:'';
+  if(id==='__new'){ openTagEditor(); return; }
   pendingPhotoKey=null;
   if(id) setPhotoTag(k,id); else renderNewTagBar();
   sendMyPhoto(k);
@@ -6036,7 +6140,8 @@ function skipPendingPhoto(){
 }
 function sendMyPhoto(key){
   const rid=state.cur;
-  pushSpecial(rid,{who:'me', type:'image', imgKey:key});
+  recordPhotoMemory(key,rid);
+  pushSpecial(rid,{who:'me', type:'image', imgKey:key, tagHint:photoTagHint(key)});
   closeChatPanel(); askRole('', key, photoTagHint(key));
 }
 function panelSticker(){
@@ -6279,13 +6384,14 @@ function roleSendPhoto(roleId, forcedIdx){
   // 你本机导入过的聊天图/相册照/朋友圈图也放进他的可选池
   // ★ 只有明确标了「可共享类型」的图才能由他发回来；
   //   她从加号传的、没标签的图、以及标了「我的自拍」的图，一律不进他的池子
-  const mine=Object.keys(state.images).filter(k=>/^(chatimg_|photo_|momentimg_|giftimg_)/.test(k) && tagOf(k) && tagOf(k)!=='selfie');
+  const mine=Object.keys(state.images).filter(k=>/^(chatimg_|photo_|momentimg_|giftimg_)/.test(k)
+    && tagOf(k) && tagOf(k)!=='selfie' && (tagInfo(tagOf(k))||{}).owner!=='role');
   const last=chatsFor(roleId).slice(-4).map(x=>x.text||'').join(' ');
   // ★ 语境命中某个标签 → 优先翻出那类照片发给你（合照、吃火锅、自拍…）
   const recent=chatsFor(roleId).slice(-6).reverse().find(x=>x.who==='me' && x.text);
   const scan=(recent && recent.text) || '';
   // 一句话可能同时命中好几类（"和朋友吃火锅"= 朋友 + 美食），依次找有图的
-  const wanted=PHOTO_TAGS.filter(t=>t.id!=='selfie' && t.words && (t.words.test(scan)||t.words.test(last))).map(t=>t.id);
+  const wanted=allTags().filter(t=>t.id!=='selfie' && (t.owner||'me')!=='role' && t.words && (t.words.test(scan)||t.words.test(last))).map(t=>t.id);
   for(const id of wanted){
     const hit=mine.filter(k=>tagOf(k)===id);
     if(hit.length){ const k=pick(hit); pushSpecial(roleId,{who:'role', type:'image', imgKey:k, tagHint:photoTagHint(k)}); return; }
@@ -8348,7 +8454,7 @@ function drawTruth(kind){
 const FREE_DOCK_DEFAULT = ['chat','photos','music','settings'];
 const FREE_SIZES = [[1,1],[2,1],[2,2]];   // 小卡 / 横卡 / 大卡
 const FREE_ROWS = 10;                       // ★ 每页固定 10 行，刚好一屏，放不下自动去下一页
-const BUILD_TAG = 'v34 · 能用的小店与痕迹';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
+const BUILD_TAG = 'v35 · 自定义照片标签';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
 function freeCardKey(kind,id){ return kind+':'+id; }
 function freeAppList(){ return iconCfg().filter(i=>!(i.app==='weather'&&state.wx.hidden)); }
 function freeWdgList(){ return (state.widgets||[]).slice(0,3).filter(id=>WIDGETS.some(w=>w.id===id)); }

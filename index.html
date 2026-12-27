@@ -976,6 +976,10 @@ body.theme-dark .br-trace.self{border-left-color:#8aa7d8}
 .br-sub{flex:none;font-size:11px;font-weight:700;color:var(--sub);background:rgba(160,130,145,.14);
   border-radius:9px;padding:5px 8px;cursor:pointer}
 .br-price{flex:none}
+.ct-row{display:flex;align-items:center;gap:6px;padding:7px 2px;border-bottom:1px solid rgba(160,130,145,.14);font-size:11px}
+.ct-row b{font-size:11px;color:var(--ink)}
+.ct-owner{background:rgba(255,180,205,.32);color:var(--ink);border-radius:8px;padding:2px 6px;font-size:9px}
+body.theme-dark .ct-owner{background:rgba(255,170,205,.2)}
 .br-search-fake{background:rgba(160,130,145,.09);border-radius:12px;padding:10px 12px;
   font-size:12px;color:var(--sub)}
 .br-query{display:flex;align-items:center;gap:8px;background:rgba(160,130,145,.09);
@@ -2512,6 +2516,28 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
             · 壁纸全局共用；<b>聊天背景是默认兜底</b>——在下面「角色管理」编辑角色时上传「专属聊天背景」，就会只对这个男主生效，切角色自动换。<br>
             · 每个角色自己的头像、立绘、专属背景都在角色表单里；<b>立绘 ≠ 聊天背景</b>，聊天里要不要浮层由上面那个下拉决定，默认不显示。
           </div>
+        </div>
+        <!-- ★ 自定义照片标签 -->
+        <div class="card" data-cat="look" id="ctCard">
+          <h3>🏷 自定义照片标签</h3>
+          <div class="hint" style="margin:0 0 6px">已有的 6 个不够就自己写。「这张是什么」那句会直接发给他，并按归属告诉他画面里是谁；也会记进你们的相册，之后聊天里认得出。</div>
+          <span class="label">标签名（下拉里显示）</span>
+          <input class="inp" id="ctName" placeholder="比如：他的照片 / 白衬衫那张" maxlength="16">
+          <span class="label">这张是什么（发给他的一句说明）</span>
+          <input class="inp" id="ctHint" placeholder="比如：他穿白衬衫站在窗边" maxlength="60">
+          <span class="label">画面里是谁</span>
+          <select class="inp" id="ctOwner">
+            <option value="me">她（她本人或她身边的人）</option>
+            <option value="role">他（他本人，别认成别人）</option>
+            <option value="us">我们（他和她的合照）</option>
+            <option value="thing">风景 / 物件（不提人）</option>
+          </select>
+          <div class="row" style="gap:6px;margin-top:8px">
+            <button class="btn mini" id="ctSave" onclick="addCustomTag()">＋ 添加标签</button>
+            <button class="btn ghost mini" onclick="tagEditorReset()">清空输入</button>
+          </div>
+          <div class="hint" id="ctStatus" style="margin-top:6px">全本机 · 0 请求 · 随存读档走；没开识图时靠这句说明认，开了识图他还能当轮看懂画面</div>
+          <div id="ctList" style="margin-top:8px"></div>
         </div>
         <!-- ★ 所有上传入口的类型速查，免得每次翻设置找 -->
         <div class="card" data-cat="about">
