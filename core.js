@@ -46,7 +46,9 @@ const ICONS = [
   {app:'us',       emoji:'💞', name:'我们的', bg:'#ffe0ea'},
   {app:'tarot',    emoji:'🔮', name:'塔罗',   bg:'#e8ddff'},
   {app:'games',    emoji:'🎮', name:'小游戏', bg:'#e3f0ff'},
-  {app:'story',    emoji:'🎲', name:'文游',   bg:'#efe6ff'}];
+  {app:'story',    emoji:'🎲', name:'文游',   bg:'#efe6ff'},
+  {app:'decide',   emoji:'⚖️', name:'帮我选', bg:'#e8f3ff'},
+  {app:'map',      emoji:'🗺', name:'地图',   bg:'#e6f6ee'}];
 /* ★ 桌面图标风格预设：一键换整套图案/底色/圆角，再叠加单格自定义 */
 const ICON_PRESETS = [
   {id:'macaron', name:'马卡龙（默认）', radius:20, emoji:{}, bg:{}},
@@ -446,7 +448,7 @@ const CONTEXT_RULES = {
   photo:/图|照片|看看|拍|长什么样|发我|风景|好看|云|樱花|猫|海边|夕阳|截图/
 };
 const OPTS_DEFAULT = {roleSendPhoto:true, roleSendMoney:true, vision:true, proactive:true, momentPost:true,
-  ctxN:40, autoDistill:false, momentAI:true, momentDM:true, voiceASR:true, asrMode:'browser', asrModel:'whisper-1',
+  ctxN:40, autoDistill:false, momentAI:true, momentDM:true, voiceASR:true, asrMode:'off', asrModeTouched:false, asrModel:'whisper-1',
   tts:false, ttsModel:'tts-1', ttsVoice:'alloy', ttsBurst:'merge', ttsEngine:'api', ttsPath:'/audio/speech',
   actFreq:'sometimes', calLunar:true, mergeBurst:true, msgGroup:true, roleSendSticker:true,
   listenTogether:true, periodTell:true,
@@ -456,6 +458,7 @@ const OPTS_DEFAULT = {roleSendPhoto:true, roleSendMoney:true, vision:true, proac
   callVoiceMode:'native', callFullDefault:true, callFirst:'role',
   callIn:true, callInRand:1, callInWho:'cur', callInCtx:true, callInCtxN:2,
   callInMode:'card', callInManual:true,
+  mapShare:false, decideAI:false, mentionNew:false, exportPlaces:false,
   freeDesk:false, realFull:false};
 /* ★ 每轮带上多少条聊天历史（条数越多越记得住，但每次请求的 input token 也越多） */
 const CTX_CHOICES = [
@@ -645,7 +648,8 @@ const LS = {
   customtags:'macaron_custom_photo_tags', photomem:'macaron_photo_memory',
   photorole:'macaron_photo_role', ttsroles:'macaron_tts_roles',
   storyscripts:'macaron_story_scripts', storystate:'macaron_story_state',
-  bank:'macaron_bank_bills', onceonly:'macaron_once_only'
+  bank:'macaron_bank_bills', onceonly:'macaron_once_only',
+  decisions:'macaron_decisions', places:'macaron_places', mentions:'macaron_mention_log'
 };
 function load(k, fallback){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):fallback; }catch(e){ return fallback; } }
 function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -757,6 +761,10 @@ const state = {
   storyState: load(LS.storystate,null),       // ★ 文游进度本：回合/变量/日志/存档点（本机算，不花模型钱）
   bank: load(LS.bank,[]),                     // ★ 小银行「游戏账」：剧情钱流水，与真实账分开
   onceOnly: load(LS.onceonly,{}),             // ★ 仅本次可见：key -> true，不进照片池/相册记忆/面板
+  decisions: load(LS.decisions,[]),          // ★ 帮我选：决策卡（本机状态，AI 只写建议）
+  places: load(LS.places,[]),                // ★ 我们的地图：地点卡，坐标只存本机
+  mentionLog: load(LS.mentions,{date:'',n:0}), // ★ 偶尔提起：每天配额，共用本轮补充段
+  mentionPending: load('macaron_mention_pending',''), // 待提起的一句，注入一次即清，不导出
   browserSite: 'home',                    // 运行时：当前站点
   appStack: [],                         // App 间返回历史（运行时，不落盘）
   chatStack: [],                        // 聊天子视图返回历史（运行时）
@@ -770,6 +778,13 @@ const state = {
   worldEdit: null, momentPhoto: -1, momentImg: null, chatPanel: false,
   deskPage: parseInt(load('macaron_desk_page','0'),10)||0
 };
+/* v55：v43 曾把「浏览器识别」当默认推荐，国内多数浏览器连不上厂商服务。
+   只纠正「从没主动动过这个下拉」的旧存档；用户自己选过的（含选回 browser）一律不动。 */
+(function fixAsrDefaultOnce(){
+  if(!state.opts.asrModeTouched && state.opts.asrMode==='browser'){
+    state.opts.asrMode='off'; state.opts.asrModeTouched=true; save(LS.opts,state.opts);
+  }
+})();
 if(!Array.isArray(state.roles)||!state.roles.length) state.roles = DEFAULT_ROLES.slice();
 // 兼容旧版数据：没有 theme 的角色按序号分配一套立绘
 state.roles.forEach((r,i)=>{
@@ -921,6 +936,8 @@ function openApp(name, record){
   if(name==='phone') renderPhone();
   if(name==='browser') renderBrowser();
   if(name==='story') renderStory();
+  if(name==='decide') renderDecide();
+  if(name==='map') renderMap();
   if(name==='browser'||name==='chat') traceLinkTick(name);
 }
 /* ============================================================
@@ -3517,7 +3534,7 @@ async function apiReply(userText, role, roleId, visionKey, tagHint, excludeMsgs,
       AWAY, PACE, actGateHint(),
       (opt.worldContext!==undefined ? '' : wp.dynamic),
       opt.skipAddress?'':addressContext(role, userText),
-      photoMemoryContext(roleId), opt.extra||''
+      photoMemoryContext(roleId), mapShareContext(), mentionContext(), opt.extra||''
     ].filter(Boolean).join('\n');
     const messages = [
       {role:'system', content:STABLE+'\n【本轮补充（每轮可能不同）】\n'+DYNAMIC},
@@ -5703,10 +5720,13 @@ async function exportSave(){
       [LS.browsercart]:state.browserCart, [LS.customtags]:state.customTags, [LS.photomem]:state.photoMemory,
       [LS.photorole]:state.photoRole, [LS.ttsroles]:state.ttsRoles,
       [LS.storyscripts]:state.storyScripts, [LS.storystate]:state.storyState,
-      [LS.bank]:state.bank, [LS.onceonly]:state.onceOnly
+      [LS.bank]:state.bank, [LS.onceonly]:state.onceOnly,
+      [LS.decisions]:state.decisions, [LS.places]:state.places, [LS.mentions]:state.mentionLog
     };
     Object.keys(snap).forEach(k=>{ if(!(k in pack.ls)) pack.ls[k]=JSON.stringify(snap[k]); });
     if(!includeApi) delete pack.ls[LS.api];   // 不勾就完全不带 Key，也不删新设备已有配置
+    // ★ v57：地点本默认不进导出存档（坐标只留在本机）；勾了才带
+    if(!state.opts.exportPlaces){ delete pack.ls[LS.places]; delete pack.ls[LS.mentions]; }
     const [songs,imgs,stickers,novels]=await Promise.all([
       idbAll().catch(()=>[]), imgAll().catch(()=>[]), stkAll().catch(()=>[]), novelAll().catch(()=>[])
     ]);
@@ -5893,8 +5913,13 @@ function renderOpts(){
   $('optMomentAI').checked = !!state.opts.momentAI;
   $('optMomentDM').checked = !!state.opts.momentDM;
   $('optVoiceASR').checked = !!state.opts.voiceASR;
-  const asm=$('setAsrMode'); if(asm) asm.value=state.opts.asrMode||'browser';
+  const asm=$('setAsrMode'); if(asm) asm.value=state.opts.asrMode||'off';
+  updateAsrUi();
   $('optTTS').checked = !!state.opts.tts;
+  $('optDecideAI').checked = !!state.opts.decideAI;
+  $('optMapShare').checked = !!state.opts.mapShare;
+  $('optMentionNew').checked = !!state.opts.mentionNew;
+  $('optExportPlaces').checked = !!state.opts.exportPlaces;
   updateNameWho();
   $('optCalLunar').checked = state.opts.calLunar!==false;
   $('optMergeBurst').checked = state.opts.mergeBurst!==false;
@@ -5964,9 +5989,12 @@ function saveOpts(){
               momentPost:$('optMomentPost').checked, momentAI:$('optMomentAI').checked,
               momentDM:$('optMomentDM').checked,
               voiceASR:$('optVoiceASR').checked,
-              asrMode:$('setAsrMode')?($('setAsrMode').value||'browser'):(state.opts.asrMode||'browser'),
+              asrMode:$('setAsrMode')?($('setAsrMode').value||'off'):(state.opts.asrMode||'off'),
+              asrModeTouched:!!state.opts.asrModeTouched,
               asrModel:(state.opts.asrModel||'whisper-1'),
               tts:$('optTTS')?!!$('optTTS').checked:!!state.opts.tts,
+              decideAI:!!$('optDecideAI').checked, mapShare:!!$('optMapShare').checked, mentionNew:!!$('optMentionNew').checked,
+              exportPlaces:!!$('optExportPlaces').checked,
               ttsModel:state.opts.ttsModel||'tts-1', ttsVoice:state.opts.ttsVoice||'alloy', ttsBurst:state.opts.ttsBurst||'merge',
               ttsEngine:state.opts.ttsEngine||'api', ttsPath:state.opts.ttsPath||'/audio/speech',
               actFreq:($('setActFreq')?($('setActFreq').value||'sometimes'):(state.opts.actFreq||'sometimes')),
@@ -7270,7 +7298,22 @@ const VOICE_REPLIES = {
   tsun:['哼…发语音也不提前说一声。…听了。'],
   gentle:['听到了，慢慢说，我在。'], playful:['哦？语音，我点开听了。']
 };
-function asrMode(){ return state.opts.asrMode||'browser'; }
+function asrMode(){ return state.opts.asrMode||'off'; }
+function onAsrModeChange(){
+  state.opts.asrModeTouched=true;
+  saveOpts(); updateAsrUi();
+  const st=$('asrStatus'); if(st) st.textContent='';
+}
+/* v55：只有「兼容 API」档才显示模型名/地址/Key，其余档一眼看得出用不上，不再误导 */
+function updateAsrUi(){
+  const m=asrMode(), box=$('asrApiOnly'), h=$('asrModeHint');
+  if(box) box.style.display = (m==='api')?'':'none';
+  if(h) h.innerHTML = m==='api'
+    ? '当前：<b>兼容 API</b>。下面三栏就是给这一档用的：模型名 + 地址/Key（留空复用聊天 API）。会额外一次转写请求。'
+    : m==='browser'
+      ? '当前：<b>浏览器识别</b>。免费、0 请求，但国内多数浏览器连不上它自己的厂商服务，说再大声也可能没字。没吐字就用<b>手机输入法键盘上的麦克风</b>，说完直接进输入框，一样 0 请求。'
+      : '当前：<b>关</b>（推荐）。想让他听到你说什么，用<b>手机输入法键盘上的麦克风</b>说话，文字直接进输入框，中文稳、0 请求、0 Key；按住说话仍可录音，原音可播。';
+}
 function asrSupported(){ return !!(window.SpeechRecognition||window.webkitSpeechRecognition); }
 function asrSecure(){ return location.protocol==='https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname); }
 /* ★ 浏览器听写：与录音同时开始，0 请求、0 Key、不进用量看板。
@@ -7817,7 +7860,7 @@ const USAGE_KIND = {chat:'💬 聊天回复', proactive:'✨ 主动消息', mome
   vision:'🖼 识图', group:'👥 群聊', asr:'🎤 语音转写', tarot:'🔮 塔罗解牌',
   call:'📞 通话剧本', diary:'📔 他的日记', game:'🎮 小游戏',
   distill:'🧠 记忆沉淀', apitest:'◎ 测试连接', tracegen:'🕘 痕迹生成', tts:'🔊 他的声音',
-  story:'🎲 文游', other:'· 其他'};
+  story:'🎲 文游', decide:'⚖️ 帮我选', map:'🗺 我们的地图', other:'· 其他'};
 const USAGE_MAX = 4000;
 function usageLog(kind, approxChars, data, outText){
   try{
@@ -8204,7 +8247,7 @@ function callVideoFull(on){
   }else{
     layer.style.display='none'; v.classList.remove('videofull');
   }
-  $('callFullBtn') && ($('callFullBtn').textContent=show?'🖼 还原小头像':'🖼 全屏立绘');
+  $('callFullBtn') && ($('callFullBtn').textContent=show?'🖼 还原通话界面':'🖼 全屏立绘');
 }
 function callToggleFull(){
   if(!callNow) return;
@@ -8212,10 +8255,20 @@ function callToggleFull(){
   callNow.full=on; callVideoFull(on);
   $('callSrc').textContent=on?'立绘铺满全屏 · 字幕与通话控件都在，点「还原」可回原样':'已还原原来的通话界面';
 }
+/* ★ v56：状态行一眼看清「有没有声音、花不花钱」，不再让人猜他会不会开口 */
+function updateCallMode(){
+  const el=$('callMode'); if(!el||!callNow) return;
+  const m=callVoiceMode();
+  const kind=callNow.video?'视频通话':'语音通话';
+  el.textContent = m==='off'
+    ? kind+' · 未接入语音（只落字幕）'
+    : kind+' · '+(m==='tts'?'他的声音（按字符计费）':'浏览器本机朗读（0 请求）');
+}
 function renderCallActive(){
   if(!callNow) return;
   const r=state.roles.find(x=>x.id===callNow.rid)||state.roles[0];
   $('callIncoming').style.display='none'; $('callActive').style.display='flex';
+  $('callActive').classList.add('callphone');
   $('callBig').innerHTML=portraitHTML(r,220);
   $('callName2').textContent=r.name||'他';
   $('callTimer').textContent='00:00';
@@ -8224,7 +8277,9 @@ function renderCallActive(){
   $('callSendBtn').style.display='none'; $('callTalkBtn').style.display='';
   $('callTalkBtn').classList.remove('rec'); $('callTalkBtn').textContent='🎤 按住说话';
   $('callTypeBtn').textContent='⌨️';
-  $('callMute').classList.remove('on'); $('callSpeaker').classList.remove('on');
+  ['callMute','callSpeaker','callSubBtn','callKeyBtn'].forEach(id=>$(id)&&$(id).classList.remove('on'));
+  $('callView').classList.remove('call-sub-off');
+  updateCallMode();
   $('callCamTools').style.display=callNow.video?'flex':'none';
   callVideoFull(callNow.full!==undefined ? callNow.full : (state.opts.callFullDefault!==false));
   $('callCamBox').style.display='none';
@@ -8233,8 +8288,28 @@ function renderCallActive(){
   $('callSrc').textContent='正在生成通话台词…';
 }
 function toggleCallUi(k){
+  if(k==='sub'){
+    const v=$('callView'); if(!v) return;
+    const off=v.classList.toggle('call-sub-off');
+    $('callSubBtn')&&$('callSubBtn').classList.toggle('on',!off);
+    $('callSrc').textContent=off?'字幕已关，他照旧一句句说':'字幕已开';
+    return;
+  }
   const el=$(k==='mute'?'callMute':'callSpeaker'); if(!el) return;
   el.classList.toggle('on');
+}
+/* ★ v56 重答：把他最后那句换个说法再说一遍，纯本机 0 请求，不偷偷发 API */
+function callRepeatLast(){
+  if(!callNow||callNow.phase!=='active'||callNow.busy) return;
+  const r=state.roles.find(x=>x.id===callNow.rid)||state.roles[0];
+  const last=[...(callNow.dialog||[])].reverse().find(d=>d.who==='role');
+  const pool=CALL_REPLY_LOCAL[(r&&r.voice)]||CALL_REPLY_LOCAL.shy;
+  let line=pick(pool);
+  if(last && last.text) for(let i=0;i<6&&line===last.text;i++) line=pick(pool);
+  stopCallVoice();
+  callPushLine('role',line,r.name||'他');
+  $('callSrc').textContent='重答 · 本机换一句再说（0 请求）';
+  $('callCost').textContent='重答是本机模拟 · 0 请求';
 }
 const CALL_LOCAL = {
   shy:['（轻轻吸了口气）…喂，听得到吗。','嗯，我在。','今天…有没有好好吃饭。','不急，你慢慢说，我听着。',
@@ -8588,6 +8663,7 @@ async function callVoicePump(){
 }
 function callPushLine(who, text, name){
   if(!callNow || callNow.phase!=='active') return;
+  updateCallMode();
   callNow.dialog.push({who, text:String(text||'').slice(0,200), t:Date.now()});
   if(callNow.dialog.length>40) callNow.dialog=callNow.dialog.slice(-40);
   renderCallLines(name);
@@ -8609,10 +8685,13 @@ function callClearOpening(){
   callNow.timers=[];
 }
 function callToggleType(){
-  const inp=$('callInput'), type=$('callTypeBtn'), talk=$('callTalkBtn'), send=$('callSendBtn');
+  const inp=$('callInput'), type=$('callTypeBtn'), talk=$('callTalkBtn'), send=$('callSendBtn'),
+        key=$('callKeyBtn'), auto=$('callAutoBtn');
   const on=inp.style.display==='none';
   inp.style.display=on?'block':'none'; send.style.display=on?'block':'none';
-  talk.style.display=on?'none':''; type.textContent=on?'🎤':'⌨️';
+  talk.style.display=on?'none':''; if(auto) auto.style.display=on?'none':'';
+  type.textContent=on?'🎤':'⌨️';
+  if(key){ key.classList.toggle('on',on); key.innerHTML=on?'🎤<small>说话</small>':'⌨️<small>键盘</small>'; }
   if(on) inp.focus();
 }
 function callSendText(){
@@ -8677,7 +8756,9 @@ async function callTalkStart(){
     callTalkReset('这里用不了麦克风；点 ⌨️ 打字说一句也行'); return;
   }
   const mode=asrMode();
-  if(state.opts.voiceASR===false || mode==='off' || (mode==='api'&&!asrCfg().key)){
+  /* ★ v56：转写档是「关」也照样能按住说话——录本机音、松开他接一句，0 请求。
+     不能因为默认改成「输入法麦克风」就把通话里的按住按钮又变回死按钮。 */
+  if(state.opts.voiceASR===false || (mode==='api'&&!asrCfg().key)){
     callTalkReset('没开语音转写，点 ⌨️ 打字说一句就行 · 0 请求'); return;
   }
   try{
@@ -8695,7 +8776,9 @@ async function callTalkStart(){
     rec.start(); asrLiveStart();
     const b2=$('callTalkBtn');
     if(b2){ b2.classList.add('rec'); b2.textContent='🔴 松开结束'; }
-    $('callSrc').textContent=mode==='browser'?'在听你说…松开就接话（浏览器听写 · 0 请求）':'在听你说…松开就接话（转写会多一次请求）';
+    $('callSrc').textContent = mode==='browser' ? '在听你说…松开就接话（浏览器听写 · 0 请求）'
+      : mode==='api' ? '在听你说…松开就接话（转写会多一次请求）'
+      : '在听你说…松开我接一句（本机录音 · 0 请求）';
     if(!callNow.talkHeld){ try{ rec.stop(); }catch(e){} }   // 竞态：建立录音的瞬间已松手
   }catch(e){ callTalkReset('麦克风没授权或不可用，点 ⌨️ 打字说一句也行 · 0 请求'); }
 }
@@ -8717,17 +8800,25 @@ async function callTalkFinish(){
   const chunks=callNow.talkChunks.slice(), type=(callNow.talkRec&&callNow.talkRec.mimeType)||'audio/webm';
   stopTalk();
   if(!chunks.length) return;
-  let txt=null;
-  if(asrMode()==='browser'){
+  const mode=asrMode(); let txt=null;
+  if(mode==='browser'){
     $('callSrc').textContent='正在整理浏览器听写…（0 请求）';
     txt=await asrLiveFinish();
-  }else{
+  }else if(mode==='api'){
     $('callSrc').textContent='正在把你说的话转成文字…（额外一次转写请求）';
     txt=await asrTranscribe(new Blob(chunks,{type}));
   }
   if(!callNow || callNow.phase!=='active') return;
-  if(txt) callSay(txt,'voice');
-  else $('callSrc').textContent=(asrMode()==='browser'?'没听清，':'没转写出来，')+'点 ⌨️ 打字说一句也行';
+  if(txt){ callSay(txt,'voice'); return; }
+  if(mode==='off'){
+    // 没转文字就不假装听懂、也不空发请求：按人设接一句，通话节奏不断
+    const r=state.roles.find(x=>x.id===callNow.rid)||state.roles[0];
+    callPushLine('role',pick(CALL_REPLY_LOCAL[(r&&r.voice)]||CALL_REPLY_LOCAL.shy),r.name||'他');
+    $('callSrc').textContent='录好啦 · 按他的风格接一句（0 请求）；想让他按内容回就点 ⌨️ 打字';
+    $('callCost').textContent='本机模拟 · 0 请求';
+    return;
+  }
+  $('callSrc').textContent=(mode==='browser'?'没听清，':'没转写出来，')+'点 ⌨️ 打字说一句也行';
 }
 /* ★ 自动断句：不用按住，说完停一下就自动交给转写并接话。
    音量检测本机跑，0 请求；浏览器听写同样 0 请求，切到兼容 API 才多一次转写。 */
@@ -8759,8 +8850,8 @@ async function callAutoTalk(){
   const ok=location.protocol==='https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   const mode=asrMode();
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!ok){ $('callSrc').textContent='这里用不了麦克风；点 ⌨️ 打字说一句也行'; return; }
-  if(state.opts.voiceASR===false||mode==='off'||(mode==='api'&&!asrCfg().key)){
-    $('callSrc').textContent='没开语音转写，点 ⌨️ 打字说一句就行'; return;
+  if(state.opts.voiceASR===false||(mode==='api'&&!asrCfg().key)){
+    $('callSrc').textContent='没开语音转写，点 ⌨️ 打字说一句就行 · 0 请求'; return;
   }
   try{
     const st=await navigator.mediaDevices.getUserMedia({audio:true});
@@ -8776,7 +8867,7 @@ async function callAutoTalk(){
     }
     callNow.autoCleanup=callAutoMonitor(st,()=>callAutoStop());
     const b=$('callAutoBtn'); if(b){ b.classList.add('rec'); b.textContent='🔴 说完自动停'; }
-    $('callSrc').textContent='在听你说…停一下就自动接话'+(mode==='browser'?'（浏览器听写 · 0 请求）':'（转写会多一次请求）');
+    $('callSrc').textContent='在听你说…停一下就自动接话'+(mode==='browser'?'（浏览器听写 · 0 请求）':mode==='api'?'（转写会多一次请求）':'（本机录音 · 0 请求）');
   }catch(e){ $('callSrc').textContent='麦克风没授权，点 ⌨️ 打字说一句也行'; }
 }
 async function callAutoStop(){
@@ -8793,8 +8884,14 @@ async function callAutoStop(){
   if(asrMode()==='browser'){ $('callSrc').textContent='正在整理浏览器听写…（0 请求）'; txt=await asrLiveFinish(); }
   else if(chunks.length){ $('callSrc').textContent='正在把你说的话转成文字…（额外一次转写请求）'; txt=await asrTranscribe(new Blob(chunks,{type})); }
   if(!callNow||callNow.phase!=='active') return;
-  if(txt) callSay(txt,'voice');
-  else $('callSrc').textContent='这次没听清，点「🎙 说一句」重说，或 ⌨️ 打字';
+  if(txt){ callSay(txt,'voice'); return; }
+  if(asrMode()==='off'){
+    const r=state.roles.find(x=>x.id===callNow.rid)||state.roles[0];
+    callPushLine('role',pick(CALL_REPLY_LOCAL[(r&&r.voice)]||CALL_REPLY_LOCAL.shy),r.name||'他');
+    $('callSrc').textContent='说完啦 · 按他的风格接一句（0 请求）；想让他按内容回就点 ⌨️ 打字';
+    return;
+  }
+  $('callSrc').textContent='这次没听清，点「🎙 说一句」重说，或 ⌨️ 打字';
 }
 (function bindCallTalk(){
   const b=document.getElementById('callTalkBtn'); if(!b||b.dataset.bound) return;
@@ -10071,7 +10168,7 @@ function storyShowLog(){
   alert(txt.slice(0,3500)||'还没有日志');
 }
 
-const BUILD_TAG = 'v54 · 通话开场不重样与按住说话';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
+const BUILD_TAG = 'v58 · 马卡龙图标与桌面安装';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
 function freeCardKey(kind,id){ return kind+':'+id; }
 function freeAppList(){ return iconCfg().filter(i=>!(i.app==='weather'&&state.wx.hidden)); }
 function freeWdgList(){ return (state.widgets||[]).slice(0,3).filter(id=>WIDGETS.some(w=>w.id===id)); }
@@ -10932,6 +11029,259 @@ function globalRefreshGs(){
 }
 
 /* ============================================================
+   ★ v57 帮我选（决策卡） + 我们的地图（地点本）
+   两者都是本机状态；AI 只写建议/叙事，判定与坐标全在本机。
+   默认 0 请求；位置共享只给城市名，坐标永不出设备。
+   ============================================================ */
+const DECIDE_LOCAL = {
+  shy:['我…其实有点偏向{top}，说不上来为什么，就是想你别太累。不过{other}也很好，真的。最后还是你说了算，我都陪着。',
+       '要是只按你在意的「{care}」来想，我会轻轻推{top}一下。可你要是选了{other}，我也立刻站你这边。你定就好。',
+       '我偷偷把两边都想了一遍…更想让你选{top}。但也怕自己偏心，最后还是你定就好，不管哪个我都跟着。'],
+  cool:['按「{care}」排，{top}更稳。{other}不是不行，是代价你自己清楚。决定你下，我不替你扛。',
+        '{top}。理由就一条：你最在意的是{care}。另一边想试也行，我陪你收拾。'],
+  sun:['我投{top}一票！感觉会好玩一点～当然{other}也不错啦，你选哪个我都蹦着去！',
+       '{care}最重要的话，那肯定是{top}呀！不过你要是突然改主意，我更好奇了，快说快说～'],
+  tsun:['…哼，非要我说，{top}吧。才不是替你决定，只是看不下去你纠结这么久。{other}也随你。',
+        '按「{care}」看就是{top}，这还用问？别误会，我只是顺口。最后你自己拍板。'],
+  gentle:['慢慢来。若把「{care}」放在最前面，{top}会让你松一点。{other}也留着，什么时候想走都不迟。我不催你，也不替你选。',
+          '我陪你把两边都摊开了：{top}更贴你现在的状态，{other}也有它舍不得的地方。听你自己的就好，我在。'],
+  playful:['闭眼数三下…我猜你会选{top}！不过你偏要选{other}逗我也行，反正最后赢的都是我陪你。',
+           '把「{care}」当骰子一扔——{top}！好啦开玩笑，真要换{other}我也立刻改口，你说了算～']
+};
+function dcStatus(t,bad){ const e=$('dcStatus'); if(e){ e.textContent=t||''; e.classList.toggle('warn',!!bad); } }
+function mpStatus(t,bad){ const e=$('mpStatus'); if(e){ e.textContent=t||''; e.classList.toggle('warn',!!bad); } }
+function dcRole(){ return state.roles.find(x=>x.id===state.cur)||state.roles[0]||{id:'',name:'他',persona:'',voice:'shy'}; }
+function dcVoicePool(){ return DECIDE_LOCAL[dcRole().voice]||DECIDE_LOCAL.shy; }
+function dcNew(){
+  const q=($('dcQ').value||'').trim(); if(!q){ dcStatus('先写一下在纠结什么吧',true); return; }
+  const opts=($('dcOpts').value||'').split(/[\n,，、]/).map(x=>x.trim()).filter(Boolean).slice(0,4);
+  if(opts.length<2){ dcStatus('至少写 2 个选项（一行一个）',true); return; }
+  const c={id:'d_'+Date.now(), date:dateKey(new Date()), roleId:dcRole().id,
+    q:q.slice(0,120), opts, care:($('dcCare').value||'').trim().slice(0,80),
+    verdict:'', source:'', asked:false, choice:-1, feel:''};
+  state.decisions.unshift(c); save(LS.decisions,state.decisions);
+  $('dcQ').value=''; $('dcOpts').value=''; $('dcCare').value='';
+  dcStatus('存好啦 · 本机模拟 0 请求，最后你自己拍板');
+  renderDecide();
+}
+function dcVerdictLocal(c){
+  const pool=dcVoicePool();
+  const idx=Math.floor(Math.random()*Math.min(c.opts.length,2));
+  const top=c.opts[idx], other=c.opts[(idx+1)%c.opts.length];
+  return pick(pool).replace(/\{top\}/g,top).replace(/\{other\}/g,other)
+    .replace(/\{care\}/g,c.care||'自己舒服');
+}
+function dcLocal(id){
+  const c=state.decisions.find(x=>x.id===id); if(!c) return;
+  c.verdict=dcVerdictLocal(c); c.source='本机模拟 · 0 请求';
+  save(LS.decisions,state.decisions); renderDecide();
+}
+function dcLuck(id){
+  const c=state.decisions.find(x=>x.id===id); if(!c) return;
+  const i=Math.floor(Math.random()*c.opts.length);
+  c.verdict='🎲 交给运气：抽到「'+c.opts[i]+'」。要不要听它的，还是你说了算。';
+  c.source='本机随机 · 0 请求';
+  save(LS.decisions,state.decisions); renderDecide();
+}
+/* ★ 独立短提示词：不套聊天的连发/括号/世界观，也不套文游那条。每件事最多 1 次请求。 */
+async function dcAskAI(id){
+  const c=state.decisions.find(x=>x.id===id); if(!c||c.asked||!state.api.key) return;
+  const r=state.roles.find(x=>x.id===c.roleId)||dcRole();
+  c.asked=true; save(LS.decisions,state.decisions); renderDecide();
+  const sys='【角色】你现在扮演「'+(r.name||'他')+'」。'+(r.persona||'')+'\n'
+    +'【关系】你们一直很亲密、很笃定；他始终热、始终主动、始终在意她，绝不冷淡、不赌气、不阴阳怪气。\n'
+    +'【任务】她在纠结一件事。请按这个角色的人设与说话风格，陪她把下面几个选项逐项权衡：说清你更偏向哪个、为什么，也把另一边的好处说一句；口语化、像发消息，别写成报告、别用括号动作、别提 AI、别解释任务。不替她做最终决定，结尾把决定权交回给她。涉及医疗/金融/法律只陪她捋，不给专业结论。\n'
+    +'【输出】纯中文，3~5 句，最多 160 字。';
+  const usr='纠结的事：'+c.q+'\n选项：'+c.opts.map((o,i)=>(i+1)+'. '+o).join(' / ')
+    +(c.care?('\n她在意：'+c.care):'');
+  try{
+    const base=(state.api.base||API_DEFAULT.base).replace(/\/+$/,'');
+    const res=await fetch(base+'/chat/completions',{method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+state.api.key},
+      body:JSON.stringify({model:state.api.model||API_DEFAULT.model,
+        messages:[{role:'system',content:sys},{role:'user',content:usr}],temperature:0.8})});
+    const d=await res.json();
+    const out=((d.choices&&d.choices[0]&&d.choices[0].message.content)||'').trim().slice(0,300);
+    usageLog('decide',JSON.stringify({sys,usr}).length,d,out);
+    c.verdict=out||dcVerdictLocal(c); c.source=out?'他真的帮你想了 · 1 次请求':'没写出来，已回退本机模拟 · 0 额外请求';
+  }catch(e){ c.verdict=dcVerdictLocal(c); c.source='没接上，已回退本机模拟 · 0 额外请求'; }
+  save(LS.decisions,state.decisions); renderDecide();
+}
+function dcChoose(id,i){
+  const c=state.decisions.find(x=>x.id===id); if(!c) return;
+  c.choice=i; save(LS.decisions,state.decisions);
+  queueMention('她前两天纠结「'+c.q.slice(0,20)+'」，最后选了「'+c.opts[i]+'」');
+  renderDecide();
+}
+function dcFeel(id,v){
+  const c=state.decisions.find(x=>x.id===id); if(!c) return;
+  c.feel=String(v||'').slice(0,120); save(LS.decisions,state.decisions); renderDecide();
+}
+function dcMemory(id){
+  const c=state.decisions.find(x=>x.id===id); if(!c) return;
+  const r=state.roles.find(x=>x.id===c.roleId)||dcRole();
+  const t='纠结「'+c.q+'」'+(c.choice>=0?('，最后选了「'+c.opts[c.choice]+'」'):'，还没定')
+    +(c.feel?('。'+c.feel):'')+(r.name?(' · '+r.name+'陪我捋过'):'');
+  state.memories.unshift({id:'m_'+Date.now(),date:dateKey(new Date()),text:t.slice(0,500),imgKey:''});
+  save(LS.memories,state.memories); try{ renderUs(); renderDeskWidgets(); }catch(e){}
+  dcStatus('存进回忆卡啦 💌'); renderDecide();
+}
+function dcDel(id){
+  state.decisions=state.decisions.filter(x=>x.id!==id);
+  save(LS.decisions,state.decisions); renderDecide();
+}
+function renderDecide(){
+  const box=$('dcList'); if(!box) return;
+  const aiOn=!!state.opts.decideAI;
+  box.innerHTML=state.decisions.length?state.decisions.map(c=>`
+    <div class="card">
+      <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px">
+        <div style="flex:1"><b style="font-size:13.5px">${esc(c.q)}</b>
+          <div class="hint">${esc(c.date)}${c.care?(' · 在意：'+esc(c.care)):''}${c.roleId?(' · '+esc((state.roles.find(r=>r.id===c.roleId)||{}).name||'')):''}</div></div>
+        <button class="btn ghost mini" onclick="dcDel('${c.id}')">✕</button>
+      </div>
+      <div style="margin-top:9px">${c.opts.map((o,i)=>`
+        <div class="dc-opt ${c.choice===i?'chosen':''}" onclick="dcChoose('${c.id}',${i})">
+          <span class="dot"></span><span style="flex:1">${esc(o)}</span>
+          ${c.choice===i?'<small style="color:#d46a88">选它</small>':''}</div>`).join('')}</div>
+      ${c.verdict?`<div class="dc-verdict"><span class="who">${esc(c.source||'本机模拟')}</span>${esc(c.verdict)}</div>`:''}
+      <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">
+        <button class="btn ghost mini" onclick="dcLocal('${c.id}')">💬 听他一句（本机）</button>
+        ${(aiOn&&state.api.key)?(`<button class="btn ghost mini" onclick="dcAskAI('${c.id}')" ${c.asked?'disabled':''}>${c.asked?'✎ 已帮你想过':'✎ 让他真的帮我想'}</button>`):''}
+        <button class="btn ghost mini" onclick="dcLuck('${c.id}')">🎲 交给运气</button>
+        <button class="btn ghost mini" onclick="dcMemory('${c.id}')">💌 存回忆</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input class="inp" style="flex:1" placeholder="选完感觉如何…（选填）" value="${esc(c.feel)}"
+          onchange="dcFeel('${c.id}',this.value)">
+      </div>
+    </div>`).join('') : '<div class="hint" style="text-align:center;padding:16px">还没有纠结的事，上面写一件就好 ⚖️</div>';
+  const st=$('dcStatus'); if(st&&!st.textContent) st.textContent='默认本机模拟 · 0 请求；想让他真写，去设置里开「他真的帮你想」（每件事最多 1 次请求）';
+}
+
+/* ---------------- 🗺 我们的地图：本机地点本 + 示意画布 ---------------- */
+function mpGeo(){ return (state.wxPlaces||[]).filter(p=>p&&p.lat!=null&&p.lon!=null); }
+function mpAdd(){
+  const name=($('mpName').value||'').trim(); if(!name){ mpStatus('先给这个地方起个名字吧',true); return; }
+  let lat=parseFloat($('mpLat').value), lon=parseFloat($('mpLon').value);
+  const f=($('mpFrom').value||'');
+  if(f){ const p=mpGeo().find(x=>x.name===f); if(p){ lat=p.lat; lon=p.lon; } }
+  if(!isFinite(lat)||!isFinite(lon)){ lat=null; lon=null; }
+  const c={id:'p_'+Date.now(),date:dateKey(new Date()),name:name.slice(0,60),
+    note:($('mpNote').value||'').trim().slice(0,120),lat,lon,rid:state.cur};
+  state.places.unshift(c); save(LS.places,state.places);
+  $('mpName').value=''; $('mpNote').value=''; $('mpLat').value=''; $('mpLon').value='';
+  $('mpFrom').value='';
+  mpStatus('记下啦 · 纯本机、0 请求');
+  queueMention('她记下了「'+c.name+'」这个地方');
+  renderMap();
+}
+function mpFromWeather(){
+  const g=mpGeo(); if(!g.length){ mpStatus('天气里还没有定位/搜出来的城市，去天气 App 点「📍 定位到我」或搜个城市；也可以只填名字',true); return; }
+  const p=g[0]; $('mpName').value=p.name; $('mpLat').value=p.lat; $('mpLon').value=p.lon;
+  $('mpFrom').value=p.name;
+  mpStatus('已带出「'+p.name+'」的坐标（只存本机），点「记下来」保存');
+}
+function mpShare(id){
+  const c=state.places.find(x=>x.id===id); if(!c) return;
+  state.opts.mapShareCity=c.name; state.opts.mapShare=true; save(LS.opts,state.opts);
+  try{ renderOpts(); }catch(e){}
+  mpStatus('已共享「'+c.name+'」这个城市名 · 不给经纬度、0 请求');
+  renderMap();
+}
+function saveMapShare(){
+  state.opts.mapShare=$('mpShareChk').checked; save(LS.opts,state.opts);
+  try{ renderOpts(); }catch(e){}
+  mpStatus(state.opts.mapShare?'共享已开：只把城市名放进本轮补充段，不给经纬度':'共享已关：他不再收到任何位置信息');
+  renderMap();
+}
+function mapShareContext(){
+  if(!state.opts.mapShare||!state.opts.mapShareCity) return '';
+  return '【她共享的城市】她说过自己在「'+String(state.opts.mapShareCity).slice(0,30)+'」（只有城市名，没有精确位置）。自然参考就好，别追问坐标、别表现得像在查她在哪。';
+}
+function mpDel(id){
+  state.places=state.places.filter(x=>x.id!==id);
+  if(state.opts.mapShareCity && !state.places.some(p=>p.name===state.opts.mapShareCity)) state.opts.mapShareCity='';
+  save(LS.places,state.places); save(LS.opts,state.opts); renderMap();
+}
+function mpClear(){
+  if(!state.places.length) return;
+  if(!confirm('清空全部地点卡？（坐标本来就只在本机，清完他也就收不到城市名了）')) return;
+  state.places=[]; state.opts.mapShareCity=''; save(LS.places,state.places); save(LS.opts,state.opts);
+  mpStatus('地点本已清空'); renderMap();
+}
+function mpMemory(id){
+  const c=state.places.find(x=>x.id===id); if(!c) return;
+  const r=state.roles.find(x=>x.id===c.rid)||curRole();
+  const t='「'+c.name+'」'+(c.note?(' · '+c.note):'')+(r&&r.name?(' · 和'+r.name+'记下的地方'):'');
+  state.memories.unshift({id:'m_'+Date.now(),date:dateKey(new Date()),text:t.slice(0,500),imgKey:''});
+  save(LS.memories,state.memories); try{ renderUs(); renderDeskWidgets(); }catch(e){}
+  mpStatus('存进回忆卡啦 💌'); renderMap();
+}
+let mpSelId='';
+function mpSel(id){ mpSelId=(mpSelId===id?'':id); renderMap(); }
+function renderMap(){
+  const sel=$('mpFrom'); if(sel){
+    const cur=sel.value;
+    sel.innerHTML='<option value="">手填坐标 / 只记名字</option>'+mpGeo().map(p=>`<option value="${esc(p.name)}">${esc(p.name)}（天气里定位/搜过）</option>`).join('');
+    sel.value=cur;
+  }
+  $('mpShareChk').checked=!!state.opts.mapShare;
+  $('mpShareHint').textContent=state.opts.mapShare
+    ? ('当前共享：'+(state.opts.mapShareCity||'还没选城市，点某个地点上的「📡 共享」')+' · 只给城市名，不给经纬度，0 请求')
+    : '当前关：他收不到任何位置信息；想让他知道，先开这个勾再点某个地点的「📡 共享」。';
+  // 示意画布：有坐标的圆点按经纬度归一化摆放，按时间顺序虚线连起来
+  const cv=$('mpCanvas'); if(cv){
+    const pts=state.places.filter(p=>p.lat!=null&&p.lon!=null).slice(0,12);
+    if(!pts.length){
+      cv.innerHTML='<div class="mp-empty">还没有带坐标的地点。<br>去天气 App「📍 定位到我」或搜个城市，<br>回来点「☀️ 用天气里定位的城市」就能落一个点；<br>只写名字也能记，只是不进这张示意画布 🗺</div>';
+    }else{
+      const lats=pts.map(p=>p.lat), lons=pts.map(p=>p.lon);
+      const a=Math.min(...lats),b=Math.max(...lats),c=Math.min(...lons),d=Math.max(...lons);
+      const xy=p=>({x: 12+76*((d===c)?0.5:(p.lon-c)/(d-c)), y: 16+68*((b===a)?0.5:(b-p.lat)/(b-a))});
+      let h='';
+      const ordered=[...pts].reverse();
+      for(let i=1;i<ordered.length;i++){
+        const p1=xy(ordered[i-1]),p2=xy(ordered[i]);
+        const dx=p2.x-p1.x,dy=p2.y-p1.y;
+        h+=`<div class="mp-line" style="left:${p1.x}%;top:${p1.y}%;width:${Math.sqrt(dx*dx+dy*dy)}%;transform:rotate(${Math.atan2(dy,dx)*180/Math.PI}deg)"></div>`;
+      }
+      h+=pts.map(p=>{const q=xy(p);return `<div class="mp-pin ${mpSelId===p.id?'sel':''}" style="left:${q.x}%;top:${q.y}%" title="${esc(p.name)}" onclick="mpSel('${p.id}')">📍</div>`;}).join('');
+      cv.innerHTML=h;
+    }
+  }
+  const box=$('mpList'); if(!box) return;
+  box.innerHTML=state.places.length?state.places.map(p=>`
+    <div class="mp-row ${mpSelId===p.id?'sel':''}">
+      <div class="mp-ico">📍</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:600">${esc(p.name)}${state.opts.mapShareCity===p.name?' <small style="color:#d46a88">· 共享中</small>':''}</div>
+        <div class="hint">${esc(p.date)}${p.note?(' · '+esc(p.note)):''}${p.lat!=null?(' · 本机坐标'):' · 只记名字'}${p.rid?(' · '+esc((state.roles.find(r=>r.id===p.rid)||{}).name||'')):''}</div>
+        <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:7px">
+          <button class="btn ghost mini" onclick="mpShare('${p.id}')">📡 共享这个城市</button>
+          <button class="btn ghost mini" onclick="mpMemory('${p.id}')">💌 存回忆</button>
+          <button class="btn ghost mini" onclick="mpDel('${p.id}')">✕</button>
+        </div>
+      </div>
+    </div>`).join('') : '<div class="hint" style="text-align:center;padding:16px">还没记过地方，上面写个名字就行 🗺</div>';
+}
+/* ★ 偶尔提起：不主动发消息、不进每轮提示词，只在下一轮以一句状态注入本轮补充段；0 额外请求 */
+function queueMention(text){
+  if(!state.opts.mentionNew||inQuietHours()) return;
+  const today=dateKey(new Date());
+  if(!state.mentionLog||state.mentionLog.date!==today) state.mentionLog={date:today,n:0};
+  if(state.mentionLog.n>=2) return;
+  state.mentionLog.n++; save(LS.mentions,state.mentionLog);
+  state.mentionPending=String(text||'').slice(0,80); save('macaron_mention_pending',state.mentionPending);
+}
+function mentionContext(){
+  const t=state.mentionPending||'';
+  if(!t||!state.opts.mentionNew||inQuietHours()) return '';
+  state.mentionPending=''; save('macaron_mention_pending','');
+  return '【她最近的一件小事（轻轻提一句就好，别追问、别像在查）】'+t;
+}
+
+/* ============================================================
    14. 初始化
    ============================================================ */
 normalizeRoleTels(true);   // ★ 批次21：老存档没号码的按顺序补 1、2…
@@ -10941,6 +11291,7 @@ applyDeskMode(); renderFreeModeCfg();   // ★ 批次9：桌面模式、自由�
 renderPlaylists(); globalSearch('');   // ★ 批次10：歌单卡片与全局搜索空态
 syncChatFoot();   // ★ 输入栏初始态：右边是笑脸，打了字才出「发送」
 if($('chatPortraitSel')) $('chatPortraitSel').value = chatPortraitMode();  // ★ 进设置之前下拉也和存档一致
+updateAsrUi();             // ★ v55：进设置之前就把「只有兼容 API 才显示」的状态摆好
 $('listenTogether').checked = state.opts.listenTogether!==false;   // 开关初始态与提示词行为一致
 ensureGreeting(state.cur);
 initStatusLayer();

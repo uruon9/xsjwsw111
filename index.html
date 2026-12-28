@@ -10,8 +10,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="马卡龙小手机">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ffd9e6'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle'%3E%F0%9F%8E%80%3C/text%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23ffd9e6'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle'%3E%F0%9F%8E%80%3C/text%3E%3C/svg%3E">
+<!-- ★ v58：可爱马卡龙自定义图标 + PWA manifest，添加到主屏幕/安装应用时用这张图 -->
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <!--
   ============================================================
   马卡龙小手机 v3 · 三文件仿真 App（index.html / core.js / content.js）
@@ -1469,6 +1471,64 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
 #callView.videofull .call-lines .cl-line.me{background:rgba(255,190,215,.34)}
 #callView.videofull .call-glow{opacity:.35}
 #callAutoBtn.rec,#callTalkBtn.rec{background:#f4718b;animation:blink 1s infinite}
+/* ★ v56 通话像电话：大字名字/时长、状态行、字幕一条条大卡片、2×3 圆形控制区。
+   只借通用通话形态，不做双语字幕、不抄别家文案与排版。 */
+#callActive.callphone .call-bigart{display:none}
+#callActive.callphone .call-name{top:76px;font-size:34px;letter-spacing:2px;text-shadow:0 2px 16px rgba(0,0,0,.45)}
+#callView.videofull #callActive.callphone .call-name{top:64px}
+#callActive.callphone .call-timer{top:38px;font-size:21px;font-weight:600;letter-spacing:2px;opacity:.62}
+#callView.videofull #callActive.callphone .call-timer{top:30px}
+#callMode{position:absolute;z-index:3;top:130px;left:0;right:0;text-align:center;font-size:12px;
+  letter-spacing:.6px;color:rgba(255,255,255,.62)}
+#callView.videofull #callMode{top:118px;color:rgba(255,255,255,.85);text-shadow:0 1px 6px rgba(0,0,0,.7)}
+#callActive.callphone .call-lines{top:192px;bottom:268px;max-height:none;width:86%;left:7%;
+  display:flex;flex-direction:column;gap:11px;overflow-y:auto;overscroll-behavior:auto;touch-action:pan-y;
+  mask-image:none}
+#callActive.callphone .cl-line{max-width:90%;font-size:15px;line-height:1.7;padding:12px 15px;border-radius:18px;
+  background:rgba(255,255,255,.17);box-shadow:0 3px 14px rgba(0,0,0,.12)}
+#callActive.callphone .cl-line.me{background:rgba(255,190,215,.3)}
+#callActive.callphone .cl-line .cl-w{font-size:10px;opacity:.6;margin-bottom:4px}
+#callActive.callphone .call-talkbar{bottom:214px;left:16px;right:16px;background:rgba(255,255,255,.11)}
+#callActive.callphone .call-cost{bottom:192px;font-size:9px}
+#callActive.callphone .call-camtools{bottom:auto;top:148px;flex-wrap:wrap;justify-content:center}
+/* 2×3 圆形控制区：免提 / 字幕 / 静音 · 重答 / 结束 / 键盘 */
+.call-grid{position:absolute;z-index:5;left:0;right:0;bottom:22px;display:grid;
+  grid-template-columns:repeat(3,1fr);justify-items:center;row-gap:12px}
+.call-grid .call-round{width:62px;height:62px;border-radius:50%;border:none;font-size:22px;cursor:pointer;
+  color:#fff;background:rgba(255,255,255,.17);display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:2px;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.call-grid .call-round small{font-size:10px;font-weight:600;margin:0}
+.call-grid .call-round.on{background:#fff;color:#3a2f40}
+.call-grid .call-no{background:#f0455c!important;color:#fff!important}
+.call-grid .call-no svg{width:26px;height:26px;fill:#fff}
+.call-sub-off .call-lines{display:none!important}
+/* ★ v57 帮我选 / 我们的地图：本机轻量卡片与示意画布，不做真地图瓦片、不联网 */
+.dc-opt{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:14px;background:rgba(255,255,255,.9);
+  margin-bottom:7px;box-shadow:0 3px 10px rgba(160,120,140,.09);font-size:13px}
+.dc-opt .dot{width:16px;height:16px;border-radius:50%;border:2px solid #f0a8c0;flex:none}
+.dc-opt.chosen .dot{background:#f4718b;border-color:#f4718b;box-shadow:inset 0 0 0 3px #fff}
+.dc-opt.chosen{background:#fff0f5}
+.dc-verdict{background:linear-gradient(160deg,#f3f0ff,#fff0f6);border-radius:16px;padding:12px 14px;
+  font-size:12.5px;line-height:1.75;white-space:pre-wrap;margin:8px 0}
+.dc-verdict .who{font-size:10px;color:var(--sub);display:block;margin-bottom:5px}
+.mp-canvas{position:relative;height:210px;border-radius:20px;overflow:hidden;margin-bottom:10px;
+  background:radial-gradient(circle at 30% 30%,#eef7ff,#f7f0fa 70%);
+  box-shadow:inset 0 0 0 1px rgba(160,120,140,.1)}
+.mp-canvas::before{content:'';position:absolute;inset:0;
+  background-image:linear-gradient(rgba(160,120,140,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(160,120,140,.07) 1px,transparent 1px);
+  background-size:26px 26px}
+.mp-pin{position:absolute;z-index:2;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;
+  border:2px solid #fff;background:#f4718b;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 4px 12px rgba(160,120,140,.3);cursor:pointer}
+.mp-pin.sel{background:#8a7cc8;transform:translate(-50%,-50%) scale(1.15)}
+.mp-line{position:absolute;z-index:1;height:2px;background:repeating-linear-gradient(90deg,rgba(180,140,200,.6) 0 5px,transparent 5px 10px);
+  transform-origin:left center;pointer-events:none}
+.mp-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:12px;color:var(--sub);text-align:center;padding:20px;line-height:1.8}
+.mp-row{display:flex;align-items:flex-start;gap:9px;padding:10px 12px;background:rgba(255,255,255,.92);
+  border-radius:15px;margin-bottom:8px;box-shadow:0 3px 10px rgba(160,120,140,.1)}
+.mp-row.sel{box-shadow:0 0 0 2px #f0a8c0,0 3px 10px rgba(160,120,140,.1)}
+.mp-row .mp-ico{font-size:20px;flex:none}
 /* ---- 批次7：通话 / 通讯录 / 他的日记 ---- */
 #callView{position:absolute;inset:0;z-index:62;display:none;flex-direction:column;align-items:center;
   background:radial-gradient(circle at 50% 32%,#5a4a62,#2c2333 72%);color:#fff;overflow:hidden}
@@ -2200,6 +2260,69 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
       </div>
     </div>
 
+    <!-- ============ ★ v57：帮我选（决策卡） ============ -->
+    <div class="layer" id="app-decide">
+      <div class="app-head">
+        <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
+        <div class="app-title">帮我选</div><div class="head-box right"></div>
+      </div>
+      <div class="app-body">
+        <div class="card">
+          <b style="font-size:13px">✍️ 新的一件纠结事</b>
+          <span class="label" style="margin-top:8px">在纠结什么</span>
+          <input class="inp" id="dcQ" placeholder="例：周末去不去看展">
+          <span class="label" style="margin-top:8px">选项（一行一个，2~4 个）</span>
+          <textarea class="inp" id="dcOpts" rows="3" placeholder="去&#10;不去&#10;先睡一觉再说"></textarea>
+          <span class="label" style="margin-top:8px">我在意的点（选填）</span>
+          <input class="inp" id="dcCare" placeholder="钱 / 时间 / 心情 / 想让他陪">
+          <div class="row" style="margin-top:10px">
+            <button class="btn" onclick="dcNew()">存下这件事</button>
+            <button class="btn ghost mini" onclick="openApp('map')">🗺 去地图</button>
+          </div>
+          <div class="img-status" id="dcStatus" style="margin:8px 0 2px"></div>
+          <div class="hint">★ 默认<b>本机模拟 · 0 请求</b>。想让他真的帮你捋，点卡里的「✎ 让他真的帮我想」或去设置里开「他真的帮你想」（每件事最多 1 次请求）；也可以「🎲 交给运气」纯本机随机。<b>最后都是你自己拍板</b>，他不会替你决定，也不会替你负责医疗 / 金融 / 法律这类事。</div>
+        </div>
+        <div id="dcList"></div>
+      </div>
+    </div>
+
+    <!-- ============ ★ v57：我们的地图（地点本） ============ -->
+    <div class="layer" id="app-map">
+      <div class="app-head">
+        <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
+        <div class="app-title">我们的地图</div><div class="head-box right"></div>
+      </div>
+      <div class="app-body">
+        <div class="mp-canvas" id="mpCanvas"></div>
+        <div class="card">
+          <b style="font-size:13px">📍 记一个地方</b>
+          <span class="label" style="margin-top:8px">名字</span>
+          <input class="inp" id="mpName" placeholder="例：那家少糖去冰的奶茶店">
+          <span class="label" style="margin-top:8px">备注（选填）</span>
+          <input class="inp" id="mpNote" placeholder="第一次一起躲雨的地方">
+          <div class="row" style="margin-top:8px">
+            <select class="inp" id="mpFrom" style="flex:1"><option value="">手填坐标 / 只记名字</option></select>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <input class="inp" id="mpLat" placeholder="纬度（可空）" style="flex:1">
+            <input class="inp" id="mpLon" placeholder="经度（可空）" style="flex:1">
+          </div>
+          <div class="row" style="margin-top:10px;flex-wrap:wrap;gap:6px">
+            <button class="btn" onclick="mpAdd()">📍 记下来</button>
+            <button class="btn ghost mini" onclick="mpFromWeather()">☀️ 用天气里定位的城市</button>
+            <button class="btn ghost mini" onclick="mpClear()">🧹 清空地点</button>
+          </div>
+          <div class="img-status" id="mpStatus" style="margin:8px 0 2px"></div>
+        </div>
+        <div class="card">
+          <label class="save-check"><input type="checkbox" id="mpShareChk" onchange="saveMapShare()"> ★ <b>让他知道我在哪个城市</b>（默认关，只给城市名，不给经纬度）</label>
+          <div class="hint" id="mpShareHint"></div>
+          <div class="hint">★ 这是一张<b>本机地点本 + 示意画布</b>，不是真地图、不能导航、不查实时客流。坐标只在你手机里，永不出设备；开了共享也<b>只有一句城市名</b>进本轮补充段，他拿不到你精确位置。删地点、关共享、导出不带地点都能随时收回来。</div>
+        </div>
+        <div id="mpList"></div>
+      </div>
+    </div>
+
     <!-- ============ 12. 设置 ============ -->
     <!-- ============ 16. 花期（只经期） ============ -->
     <div class="layer" id="app-period">
@@ -2902,18 +3025,21 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
           <h3>🎤 语音 · 他能不能听懂</h3>
           <label class="save-check"><input type="checkbox" id="optVoiceASR" onchange="saveOpts()"> ★ <b>把语音转成文字再给他</b>（他会按你<b>说的内容</b>回复，不是只看到「[语音]」）</label>
           <span class="label" style="margin-top:8px">转写方式</span>
-          <div class="row"><select class="inp" id="setAsrMode" onchange="saveOpts()">
-            <option value="browser">浏览器识别（免费 · 推荐）</option>
+          <div class="row"><select class="inp" id="setAsrMode" onchange="onAsrModeChange()">
+            <option value="off">关（推荐：用手机输入法的麦克风，最稳 · 0 请求）</option>
+            <option value="browser">浏览器识别（免费，但国内多半连不通）</option>
             <option value="api">兼容 API（额外一次转写请求）</option>
-            <option value="off">关（只回一句「收到语音」）</option>
           </select></div>
-          <span class="label" style="margin-top:8px">转写模型名（服务商要支持 /audio/transcriptions）</span>
+          <div class="hint" id="asrModeHint" style="margin:6px 0 2px"></div>
+          <div id="asrApiOnly">
+          <span class="label" style="margin-top:8px">转写模型名（只有选「兼容 API」才用得上）</span>
           <div class="row"><input class="inp" id="setAsrModel" placeholder="whisper-1"><button class="btn mini" onclick="saveAsrModel()">保存</button></div>
           <span class="label" style="margin-top:8px">转写地址 / Key（<b>留空＝用聊天 API 的地址和 Key</b>，所以平时只填模型名就够）</span>
           <div class="row"><input class="inp" id="setAsrBase" placeholder="留空＝聊天 API 地址"><input class="inp" id="setAsrKey" placeholder="留空＝聊天 Key" type="password"></div>
           <div class="row" style="margin-top:6px"><button class="btn ghost mini" onclick="saveAsrCfg()">保存转写地址 / Key</button></div>
+          </div>
           <div class="img-status" id="asrStatus" style="margin:6px 0 4px"></div>
-          <div class="hint">· <b>浏览器识别</b>：用手机浏览器自带的听写（Web Speech API），<b>0 请求、0 Key、不花 ASR 的钱</b>，识别出的文字走本来就要发的那一次聊天请求。要 https 与麦克风授权，<code style="font-size:10px">file://</code> 打开不行；浏览器自己的实现可能把音频交给它的厂商服务（Chrome→Google、Safari→Apple），支持时优先要求本机处理，<b>不走你的 Key、不进用量看板</b>。不支持 / 拒绝 / 没听清就明确提示，<b>不假装听懂、不空发请求</b>。<br>· 录音本身<b>只存在本机</b>，点语音气泡可回放；只有选<b>兼容 API</b> 才会把这段音频发给你<b>自己填的 API 服务商</b>（OpenAI 兼容的 <code style="font-size:10px">/audio/transcriptions</code>，Bearer 用你的 Key）。<br>· 不是所有服务商都有转写接口、浏览器跨域也可能被拦；<b>失败或没接 API 时不假装听懂</b>，只回一句按他说话风格写的「收到语音」话术，原音照样能播。<br>· 转写成功会把文字显示在小气泡下方，并写进聊天记录，所以之后的上下文和记忆沉淀也能带上。<br>· 识别质量由浏览器当月用的模型决定，偶尔断句或错字；国内定制浏览器 / 部分内置 WebView 可能没有这个接口。<br>· <b>为什么只有一个模型名</b>：转写走同一家服务商的 <code style="font-size:10px">/audio/transcriptions</code>，地址和 Key 直接复用聊天那套，所以只需告诉它用哪个转写模型；想用<b>另一家</b>的 ASR，才在上面填独立地址与 Key。</div>
+          <div class="hint">· <b>最稳的免费办法（推荐）</b>：转写方式保持「关」，点输入框用<b>手机输入法键盘上的麦克风</b>说话，文字进输入框后照常发。那是输入法自己的识别，跟这个网页、跟 API 都没关系，中文稳、<b>0 请求、0 Key、不花 ASR 的钱</b>。按住说话照样能录音，原音可播。<br>· <b>浏览器识别</b>：浏览器自带听写（Web Speech API），0 请求、0 Key，但音频常被送到厂商服务（Chrome→Google、Safari→Apple），国内多数网络连不上，所以<b>说再大声也可能一直没字</b>，不是音量问题；要 https + 麦克风授权，<code style="font-size:10px">file://</code> / 微信内置 WebView 用不了。没吐字会明确提示，<b>不假装听懂、不空发请求</b>。<br>· <b>兼容 API</b>：只有这一档才用上面「转写模型名 / 地址 / Key」几栏，走 OpenAI 兼容的 <code style="font-size:10px">/audio/transcriptions</code>，会额外一次请求；地址与 Key 留空就复用聊天 API 那套。不是所有服务商都有这个接口，跨域也可能被拦；失败只按他风格回一句「收到语音」，原音仍能播。<br>· 录音本身<b>只存在本机</b>；转写成功把文字显示在小气泡下方并写进聊天记录，之后的上下文也能带上。</div>
         </div>
         <div class="card" data-cat="chat">
           <h3>✍️ 括号动作 · 出现频率</h3>
@@ -2921,6 +3047,18 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
           <div class="row" style="margin-top:8px"><button class="btn ghost mini" onclick="clearOldActs()">🧹 清掉已有聊天里的括号动作</button></div>
           <div class="img-status" id="actStatus" style="margin:6px 0 4px"></div>
           <div class="hint">· 本机记住最近两轮有没有带过括号：选「偶尔」时不会连续两轮出现；<b>本地话术</b>和<b>喂给模型的历史</b>里旧括号段都会先洗掉，不再当范文照抄。<b>前面每条都带过也没关系</b>：发给模型的历史是临时清洗后的，本机计数从当前这轮重新开始，不会"以后每条都带"。<br>· 选「从不」则彻底不出现；选「常出现」放行，但仍限制每轮最多一处、不超过 12 字。<br>· 🧹 是给你手动点的一键清爽：只抹掉他文字消息里的括号段，<b>不动你的消息、图片说明、语音字幕，也不删消息</b>；不点就只做临时清洗，已存下的旧记录原样保留。<br>· 纯本机逻辑，0 请求、不改存档结构。</div>
+        </div>
+        <div class="card" data-cat="chat data">
+          <h3>⚖️🗺 帮我选 · 我们的地图</h3>
+          <label class="save-check"><input type="checkbox" id="optDecideAI" onchange="saveOpts()"> 让他真的帮我想（默认关；每件事最多 1 次请求，独立短提示词，不套聊天/文游那套）</label>
+          <label class="save-check"><input type="checkbox" id="optMapShare" onchange="saveOpts()"> 让他知道我在哪个城市（默认关；<b>只给城市名，不给经纬度</b>，一句放进本轮补充段）</label>
+          <label class="save-check"><input type="checkbox" id="optMentionNew" onchange="saveOpts()"> 他偶尔提起这些小事（默认关；每天最多 2 句、安静时段不提，共用本轮补充段，<b>0 额外请求</b>）</label>
+          <label class="save-check"><input type="checkbox" id="optExportPlaces" onchange="saveOpts()"> 导出存档时带上地点本（默认关：<b>导出的存档不带任何地点与坐标</b>）</label>
+          <div class="row" style="margin-top:6px">
+            <button class="btn ghost mini" onclick="openApp('decide')">⚖️ 去帮我选</button>
+            <button class="btn ghost mini" onclick="openApp('map')">🗺 去地图</button>
+          </div>
+          <div class="hint">· 两个默认都是关：不偷偷发请求、不偷偷报位置。位置共享开了也<b>只注入城市名</b>，坐标永不出设备；决策卡和地点卡都随存读档走，导出可选不带。<br>· 「偶尔提起」不发消息、不进小金库、不进每轮提示词，只在下一轮以一句状态注入，说完就清。</div>
         </div>
         <div class="card" data-cat="chat api">
           <h3>🔊 他的声音 · 让文字真的读出来</h3>
@@ -3184,24 +3322,28 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
           <div class="slide-tip">朝箭头方向拖一下 · 点一下圆钮也行</div>
         </div>
       </div>
-      <div id="callActive" style="display:none;flex-direction:column;align-items:center;width:100%">
+      <div id="callActive" class="callphone" style="display:none;flex-direction:column;align-items:center;width:100%">
         <div class="call-bigart" id="callBig"></div>
-        <div class="call-name" id="callName2"></div>
         <div class="call-timer" id="callTimer">00:00</div>
+        <div class="call-name" id="callName2"></div>
+        <div id="callMode"></div>
         <div class="call-lines" id="callLines"></div>
         <div class="call-sub" id="callSub" style="display:none"></div>
         <div class="call-talkbar" id="callTalkBar">
           <button class="tb-btn" id="callTalkBtn">🎤 按住说话</button>
           <button class="tb-btn" id="callAutoBtn" onclick="callAutoTalk()">🎙 说一句</button>
           <input id="callInput" placeholder="打字说一句…" style="display:none" onkeydown="if(event.key==='Enter')callSendText()">
-          <button class="tb-btn" onclick="callToggleType()" id="callTypeBtn">⌨️</button>
+          <button class="tb-btn" onclick="callToggleType()" id="callTypeBtn" style="display:none">⌨️</button>
           <button class="tb-btn" id="callSendBtn" style="display:none" onclick="callSendText()">发送</button>
         </div>
         <div class="call-cost" id="callCost"></div>
-        <div class="call-actions" style="bottom:88px;gap:16px">
-          <button class="call-round call-ui" id="callMute" onclick="toggleCallUi('mute')">🔇<small>静音</small></button>
+        <div class="call-grid" id="callGrid">
           <button class="call-round call-ui" id="callSpeaker" onclick="toggleCallUi('speaker')">🔊<small>免提</small></button>
-          <button class="call-round call-no" onclick="hangupCall()">📵<small>挂断</small></button>
+          <button class="call-round call-ui" id="callSubBtn" onclick="toggleCallUi('sub')">💬<small>字幕</small></button>
+          <button class="call-round call-ui" id="callMute" onclick="toggleCallUi('mute')">🔇<small>静音</small></button>
+          <button class="call-round call-ui" id="callRepeat" onclick="callRepeatLast()">🔄<small>重答</small></button>
+          <button class="call-round call-no" onclick="hangupCall()">📵<small>结束</small></button>
+          <button class="call-round call-ui" id="callKeyBtn" onclick="callToggleType()">⌨️<small>键盘</small></button>
         </div>
         <div class="call-camtools" id="callCamTools">
           <button onclick="callCamLive()">📷 实时小窗</button>
