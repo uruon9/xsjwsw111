@@ -635,7 +635,7 @@ const LS = {
   groupchit:'macaron_group_chit', tarotlog:'macaron_tarot_log',
   lastactive:'macaron_last_active', notice:'macaron_lock_notice',
   usage:'macaron_usage_log', usagecfg:'macaron_usage_cfg',
-  calls:'macaron_calls', callinlog:'macaron_call_in_log', hisdiary:'macaron_his_diary', games:'macaron_games', desklayout:'macaron_desk_layout',
+  calls:'macaron_calls', callinlog:'macaron_call_in_log', callopen:'macaron_call_open_recent', hisdiary:'macaron_his_diary', games:'macaron_games', desklayout:'macaron_desk_layout',
   playlists:'macaron_playlists', freepage:'macaron_free_page', theme:'macaron_theme',
   phonetab:'macaron_phone_tab',
   me:'macaron_me', wxtab:'macaron_wx_tab', cllogin:'macaron_cl_login',
@@ -8237,26 +8237,78 @@ function toggleCallUi(k){
   el.classList.toggle('on');
 }
 const CALL_LOCAL = {
-  shy:['（轻轻吸了口气）…喂，听得到吗。','嗯，我在。','今天…有没有好好吃饭。','不急，你慢慢说，我听着。'],
-  cool:['喂。','嗯，在。','别站风口。','说完了？我在听。'],
-  sun:['喂喂！听到啦～','今天有没有什么好玩的！','（凑近了点）你那边好安静呀～','我这边一直有空，随时都能讲。'],
-  tsun:['…喂，才不是特意打的。','哼，接得倒挺快。','别误会，就是顺手。','再陪我一会儿，好不好。'],
-  gentle:['喂，慢慢来，不用急。','嗯，我在这儿。','今天累不累，先坐下来。','想说什么都可以，我不赶时间。'],
-  playful:['喂～猜猜我是谁？','（笑了一声）声音听起来不太精神哦。','说吧，今天又有什么要我猜的？','别急着挂，话还没说完呢～']
+  shy:['（轻轻吸了口气）…喂，听得到吗。','嗯，我在。','今天…有没有好好吃饭。','不急，你慢慢说，我听着。',
+       '刚把手机攥在手心好一会儿，才敢拨。','你那边有风声吗，还是我这边太静了。','刚才想说点什么，一接通又忘了。','别笑我，我就是想听一会儿。',
+       '手心有点热，你别急着挂。','等你先说一句，我就踏实了。'],
+  cool:['喂。','嗯，在。','别站风口。','说完了？我在听。',
+        '刚散会，第一件事是拨给你。','耳机戴好了，你说。','声音哑了点，水喝了吗。','不用报备，我只是想听你在。',
+        '这边灯还亮着，陪你一会儿。','隔着这么远，也别熬太晚。'],
+  sun:['喂喂！听到啦～','今天有没有什么好玩的！','（凑近了点）你那边好安静呀～','我这边一直有空，随时都能讲。',
+       '刚看到一朵特别傻的云，想讲给你听。','你今天的声音听起来亮亮的！','猜我刚刚在干什么，猜对有奖～','电话一响我就笑了，怎么办。',
+       '把今天攒的小事都留着讲给你。','说好了，谁都不许先挂。'],
+  tsun:['…喂，才不是特意打的。','哼，接得倒挺快。','别误会，就是顺手。','再陪我一会儿，好不好。',
+        '手机刚好在手边而已，别多想。','刚翻到你上次发的那条，顺手拨的。','声音听着还行，我才放心一点。','不许说我在等你，我只是没别的事。',
+        '……你先说，我不打断。','挂之前，再讲一句。'],
+  gentle:['喂，慢慢来，不用急。','嗯，我在这儿。','今天累不累，先坐下来。','想说什么都可以，我不赶时间。',
+          '刚把这边收拾好，专门留了安静给你。','不用特意找话题，沉默也很好。','听你呼吸一下，我就知道今天好不好。','先不急着讲正事，缓一缓。',
+          '你那边要是冷，就把手拢起来。','我一直都在，慢慢说。'],
+  playful:['喂～猜猜我是谁？','（笑了一声）声音听起来不太精神哦。','说吧，今天又有什么要我猜的？','别急着挂，话还没说完呢～',
+           '先给你三秒，猜我为什么现在打来。','刚学了一句特别土的情话，要不要听？','你声音一顿，我就知道藏了事儿。','这次我先不讲，让你先问。',
+           '数到十你要是还不说，我就赖着不挂。','别装忙，我听见你笑了。']
 };
-function localCallLines(role){ return (CALL_LOCAL[(role&&role.voice)]||CALL_LOCAL.shy).slice(); }
+/* 视频专属：能看见她，才说的句子；语音通话不混进来 */
+const CALL_VIDEO_LOCAL = {
+  shy:['…你今天这样，我有点不敢看。','镜头别躲，我就看一会儿。','（小声）比我想的还好看。','你一出现，我话就少了。'],
+  cool:['别挡镜头。','看到了，气色还行。','往后靠一点，光更好。','就这样，别动，我看两眼。'],
+  sun:['哇，看见你啦！','你背后那个是什么，给我看看～','笑一下嘛，镜头都开了！','我截不了图，就多记一会儿。'],
+  tsun:['…谁让你开摄像头的。','哼，不是特意要看。','头发乱了，别说我提醒过。','再看一眼就挂，才不是舍不得。'],
+  gentle:['慢慢来，不用摆姿势。','看着你，我就安心了。','光有点暗，我这边陪你亮着。','就这样待着，不说话也行。'],
+  playful:['抓到你啦！','镜头往左一点，我要看全。','刚才那个表情我记下了哦～','别躲，这次可藏不住。']
+};
+const CALL_MOOD = ['刚忙完，声音还有点懒','外头起风了，屋里很静','手边有杯还热的东西','刚翻到我们之前聊的那几句',
+  '今天没什么大事，就是想听你说两句','灯调暗了一点，正好讲悄悄话','刚走了一段路，气息还没匀','把别的都放下了，这会儿只归你'];
+/* 本机记「最近用过的开场句」，按角色分档；每次避开最近两次，绝不原样重复 */
+function callRecentOpen(){ return load(LS.callopen, {}); }
+function callSaveOpen(rid, lines){
+  const m=callRecentOpen(), prev=m[rid]||[];
+  m[rid]=lines.concat(prev).filter((x,i,a)=>a.indexOf(x)===i).slice(0,12);
+  save(LS.callopen,m);
+}
+function callAvoidOpen(rid){ return (callRecentOpen()[rid]||[]).slice(0,6); }
+function localCallLines(role, video){
+  const v=(role&&role.voice)||'shy';
+  const pool=(CALL_LOCAL[v]||CALL_LOCAL.shy).concat(video?(CALL_VIDEO_LOCAL[v]||CALL_VIDEO_LOCAL.shy):[]);
+  const avoid=callAvoidOpen(role&&role.id);
+  let cand=pool.filter(x=>!avoid.includes(x));
+  if(cand.length<4) cand=pool.slice();
+  const out=[];
+  while(out.length<4 && cand.length){
+    const i=Math.floor(Math.random()*cand.length);
+    out.push(cand.splice(i,1)[0]);
+  }
+  return out;
+}
 async function callScript(role, video){
+  const mood=Math.random()<0.8?CALL_MOOD[Math.floor(Math.random()*CALL_MOOD.length)]:'';
+  const recent=callAvoidOpen(role&&role.id).slice(0,4);
+  const vary='\n【这次的具体情境】'+(video?'你们开着视频，能看见彼此。':'只是语音，看不见画面。')+
+    (mood?('接通时你的状态：'+mood+'。'):'')+
+    (recent.length?('\n【最近几次开场说过的话，这次一句都不要重复或近似】'+recent.join(' / ')):'')+
+    '\n【随机变化】本次编号 '+Math.random().toString(36).slice(2,8)+'，换一个切入角度、换一种开口方式，别套用固定模板。';
   if(state.api.key && state.opts.callApi!==false){
-    const extra='你正在和她'+(video?'视频':'语音')+'通话。请完全用这个角色的人设、说话风格、口癖和你们的关系，写一小段通话里你会依次说的话：输出 3~4 行，每行一句，用换行分隔，不要编号、不要旁白、不要解释任务、不要出现动作标记、不要提 AI。';
-    const hint='（写这次'+(video?'视频':'语音')+'通话里你会说的 3~4 句话，一行一句，换行分隔）';
+    const extra='你正在和「'+(role&&role.name||'她')+'」'+(video?'视频':'语音')+'通话，这是这次刚接通的开场。请完全用这个角色的人设、说话风格、口癖和你们的关系，写一小段你会依次说的话：输出 3~4 行，每行一句，用换行分隔，不要编号、不要旁白、不要解释任务、不要出现动作标记、不要提 AI。'+
+      (video?'视频里你能看见她，可以自然提到画面里的小细节，别写成图库说明。':'看不见画面，只靠声音和你们的近况开口，别描述她的样子。')+vary;
+    const hint='（写这次'+(video?'视频':'语音')+'通话接通时你会说的 3~4 句话，一行一句，换行分隔）';
     const out=await apiText(extra,hint,role,null,'call');
     if(out){
       const lines=String(out).replace(/\[\[[\s\S]*?\]\]/g,'').split(/\n+/)
         .map(x=>x.replace(/^\s*[-•*\d.、)]+\s*/,'').trim()).filter(Boolean).slice(0,5);
-      if(lines.length) return {lines:lines.map(x=>x.slice(0,80)), source:'AI 剧本'};
+      if(lines.length){ const ls=lines.map(x=>x.slice(0,80)); callSaveOpen(role&&role.id,ls); return {lines:ls, source:'AI 剧本'}; }
     }
   }
-  return {lines:localCallLines(role), source:'本地模拟'};
+  const ls=localCallLines(role, video);
+  callSaveOpen(role&&role.id, ls);
+  return {lines:ls, source:'本地模拟'};
 }
 async function answerCall(){
   if(!callNow || callNow.phase!=='incoming') return;
@@ -8606,38 +8658,58 @@ async function callSay(text, from){
     : '本地模拟 · 0 请求，也不计入句数额度';
 }
 /* 按住说话：独立录音，不碰聊天的 mediaView；松开走已有转写接口 */
+function callTalkReset(msg){
+  if(callNow){ callNow.talkHeld=false; callNow.talkStarting=false; }
+  const b=$('callTalkBtn');
+  if(b){ b.classList.remove('rec'); b.textContent='🎤 按住说话'; }
+  if(msg) $('callSrc').textContent=msg;
+}
 async function callTalkStart(){
-  if(!callNow || callNow.phase!=='active' || callNow.busy) return;
+  if(!callNow || callNow.phase!=='active') return;
+  if(callNow.busy){ $('callSrc').textContent='他这句还没说完，等一下再按住 · 不花请求'; return; }
+  if(callNow.talkHeld || callNow.talkStarting) return;
+  callNow.talkHeld=true; callNow.talkStarting=true;
   stopCallVoice();
+  // ★ 按下立刻给反馈，别让「按住没反应」看起来像按钮坏了
+  const b=$('callTalkBtn'); if(b){ b.classList.add('rec'); b.textContent='🔴 正在开麦克风…'; }
   const ok = location.protocol==='https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder || !ok){
-    $('callSrc').textContent='这里用不了麦克风；点 ⌨️ 打字说一句也行'; return;
+    callTalkReset('这里用不了麦克风；点 ⌨️ 打字说一句也行'); return;
   }
   const mode=asrMode();
   if(state.opts.voiceASR===false || mode==='off' || (mode==='api'&&!asrCfg().key)){
-    $('callSrc').textContent='没开语音转写，点 ⌨️ 打字说一句就行'; return;
+    callTalkReset('没开语音转写，点 ⌨️ 打字说一句就行 · 0 请求'); return;
   }
   try{
     const st=await navigator.mediaDevices.getUserMedia({audio:true});
-    if(!callNow || callNow.phase!=='active'){ st.getTracks().forEach(t=>t.stop()); return; }
+    // ★ 授权还没回来你就松手了：立刻收掉，既不假录也不留悬挂的麦克风
+    if(!callNow || callNow.phase!=='active' || !callNow.talkHeld){
+      st.getTracks().forEach(t=>t.stop()); callTalkReset(); return;
+    }
     const types=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'];
     const mt=types.find(t=>MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t));
     const rec=mt?new MediaRecorder(st,{mimeType:mt}):new MediaRecorder(st);
-    callNow.talkStream=st; callNow.talkRec=rec; callNow.talkChunks=[];
-    rec.ondataavailable=e=>{ if(e.data && e.data.size) callNow.talkChunks.push(e.data); };
+    callNow.talkStream=st; callNow.talkRec=rec; callNow.talkChunks=[]; callNow.talkStarting=false;
+    rec.ondataavailable=e=>{ if(e.data && e.data.size && callNow) callNow.talkChunks.push(e.data); };
     rec.onstop=()=>callTalkFinish();
     rec.start(); asrLiveStart();
-    $('callTalkBtn').classList.add('rec'); $('callTalkBtn').textContent='🔴 松开结束';
-  }catch(e){ $('callSrc').textContent='麦克风没授权，点 ⌨️ 打字说一句也行'; }
+    const b2=$('callTalkBtn');
+    if(b2){ b2.classList.add('rec'); b2.textContent='🔴 松开结束'; }
+    $('callSrc').textContent=mode==='browser'?'在听你说…松开就接话（浏览器听写 · 0 请求）':'在听你说…松开就接话（转写会多一次请求）';
+    if(!callNow.talkHeld){ try{ rec.stop(); }catch(e){} }   // 竞态：建立录音的瞬间已松手
+  }catch(e){ callTalkReset('麦克风没授权或不可用，点 ⌨️ 打字说一句也行 · 0 请求'); }
 }
 function callTalkStop(){
+  if(callNow){ callNow.talkHeld=false; callNow.talkStarting=false; }
   if(callNow && callNow.talkRec && callNow.talkRec.state==='recording'){ try{ callNow.talkRec.stop(); }catch(e){} }
+  else callTalkReset();   // 还没录上就松手：按钮立刻复原，不是死的
   asrLiveStop();
 }
 function stopTalk(){
   if(!callNow) return;
   if(callNow.talkStream){ try{ callNow.talkStream.getTracks().forEach(t=>t.stop()); }catch(e){} }
   callNow.talkStream=null; callNow.talkRec=null; callNow.talkChunks=[];
+  callNow.talkHeld=false; callNow.talkStarting=false;
   const b=$('callTalkBtn'); if(b){ b.classList.remove('rec'); b.textContent='🎤 按住说话'; }
 }
 async function callTalkFinish(){
@@ -8725,10 +8797,31 @@ async function callAutoStop(){
   else $('callSrc').textContent='这次没听清，点「🎙 说一句」重说，或 ⌨️ 打字';
 }
 (function bindCallTalk(){
-  const b=document.getElementById('callTalkBtn'); if(!b) return;
-  b.addEventListener('pointerdown',e=>{ e.preventDefault(); b.setPointerCapture(e.pointerId); callTalkStart(); });
-  b.addEventListener('pointerup',e=>{ e.preventDefault(); callTalkStop(); });
-  b.addEventListener('pointercancel',()=>callTalkStop());
+  const b=document.getElementById('callTalkBtn'); if(!b||b.dataset.bound) return;
+  b.dataset.bound='1';
+  let lastDown=0;
+  // ★ 手机 WebView 常常只发 touch、或按住时被系统手势抢走 pointercancel；
+  //   pointer / touch 双通道 + 点按兜底，任何一路到了都能按动，且不会重复开麦。
+  const down=e=>{
+    lastDown=Date.now();
+    if(e.cancelable) e.preventDefault();
+    try{ if(e.pointerId!==undefined && b.setPointerCapture) b.setPointerCapture(e.pointerId); }catch(_){}
+    callTalkStart();
+  };
+  const up=e=>{ if(e&&e.cancelable) e.preventDefault(); lastDown=Date.now(); callTalkStop(); };
+  b.addEventListener('pointerdown',down);
+  b.addEventListener('pointerup',up);
+  b.addEventListener('pointercancel',up);
+  b.addEventListener('touchstart',e=>{ if(Date.now()-lastDown>350) down(e); },{passive:false});
+  // ★ 松开必须无条件结束：短按也停，不能因为「刚按下不久」就挂住麦克风
+  b.addEventListener('touchend',up,{passive:false});
+  b.addEventListener('touchcancel',up,{passive:false});
+  b.addEventListener('click',e=>{
+    // 手势自己派生的 click 消费掉；完全没有任何按下事件时，点一下开始 / 再点一下结束
+    if(Date.now()-lastDown<900){ lastDown=0; return; }
+    e.preventDefault();
+    if(callNow && callNow.talkHeld) callTalkStop(); else callTalkStart();
+  });
 })();
 /* ---------- 来电：滑动接听 / 滑动挂断 ---------- */
 function bindCallSlide(){
@@ -9978,7 +10071,7 @@ function storyShowLog(){
   alert(txt.slice(0,3500)||'还没有日志');
 }
 
-const BUILD_TAG = 'v53 · 图标名字不截断';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
+const BUILD_TAG = 'v54 · 通话开场不重样与按住说话';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
 function freeCardKey(kind,id){ return kind+':'+id; }
 function freeAppList(){ return iconCfg().filter(i=>!(i.app==='weather'&&state.wx.hidden)); }
 function freeWdgList(){ return (state.widgets||[]).slice(0,3).filter(id=>WIDGETS.some(w=>w.id===id)); }
