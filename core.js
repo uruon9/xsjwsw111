@@ -1074,7 +1074,7 @@ function renderIcons(){
       ${iconFace(i)}
       ${i.app==='chat' && Object.values(state.unread||{}).reduce((a,b)=>a+b,0)>0
         ? `<div class="icon-badge">${Object.values(state.unread||{}).reduce((a,b)=>a+b,0)}</div>` : ''}
-      <div class="icon-name">${esc(i.name)}</div>
+      <div class="icon-name" title="${esc(i.name)}">${esc(i.name)}</div>
     </div>`).join('');
   $('deskDots').innerHTML = Array.from({length:n},(_,k)=>
     `<div class="desk-dot ${k===state.deskPage?'on':''}" onclick="setDeskPage(${k})"></div>`).join('');
@@ -9978,7 +9978,7 @@ function storyShowLog(){
   alert(txt.slice(0,3500)||'还没有日志');
 }
 
-const BUILD_TAG = 'v51 · 念完再落下一句';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
+const BUILD_TAG = 'v53 · 图标名字不截断';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
 function freeCardKey(kind,id){ return kind+':'+id; }
 function freeAppList(){ return iconCfg().filter(i=>!(i.app==='weather'&&state.wx.hidden)); }
 function freeWdgList(){ return (state.widgets||[]).slice(0,3).filter(id=>WIDGETS.some(w=>w.id===id)); }
@@ -10218,7 +10218,7 @@ function freeCardHTML(o, edit, idx, r, c, cw, rh){
     // ★ 应用卡去掉大卡外壳，直接复用分页那枚小圆角方块（iconFace），图案永不放大
     const cfg=freeAppList().find(i=>i.app===id); if(!cfg) return '';
     cls+=' fc-bare';
-    inner=iconFace(cfg)+`<div class="icon-name">${esc(cfg.name)}</div>`;
+    inner=iconFace(cfg)+`<div class="icon-name" title="${esc(cfg.name)}">${esc(cfg.name)}</div>`;
     if(state.unread&&cfg.app==='chat'){
       const n=Object.values(state.unread).reduce((a,b)=>a+b,0);
       if(n) inner+=`<div class="icon-badge">${n}</div>`;
