@@ -751,6 +751,7 @@ const LS = {
   calls:'macaron_calls', callinlog:'macaron_call_in_log', callopen:'macaron_call_open_recent', hisdiary:'macaron_his_diary', games:'macaron_games', desklayout:'macaron_desk_layout',
   playlists:'macaron_playlists', freepage:'macaron_free_page', theme:'macaron_theme',
   phonetab:'macaron_phone_tab',
+  style:'macaron_style', variant:'macaron_variant',
   me:'macaron_me', wxtab:'macaron_wx_tab', cllogin:'macaron_cl_login',
   traces:'macaron_browser_traces', browsertab:'macaron_browser_tab',
   browsercart:'macaron_browser_cart',
@@ -857,6 +858,7 @@ const state = {
   playlists: load(LS.playlists,[]),          // ★ 歌单分组 / m3u 清单（只存歌名文本）
   freePage: Math.max(0,parseInt(load(LS.freepage,0),10)||0), // ★ 自由栅格当前页
   theme: load(LS.theme,''),                  // ★ 精致主题 id，'' = 原味马卡龙
+  style: load(LS.style,''), variant: load(LS.variant,''),  // ★ v70：风格框架 + 该风格下配色变体
   games: Object.assign({best:0, board:null, score:0, gobang:null, dice:{me:0,him:0},
     tab:'2048', gobangApi:false, recordApi:false, mine:null, grow:null, growApi:false}, load(LS.games,{})), // ★ 小游戏进度与开关（旧 dice 字段保留兼容）
   phoneTab: load(LS.phonetab,'recents'),   // ★ 电话 App 当前 tab（最近通话 / 联系人 / 拨号盘）
@@ -901,7 +903,7 @@ const state = {
   worldEdit: null, momentPhoto: -1, momentImg: null, chatPanel: false,
   deskPage: parseInt(load('macaron_desk_page','0'),10)||0
 };
-/* v55：v43 曾把「浏览器识别」当默认推荐，国内多数浏览器连不上厂商服务。
+/* v55：v43 曾把「浏览器识别」当默认推荐，但不少浏览器没实现这个接口或没接语音服务。
    只纠正「从没主动动过这个下拉」的旧存档；用户自己选过的（含选回 browser）一律不动。 */
 (function fixAsrDefaultOnce(){
   if(!state.opts.asrModeTouched && state.opts.asrMode==='browser'){
@@ -1198,7 +1200,7 @@ function iconFace(cfg, extra){
   const bg=u ? `url('${esc(u)}') center/cover no-repeat` : cfg.bg;
   // ★ 主题风格包的图标形状：只在用户没为这一格单独调过圆角时生效（自定义优先）
   const own=(state.iconCfg||{})[cfg.app];
-  const rr=(curTheme()&&!(own&&own.radius)) ? 'var(--icon-r)' : r+'px';
+  const rr=((curTheme()||curStyle())&&!(own&&own.radius)) ? 'var(--icon-r)' : r+'px';
   return `<div class="app-icon${u?' hasimg':''}" ${extra||''} style="background:${bg};border-radius:${rr}">${u?'':esc(cfg.emoji)}</div>`;
 }
 function setIconImgStatus(msg, warn){
@@ -1622,10 +1624,12 @@ function applyTheme(){
   applyWallImage(); applyChatBackground();
   renderThemeCfg();
   renderIcons(); renderDock();          // 图标底色/emoji/描边、dock 圆角跟着风格包走
+  applyStyle();                        // ★ v70：dataset 风格框架 + 配色变体（在旧主题之上统一收口）
 }
 function setTheme(id){
   state.theme=(id&&(typeof THEMES!=='undefined')&&THEMES.some(x=>x.id===id))?id:'';
   save(LS.theme,state.theme);
+  if(state.style){ state.style=''; state.variant=''; save(LS.style,''); save(LS.variant,''); } // ★ v70 不叠加
   applyTheme(); renderSwatches();
   setSaveStatus(state.theme?'已换成「'+curTheme().name+'」✦':'已回到原味马卡龙 ✦');
 }
@@ -2320,7 +2324,7 @@ async function flushPending(){
   if(reply) fromApi=true; else reply=localReply(combined, role);
   const parsed=fromApi?parseApiActions(reply):{text:reply,actions:[]};
   let clean=parsed.text||reply;
-  if(herQ && !fromApi) clean = localQuoteLead(role, herQ) + clean;
+  if(herQ && !fromApi) clean = localQuoteReply(role, herQ, clean);
   markReadOnReply(p.rid);
   await deliverRoleReply(p.rid, clean, herQ);
   autoRoleActions(p.rid, combined, fromApi, parsed.actions);
@@ -2761,6 +2765,7 @@ function subBrowserCart(site,i){
   setBrowserStatus('已从模拟购物车减掉一份');
 }
 function checkoutBrowserCart(site){
+  ensureTraces();                 // ★ v70 加固：全新存档没打开过「他的手机」时也能结算
   const picked=cartItems(site);
   if(!picked.length){ setBrowserStatus('模拟购物车是空的，先点商品加几件'); return; }
   const total=cartTotal(site);   // ★ 必须在清空购物车之前算
@@ -3605,32 +3610,55 @@ function pushMsg(who, text){ chatsFor(state.cur).push({who,text,t:Date.now()}); 
    引用条挂在他第一条回复气泡上，点一下跳回原句；
    本机档与 API 档都有内容呼应，0 额外请求、不动稳定前缀。
    ============================================================ */
+/* 只从「他现在真能看见的历史」里挑，且必须与本轮话题接得上；接不上就干脆不引 */
+function quoteTopicScore(text, topic){
+  const norm=x=>String(x||'').toLowerCase().replace(/[\s\p{P}\p{S}]/gu,'');
+  const a=norm(text), b=norm(topic);
+  if(a.length<2||b.length<2) return 0;
+  const grams=x=>{const set=new Set();for(let i=0;i<x.length-1;i++)set.add(x.slice(i,i+2));return set;};
+  const ga=grams(a), gb=grams(b); let hit=0;
+  ga.forEach(g=>{if(gb.has(g))hit++;});
+  // 中文 2-gram 交集占比；再给"明确同词"一点加权
+  let sc=hit/Math.max(3,Math.min(ga.size,gb.size));
+  if(hit>=2) sc+=0.12;
+  return sc;
+}
 function decideHerQuote(roleId, userText){
   const arr=chatsFor(roleId)||[];
-  if(arr.length<6) return null;
-  // 冷却 + 渐进概率：刚引过就绝不连着引；隔得越久越容易自然提一次，但不会每轮挂
+  if(arr.length<8) return null;
+  // 冷却：约五轮内不重复，不像每轮挂牌子
   let last=-1;
   for(let i=arr.length-1;i>=0;i--){ if(arr[i].who==='role'&&arr[i].q&&arr[i].q.who==='me'){ last=i; break; } }
   const gap = last<0 ? arr.length : arr.length-1-last;
-  if(gap<10) return null;                     // 约五轮内不重复，不像每轮挂牌子
-  const rate = last<0 ? 0.5 : Math.min(0.7, 0.12+gap*0.022);
-  if(Math.random() > rate) return null;
+  if(gap<10) return null;
+  if(Math.random() > (last<0?0.32:Math.min(0.28,0.06+gap*0.008))) return null;
+  // 本轮话题只取「她刚说的这句」＋最近他回的话（他不进候选池，不会自匹配）
+  // ★ 不能把候选句本身混进话题，否则每句都跟"自己"高度相关，等于又变回随机乱引
+  const recent=arr.slice(-Math.max(8,Math.min(ctxN(),40)));
+  const topic=(String(userText||'')+' '+recent.filter(m=>m.who==='role').slice(-2)
+    .map(m=>msgDigestBody(m)||'').join(' ')).slice(0,400);
+  const visible=recent.slice(0,-1);
   const used=new Set(arr.filter(m=>m.q&&m.q.who==='me').map(m=>m.q.t));
-  const cands=arr.slice(0,-2).filter(m=>m.who==='me'&&!m.revoked&&(!m.type||m.type==='text')
-    &&m.text&&String(m.text).trim().length>=5&&String(m.text).trim().length<=42
-    &&!/^\[/.test(String(m.text))&&!/^(在吗|在不在|嗯+|好+|哈哈+|早|晚安|收到|好的|好吧)+$/.test(String(m.text).trim())
-    &&(!userText||String(m.text).trim()!==String(userText).trim()));
+  const cands=visible.filter(m=>m.who==='me'&&!m.revoked&&(!m.type||m.type==='text')
+    &&m.text&&String(m.text).trim().length>=6&&String(m.text).trim().length<=42
+    &&!/^\[/.test(String(m.text))
+    &&!/^(在吗|在不在|嗯+|好+|哈哈+|早|晚安|收到|好的|好吧|随便说点什么)/.test(String(m.text).trim())
+    &&String(m.text).trim()!==String(userText||'').trim()
+    &&!used.has(m.t));
   if(!cands.length) return null;
-  const pool=(cands.filter(m=>!used.has(m.t)).length?cands.filter(m=>!used.has(m.t)):cands)
-    .slice(-24);   // 只从最近还在上下文窗口里的话里挑
-  const m=pick(pool); if(!m) return null;
-  return {who:'me', t:m.t||0, d:String(m.text).trim().slice(0,60), name:'我'};
+  // ★ 关键：不是随机抽一句，而是按"这句和现在聊的事接不接得上"打分；接不上就这一轮不引
+  let best=null, bestScore=0;
+  cands.forEach(m=>{ const sc=quoteTopicScore(m.text,topic); if(sc>bestScore){bestScore=sc;best=m;} });
+  if(!best || bestScore<0.14) return null;
+  return {who:'me', t:best.t||0, d:String(best.text).trim().slice(0,60), name:'我',
+          why:String(userText||'').trim().slice(0,60)};
 }
 /* API 档：只进本轮补充段，稳定前缀逐字不变 */
 function herQuoteHint(q){
   if(!q) return '';
-  return '【这一轮你会引用她以前说的一句话】她说过「'+q.d+'」。你这次的回复会带着这句的引用条发出去，'
-    +'请像真人那样自然接住它——因为刚翻到、忽然想起、或顺着现在聊到的事提起来都可以；'
+  return '【这一轮你会引用她以前说的一句话】她刚说的是「'+(q.why||'')+'」，你想起她以前说过「'+q.d+'」，'
+    +'这次的回复会带着这句的引用条发出去。请像真人那样把两件事自然接上——因为刚聊到、忽然想起、顺手翻到都行；'
+    +'要是实在接不上，就只顺着她刚说的回，别硬扯旧话。'
     +'别把整句原样背一遍，别解释"我引用了你这句话"，别写"你之前说过"，别念格式，别生硬。';
 }
 /* 本机档：按他的说话风格，拿那句话的具体内容起个头，再接原本的回复 */
@@ -3642,6 +3670,24 @@ const LOCAL_QUOTE_LEAD={
   gentle:['刚看到「%s」，心里软了一下。','「%s」这句，我一直记着。'],
   playful:['哟，「%s」——被我翻到了吧。','抓到一句：「%s」。']
 };
+/* 本机档：呼应句必须自洽——想起旧话 → 回到她刚说的这句，不再拼一条无关的兜底回复 */
+const LOCAL_QUOTE_BRIDGE={
+  shy:['…你刚说的这句，我也在听。','所以现在这句，我记着。'],
+  cool:['你刚说的，听到了。','现在这句，说吧。'],
+  sun:['你刚说的这个我也想知道～','好啦，现在这句呢，我在听～'],
+  tsun:['…哼，你刚说的我可听着呢。','行了，现在这句说吧。'],
+  gentle:['你刚说的，慢慢讲，我在。','现在这句，我听着。'],
+  playful:['哟，那现在这句呢？','好啦，刚说的那句我听着呢～']
+};
+function localQuoteBridge(role){
+  const v=voiceOf(role), pool=LOCAL_QUOTE_BRIDGE[v.id]||LOCAL_QUOTE_BRIDGE.gentle;
+  return pick(pool);
+}
+function localQuoteReply(role, q, clean){
+  // 兜底回复若已经在聊同一件事（词面有交集），才接在后面；否则用自洽的桥
+  const sc=quoteTopicScore(clean, q.d+' '+(q.why||''));
+  return localQuoteLead(role,q) + (sc>=0.14 ? String(clean) : localQuoteBridge(role));
+}
 function localQuoteLead(role, q){
   if(!q) return '';
   const v=voiceOf(role), pool=LOCAL_QUOTE_LEAD[v.id]||LOCAL_QUOTE_LEAD.gentle;
@@ -3651,7 +3697,8 @@ function quoteHint(){
   return '如果她连续发了几条，请当成一段话整体回应，不要逐条重复回；如果某条带「[引用…]」前缀，表示那句旧话被提起来了（她引用你、或你引用她都算），自然接住就好，别把引用格式念出来；「[表情包：名字]」表示她发了个表情，请按名字的意思自然接话，别念格式；「[分享 来源：域名]」是她分享的一条链接和她写的一句感想，你只能看到来源、域名、那句和链接本身，读不到帖子正文，请按人设自然接住那句，别声称读过全文、别念格式。';
 }
 function msgDigest(m){
-  const pre = m.q ? '[引用 '+m.q.name+'：「'+(m.q.d||'').slice(0,40)+'」] ' : '';
+  // 他引用她的条不再回灌进历史，否则模型会把「每轮都挂引用」当范文照抄
+  const pre = (m.q && m.q.who!=='me') ? '[引用 '+m.q.name+'：「'+(m.q.d||'').slice(0,40)+'」] ' : '';
   return pre + msgDigestBody(m);
 }
 function msgDigestBody(m){
@@ -3712,7 +3759,7 @@ function askRole(userText, visionKey, tagHint, giftName, excludeMsgs, apiText){
     else reply = visionKey ? (taggedPhotoReply(role, visionKey) || photoReply(role)) : localReply(userText, role);
     const parsed = fromApi ? parseApiActions(reply) : {text:reply, actions:[]};
     let clean = parsed.text || reply;
-    if(herQ && !fromApi && !giftName && !visionKey) clean = localQuoteLead(role, herQ) + clean;
+    if(herQ && !fromApi && !giftName && !visionKey) clean = localQuoteReply(role, herQ, clean);
     removeTyping();
     markReadOnReply(roleId);
     await deliverRoleReply(roleId, clean, herQ);
@@ -4157,6 +4204,7 @@ function renderPhotos(){
       </select></div>`).join('');
   $('photoGrid').innerHTML = built + mine + (tab!=='me'&&!mine
     ? '<div class="ph-empty" style="grid-column:1/-1">这本还空着 · 切到这本再「＋ 上传」，或用别的图下面「放进哪本相册」移过来</div>' : '');
+  try{ renderStyleWidgets(); }catch(e){}   // ★ v71：上传/删图/改归属后，桌面照片格跟着换，回桌面即见
 }
 function openPhoto(i){
   const p = PHOTOS[i];
@@ -5956,7 +6004,7 @@ function renderSettings(){
   renderApiPresets();
   $('rfTheme').innerHTML = PORTRAIT_THEMES.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
   $('rfVoice').innerHTML = VOICE_PRESETS.map(v=>`<option value="${v.id}">${v.name}</option>`).join('');
-  renderSwatches(); renderThemeCfg(); renderRoleList(); renderDots(); renderThemePreview(); renderVoiceDesc(); updateImageCard();
+  renderSwatches(); renderThemeCfg(); renderStyleCfg(); renderRoleList(); renderDots(); renderThemePreview(); renderVoiceDesc(); updateImageCard();
   renderWorldList(); renderWorldOptions(); renderOpts(); renderTtsRoles(); renderIconPresetUI(); renderIconCfg(); renderWdgCfg(); renderCustomTags();
   $('wxRestoreBtn').style.display = state.wx.hidden ? 'inline-block' : 'none';
   applySetTab();
@@ -5974,6 +6022,7 @@ function setWall(id){
     imgDel('wallpaper').catch(()=>{}); setImgStatus('已恢复渐变壁纸');
   }
   applyWall(); renderSwatches(); updateImageCard();
+  if(state.style) applyStyle();       // ★ v70：色卡重绘后把风格配色与贴纸收回来
 }
 function updateNameWho(){
   const el=$('setNameWho'); if(!el) return;
@@ -6243,7 +6292,8 @@ async function exportSave(){
       [LS.tarotlog]:state.tarotLog,
       [LS.calls]:state.calls, [LS.hisdiary]:state.hisDiary, [LS.games]:state.games,
       [LS.desklayout]:state.deskLayout, [LS.playlists]:state.playlists, [LS.freepage]:state.freePage,
-      [LS.theme]:state.theme, [LS.me]:state.me, [LS.wxtab]:state.wxTab, [LS.phonetab]:state.phoneTab,
+      [LS.theme]:state.theme, [LS.style]:state.style, [LS.variant]:state.variant,
+      [LS.me]:state.me, [LS.wxtab]:state.wxTab, [LS.phonetab]:state.phoneTab,
       [LS.cllogin]:load(LS.cllogin,false),
       [LS.traces]:state.traces, [LS.browsertab]:state.browserTab, [LS.tracelinks]:state.traceLinks,
       [LS.tracerecent]:state.traceRecentBy, [LS.hptab]:state.hpTab,
@@ -8061,7 +8111,7 @@ function updateAsrUi(){
   if(h) h.innerHTML = m==='api'
     ? '当前：<b>兼容 API</b>。下面三栏就是给这一档用的：模型名 + 地址/Key（留空复用聊天 API）。会额外一次转写请求。'
     : m==='browser'
-      ? '当前：<b>浏览器识别</b>。免费、0 请求，但国内多数浏览器连不上它自己的厂商服务，说再大声也可能没字。没吐字就用<b>手机输入法键盘上的麦克风</b>，说完直接进输入框，一样 0 请求。'
+      ? '当前：<b>浏览器识别</b>。免费、0 请求，网页不指定服务商；能不能用只看你这台浏览器有没有实现听写接口、有没有接语音服务，跟浏览器是哪家的无关。没吐字就用<b>手机输入法键盘上的麦克风</b>，说完直接进输入框，一样 0 请求。'
       : '当前：<b>关</b>（推荐）。想让他听到你说什么，用<b>手机输入法键盘上的麦克风</b>说话，文字直接进输入框，中文稳、0 请求、0 Key；按住说话仍可录音，原音可播。';
 }
 function asrSupported(){ return !!(window.SpeechRecognition||window.webkitSpeechRecognition); }
@@ -10919,7 +10969,7 @@ function storyShowLog(){
   alert(txt.slice(0,3500)||'还没有日志');
 }
 
-const BUILD_TAG = 'v68 · 他也会引用你说过的话';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
+const BUILD_TAG = 'v71 · 照片格接相册';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
 function freeCardKey(kind,id){ return kind+':'+id; }
 function freeAppList(){ return iconCfg().filter(i=>!(i.app==='weather'&&state.wx.hidden)); }
 function freeWdgList(){ return (state.widgets||[]).slice(0,3).filter(id=>WIDGETS.some(w=>w.id===id)); }
@@ -11270,9 +11320,11 @@ function exitFreeEdit(){
 /* ---------- 胶囊 dock ---------- */
 function renderDock(){
   const box=$('deskDock'); if(!box) return;
-  if(!freeOn()){ box.innerHTML=''; return; }
+  const sty=curStyle();
+  if(!freeOn() && !sty){ box.innerHTML=''; return; }
   const L=freeLayout(), apps=freeAppList();
-  box.innerHTML=L.dock.map(a=>{
+  const dock = freeOn() ? L.dock : STYLE_DOCK_APPS;
+  box.innerHTML=dock.map(a=>{
     const c=apps.find(i=>i.app===a); if(!c) return '';
     const u=iconImgUrl(a);
     const badge=(a==='chat'&&Object.values(state.unread||{}).reduce((x,y)=>x+y,0)>0)
@@ -12386,6 +12438,225 @@ function renderSurvey(){
       </div>
     </div>`;}).join('') : `<div class="hint" style="text-align:center;padding:16px">${svTabCur==='toHim'?'还没出过问卷，上面挑个分类点「📝 生成问卷」就好 💌':'他还没问过我，上面点「🎤 让他问我」就行 🎤'}</div>`;
   const st=$('svStatus'); if(st&&!st.textContent) st.textContent='默认本机模拟 · 0 请求；想让他真答/真出题，去设置开「他真的答 / 真的出题」';
+}
+
+
+/* ============================================================
+   v70 · 风格框架 + 配色套系
+   dataset.style 管版式/材质/组件/贴纸/Dock/内页；dataset.variant 管配色
+   纯本机、0 请求、不引外链图；自定义壁纸与换图功能照旧优先
+   ============================================================ */
+const STYLE_PACKS = [
+  {id:'collage', name:'轻亚拼贴', full:'轻亚拼贴 · 单色手账', e:'✂️',
+   desc:'波点网格 · 拍立得 · 猫耳与翅膀',
+   variants:[{id:'silver',name:'银灰白波点',pv:['#EEF0F1','#DFE3E6']},
+             {id:'inkdot',name:'黑底白点',pv:['#26282C','#34373C']},
+             {id:'milkpink',name:'奶白灰粉',pv:['#F8F3F1','#F0E1E2']}]},
+  {id:'film', name:'Ins 奶油胶片', full:'Ins 奶油胶片极简', e:'🎞️',
+   desc:'胶片齿孔 · 日期印章 · 大留白',
+   variants:[{id:'cream',name:'奶油白',pv:['#FBF7EF','#F4EBDC']},
+             {id:'oat',name:'燕麦棕',pv:['#EFE7DA','#E1D3C0']},
+             {id:'graypink',name:'灰粉',pv:['#F7F0F0','#EDE0E1']}]},
+  {id:'glass', name:'清透毛玻璃', full:'清透毛玻璃 · 蓝白水光', e:'🫧',
+   desc:'水光渐变 · 高模糊玻璃 · 进度条',
+   variants:[{id:'salt',name:'海盐蓝',pv:['#DCEEF8','#CDE5F5']},
+             {id:'mint',name:'薄荷绿',pv:['#DCF4EC','#CDEEE1']},
+             {id:'dusk',name:'暮光紫',pv:['#E5E1F6','#DBD5F1']}]},
+  {id:'y2k', name:'千禧甜酷', full:'千禧甜酷贴纸 Y2K', e:'💗',
+   desc:'胶带角标 · 星星贴纸 · 白底黑边',
+   variants:[{id:'blackpink',name:'黑粉甜酷',pv:['#F0D8E5','#43304A']},
+             {id:'angel',name:'灰白天使',pv:['#EFF1F4','#DDE3EA']},
+             {id:'violet',name:'紫白千禧',pv:['#EBE2F7','#DCCDEF']}]},
+  {id:'press', name:'复古报刊', full:'复古报刊 · 黑白漫画', e:'📰',
+   desc:'纸纹网点 · 粗黑线框 · 剪报黑胶',
+   variants:[{id:'news',name:'黑白剪报',pv:['#F2F0EA','#E5E2D9']},
+             {id:'manga',name:'灰调漫画',pv:['#EAEAEA','#D4D4D4']},
+             {id:'sepia',name:'复古棕',pv:['#EEE4D3','#DBC8AB']}]}
+];
+const STYLE_DOCK_APPS = ['chat','photos','music','settings'];
+/* 贴纸层：每个风格一套，纯符号/短句/emoji，不照搬任何具体图 */
+const STYLE_STICKERS = {
+  collage:[
+    {t:'🪽',x:'9%',y:'10%',r:-18,fs:17,op:.45},{t:'🎵',x:'84%',y:'12%',r:14,fs:16,op:.5},
+    {t:'✧',x:'70%',y:'6%',fs:18,op:.6},{t:'🎀',x:'6%',y:'42%',r:-12,fs:16,op:.5},
+    {t:'stay soft',x:'64%',y:'34%',r:-6,fs:10,op:.5},{t:'small days',x:'8%',y:'68%',r:5,fs:9,op:.45},
+    {t:'｜｜｜｜｜｜',x:'74%',y:'62%',r:-8,fs:14,op:.35,cls:'barcode'},
+    {t:'♡ for you',x:'36%',y:'86%',r:-4,fs:10,op:.5},{t:'✦',x:'90%',y:'84%',fs:14,op:.5},
+    {t:'( ´ ▽ ` )ﾉ',x:'20%',y:'24%',r:7,fs:9,op:.4}
+  ],
+  film:[
+    {t:'{DATE}',x:'7%',y:'8%',r:-2,fs:10,op:.5},
+    {t:'once we dreamt',x:'62%',y:'18%',r:-3,fs:11,op:.45},
+    {t:'✧',x:'88%',y:'44%',fs:15,op:.4},
+    {t:'no. 01',x:'8%',y:'58%',r:-4,fs:10,op:.45},
+    {t:'a quiet afternoon',x:'54%',y:'78%',r:2,fs:10,op:.4},
+    {t:'{TIME}',x:'80%',y:'88%',r:-3,fs:12,op:.42}
+  ],
+  glass:[
+    {t:'✦',x:'12%',y:'12%',fs:16,op:.5},{t:'✧',x:'84%',y:'20%',fs:13,op:.45},
+    {t:'memory.sync',x:'6%',y:'52%',r:-3,fs:9,op:.38},
+    {t:'atmosphere',x:'66%',y:'66%',r:2,fs:9,op:.38},
+    {t:'✦',x:'46%',y:'86%',fs:14,op:.4},
+    {t:'～ ～ ～',x:'70%',y:'40%',r:-6,fs:15,op:.3}
+  ],
+  y2k:[
+    {t:'★',x:'8%',y:'9%',r:-14,fs:20,op:.6},{t:'♡',x:'86%',y:'12%',r:12,fs:18,op:.6},
+    {t:'🎀',x:'68%',y:'28%',r:-8,fs:16,op:.55},{t:'✦',x:'18%',y:'38%',fs:16,op:.5},
+    {t:'LOVE 022.2',x:'6%',y:'64%',r:-5,fs:11,op:.55},
+    {t:'｜｜｜｜｜｜',x:'70%',y:'70%',r:8,fs:16,op:.4,cls:'barcode'},
+    {t:'☆ when I gave the word ♪',x:'24%',y:'86%',r:-3,fs:9,op:.5},
+    {t:'★',x:'92%',y:'50%',r:16,fs:14,op:.5}
+  ],
+  press:[
+    {t:'NO. 01',x:'7%',y:'8%',r:-2,fs:12,op:.6},
+    {t:'THE DAILY',x:'58%',y:'12%',r:0,fs:11,op:.5},
+    {t:'★ ★ ★',x:'8%',y:'44%',r:-4,fs:14,op:.45},
+    {t:'｜｜｜｜｜｜｜',x:'64%',y:'62%',r:0,fs:15,op:.45,cls:'barcode'},
+    {t:'CUT & KEEP',x:'10%',y:'80%',r:-3,fs:10,op:.5},
+    {t:'vol. 26',x:'78%',y:'86%',r:3,fs:10,op:.45}
+  ]
+};
+function stylePack(){ return STYLE_PACKS.find(p=>p.id===state.style)||null; }
+function curStyle(){ return stylePack(); }
+function styleVariant(){
+  const p=stylePack(); if(!p) return null;
+  return p.variants.find(v=>v.id===state.variant)||p.variants[0];
+}
+function styleFlash(){
+  const h=document.documentElement;
+  h.classList.remove('styleSwitching'); void h.offsetWidth;
+  h.classList.add('styleSwitching');
+  setTimeout(()=>h.classList.remove('styleSwitching'),190);
+}
+function setStyle(id){
+  const p=STYLE_PACKS.find(x=>x.id===id);
+  state.style = p?p.id:'';
+  state.variant = p ? (p.variants.find(v=>v.id===state.variant)?state.variant:p.variants[0].id) : '';
+  save(LS.style,state.style); save(LS.variant,state.variant);
+  if(p && state.theme){ state.theme=''; save(LS.theme,''); }  // 旧风格包不再叠上来
+  styleFlash();
+  applyTheme();              // 内部统一调 applyStyle
+  setSaveStatus(p?('已换成「'+p.full+' · '+styleVariant().name+'」✦'):'已回到初版清爽 ✦');
+}
+function setVariant(id){
+  const p=stylePack(); if(!p||!p.variants.some(v=>v.id===id)) return;
+  state.variant=id; save(LS.variant,id);
+  styleFlash(); applyStyle();
+  setSaveStatus('已换成「'+p.name+' · '+styleVariant().name+'」✦');
+}
+/* 贴纸装饰层：清空原味 CSS 装饰，换成该风格的纹理 + 贴纸 */
+function renderStyleDeco(){
+  const box=$('styleDeco'); if(!box) return;
+  const p=stylePack();
+  if(!p){ box.innerHTML=''; return; }
+  // 原味拱形/波点装饰不要和风格贴纸叠在一起（自定义壁纸由 applyWallImage 优先）
+  const wp=$('wallpaper'); if(wp) wp.innerHTML='';
+  const lk=$('lockDeco'); if(lk) lk.innerHTML='';
+  const d=new Date(), WD=['SUN','MON','TUE','WED','THU','FRI','SAT'], MO=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const dyn={'{DATE}':WD[d.getDay()]+', '+MO[d.getMonth()]+' '+d.getDate(),
+             '{TIME}':String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+  const st=(STYLE_STICKERS[p.id]||[]).map(o=>{
+    const txt=dyn[o.t]||o.t;   // ★ v71：胶片风格的日期印章跟当天走，不写死假日期
+    return `<span class="st ${o.cls||''}" style="--x:${o.x};--y:${o.y};--r:${o.r||0}deg;--fs:${o.fs||12}px;--op:${o.op||.5}">${esc(txt)}</span>`;
+  }).join('');
+  box.innerHTML=`<div class="sd-tex"></div>${st}`;
+}
+/* ★ v71：桌面「照片格」取图。真实相册图优先（排除「仅本次可见」），
+   不足 4 张用内置 CSS 画面 + emoji 补位，不再出现四个纯色空框。纯本机、0 请求。 */
+function stylePhotoCells(n){
+  const real=localPhotoKeys().filter(k=>state.images[k]&&!state.onceOnly[k])
+    .slice(0,n).map(k=>({u:state.images[k],e:'',cap:''}));
+  const cells=real.slice();
+  for(let i=0;cells.length<n;i++){
+    const p=PHOTOS[(i+(new Date().getDate()))%PHOTOS.length];
+    cells.push({u:'',g:p.g,e:p.emoji,cap:p.cap.slice(0,4)});
+  }
+  return cells.slice(0,n).map((c,i)=>{
+    const bg=c.u?`url('${esc(c.u)}') center/cover no-repeat`:`${c.g}`;
+    return `<div class="sp-cell${c.u?' hasimg':''}" style="background:${bg}">
+      <span class="sp-cell-e">${esc(c.e)}</span><span class="sp-cell-n">${esc(c.cap||'')}</span></div>`;
+  }).join('');
+}
+/* 风格专属桌面小组件：每个风格 3 个，类型互不重复；数据均取自现有 App */
+function styleWidgetHTML(){
+  const p=stylePack(); if(!p) return [];
+  const d=new Date(), day=d.getDate(), hr=d.getHours();
+  const WD=['SUN','MON','TUE','WED','THU','FRI','SAT'], MO=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const pct=Math.round((d-new Date(d.getFullYear(),0,1))/86400000/365*100);
+  const safe=(f,fb)=>{ try{ const v=f(); return v==null||v===''?fb:v; }catch(e){ return fb; } };
+  const song=safe(()=>curSong().title,'还没放歌');
+  const tog=safe(()=>{const n=togetherDays();return n!=null?'第 '+n+' 天':'去设置填日子';},'去设置填日子');
+  const ann=safe(()=>{const a=nextAnniv();return a?a.name+' 还有 '+a.days+' 天':'下一个特别的日子';},'下一个特别的日子');
+  const memo=safe(()=>{const m=(state.memories||[])[0];return m?m.text.slice(0,20):'写点什么留着';},'写点什么留着');
+  const diary=safe(()=>state.diary[dateKey(d)]||'今天还没写','今天还没写');
+  const r=curRole(), av=(r&&r.avatar)||'🌙';
+  const W=(app,cls,inner)=>`<div class="${cls}" onclick="openApp('${app}')">${inner}</div>`;
+  if(p.id==='collage') return [
+    W('settings','sw sw-cap',`<small>♡ TOGETHER</small><b>${esc(tog)}</b>`),
+    W('photos','sw sw-pola',`<div class="pl"></div><div><small>PhOtOs ☆</small><b style="font-size:11px">今天想见的人</b><span class="sw-tag">${esc(memo)}</span></div>`),
+    W('calendar','sw sw-ticket',`<small>${MO[d.getMonth()]} ${day} · ${WD[d.getDay()]}</small><b style="font-size:12px">${esc(ann)}</b>`)
+  ];
+  if(p.id==='film') return [
+    W('calendar','sw sw-date',`<small>${WD[d.getDay()]} · ${MO[d.getMonth()]}</small><b>${day}</b><span class="sw-tag">${String(hr).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span>`),
+    W('photos','sw sw-film',`${stylePhotoCells(4)}<span class="sp-stamp">no. 0${(day%9)+1}</span>`),
+    W('notes','sw sw-note',`<small>✎ 手写便签</small><b style="font-size:12px">${esc(diary)}</b>`)
+  ];
+  if(p.id==='glass') return [
+    W('calendar','sw sw-prog',`<small>THIS YEAR · ${pct}%</small><b style="font-size:12px">${esc(ann)}</b><div class="bar"><i style="--p:${Math.max(6,pct)}%"></i></div>`),
+    W('photos','sw sw-wall',`${stylePhotoCells(4)}`),
+    W('music','sw sw-music',`<div class="disc"></div><div><small>♪ NOW PLAYING</small><b style="font-size:12px">${esc(song)}</b></div>`)
+  ];
+  if(p.id==='y2k') return [
+    W('music','sw sw-mood',`<small>★ MOOD / LYRIC</small><b>${esc(song)}</b>`),
+    W('calendar','sw sw-count',`<small>COUNTDOWN</small><b>${esc(ann)}</b>`),
+    W('settings','sw sw-ava',`<div class="cir"></div><div><small>${esc((r&&r.name)||'他')} · online</small><b style="font-size:12px">${esc(tog)}</b></div>`)
+  ];
+  return [ // press
+    W('music','sw sw-vinyl',`<div class="rec"></div><div><small>♬ SIDE A · 33⅓</small><b style="font-size:12px">${esc(song)}</b></div>`),
+    W('calendar','sw sw-head',`<small>THE DAILY · ${MO[d.getMonth()]} ${day}</small><b>${esc(WD[d.getDay()])}</b><span class="sw-tag">｜｜｜｜｜｜ ${esc(ann)}</span>`),
+    W('notes','sw sw-clip',`<small>剪报 · CUT & KEEP</small><b style="font-size:12px">${esc(memo)}</b>`)
+  ];
+}
+function renderStyleWidgets(){
+  const box=$('styleWdg'); if(!box) return;
+  box.innerHTML=styleWidgetHTML().join('');
+}
+/* 设置里的「先风格、再变体」选择器，带小预览，点击即切即存 */
+function renderStyleCfg(){
+  const box=$('stylePicker'); if(!box||typeof STYLE_PACKS==='undefined') return;
+  const p=stylePack(), v=styleVariant();
+  const icoRadius={collage:'5px',film:'5px',glass:'7px',y2k:'4px',press:'2px'};
+  const thumb=(pv,e,rad)=>`<div class="sp-thumb" style="background:linear-gradient(160deg,${pv[0]},${pv[1]})">
+      <span class="sp-e">${e}</span><span class="sp-ico" style="border-radius:${rad};"></span>
+      <span class="sp-ico2" style="border-radius:${rad};"></span><span class="sp-line" style="border-radius:${rad}"></span></div>`;
+  const items=[`<div class="sp-item ${!p?'on':''}" onclick="setStyle('')">
+      ${thumb(['#ffe6ee','#ffdce8'],'🌷','14px')}<div class="sp-name">初版清爽</div></div>`]
+    .concat(STYLE_PACKS.map(x=>`<div class="sp-item ${p&&p.id===x.id?'on':''}" onclick="setStyle('${x.id}')">
+      ${thumb(x.variants.find(q=>q.id===(p&&p.id===x.id&&v?v.id:x.variants[0].id)).pv,x.e,icoRadius[x.id])}
+      <div class="sp-name">${esc(x.name)}</div></div>`));
+  let vrow='<div class="sp-group-t">配色变体 · '+(p?esc(p.name):'初版清爽')+'</div>';
+  if(p){
+    vrow+='<div class="sp-vrow">'+p.variants.map(q=>`<div class="sp-v ${v&&v.id===q.id?'on':''}" onclick="setVariant('${q.id}')">
+      <i style="background:linear-gradient(135deg,${q.pv[0]},${q.pv[1]})"></i>${esc(q.name)}</div>`).join('')+'</div>';
+  }else{
+    vrow+='<div class="sp-now">初版清爽就是原来的马卡龙：渐变壁纸 + 圆角图标 + 你勾选的小组件。选上面任意风格整套换掉。</div>';
+  }
+  box.innerHTML=`<div class="sp-group-t">风格（组件 / 版式 / 贴纸 / 材质整套换）</div>
+    <div class="sp-row">${items.join('')}</div>${vrow}
+    <div class="sp-now">当前：<b>${p?esc(p.full+' · '+v.name):'初版清爽'}</b>　${p?esc(p.desc):''}　切换 180ms 平滑过渡，0 请求。</div>`;
+}
+/* 统一应用：dataset 控制 CSS，清掉旧主题/壁纸写的内联变量，重绘贴纸/组件/dock */
+function applyStyle(){
+  const root=document.documentElement, rt=root.style, p=stylePack(), v=styleVariant();
+  if(p){
+    root.dataset.style=p.id; root.dataset.variant=v.id;
+    ['--w1','--w2','--w3','--accent','--ink','--sub','--desk-ink','--icon-r','--dock-r',
+     '--icon-border','--bubble-me','--bubble-me-ink','--bubble-role','--bubble-role-ink',
+     '--bubble-role-border','--deco-img'].forEach(k=>rt.removeProperty(k));
+  }else{
+    delete root.dataset.style; delete root.dataset.variant;
+  }
+  renderStyleDeco(); renderStyleWidgets(); renderDock(); renderStyleCfg();
 }
 
 /* ============================================================

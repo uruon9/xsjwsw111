@@ -1780,6 +1780,337 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
 .file-head{cursor:pointer;user-select:none}
 .file-more{display:block;width:100%;margin-top:5px;border:1px dashed rgba(160,130,145,.35);
  background:rgba(255,255,255,.7);color:#a95d79;border-radius:9px;font-size:10px;padding:4px;cursor:pointer}
+
+/* ============================================================
+   v70 · 风格框架 + 配色套系
+   html[data-style] 决定版式/材质/组件/贴纸/dock/内页皮肤
+   html[data-variant] 只决定该风格下的一套配色
+   全部 CSS/SVG/emoji/渐变，不引外链图；自定义壁纸与换图功能照旧优先
+   ============================================================ */
+#styleDeco{position:absolute;inset:0;z-index:20;pointer-events:none;overflow:hidden;user-select:none;opacity:.92}
+#styleDeco .sd-tex{position:absolute;inset:0;opacity:.9}
+#styleDeco .st{position:absolute;left:var(--x);top:var(--y);transform:rotate(var(--r,0deg));
+  font-size:var(--fs,12px);color:var(--sticker,var(--accent));opacity:var(--op,.55);
+  white-space:nowrap;letter-spacing:.5px;font-weight:700;line-height:1}
+#styleDeco .st.barcode{font-family:monospace;letter-spacing:-2px;font-size:17px;opacity:.4}
+#styleDeco .st.wing{font-size:19px;opacity:.42}
+#styleWdg{display:none;flex-direction:column;gap:8px;margin:12px 0 0;position:relative;z-index:21}
+html[data-style]:not([data-style=""]) #deskPages{position:relative;z-index:21}
+html[data-style]:not([data-style=""]) body.freeDesk #styleWdg{display:none}
+html[data-style="y2k"] #deskPages,html[data-style="y2k"] #styleWdg{z-index:2}  /* Y2K 贴纸压在卡片上更有拼贴感 */
+html[data-style]:not([data-style=""]) #deskWdg{display:none}
+html[data-style]:not([data-style=""]) #styleWdg{display:flex}
+body.freeDesk #styleWdg{display:none}
+.sw{position:relative;cursor:pointer;overflow:hidden;transition:transform .15s}
+.sw:active{transform:scale(.97)}
+.sw small{display:block;font-size:9px;letter-spacing:1px;opacity:.72;font-weight:700}
+.sw b{display:block;font-size:14px;font-weight:800;line-height:1.4}
+.sw .sw-tag{font-size:9px;opacity:.65}
+/* 180ms 平滑过渡：只过渡视觉属性，不碰布局，不卡顿 */
+html[data-style] .wallpaper,html[data-style] .card,html[data-style] .app-icon,
+html[data-style] .dock-item,html[data-style] .desk-dock,html[data-style] .bubble,
+html[data-style] .inp,html[data-style] .app-body,html[data-style] .app-head,
+html[data-style] .app-foot,html[data-style] .wdg,html[data-style] .free-card,
+html[data-style] .wx-tabbar,html[data-style] .note-item,html[data-style] .chat-panel,
+html[data-style] #styleDeco,html[data-style] #styleWdg,html[data-style] .sw,
+html[data-style] .set-tab,html[data-style] .btn.ghost,html[data-style] .back-btn{
+  transition:background-color .18s ease,color .18s ease,border-color .18s ease,
+             box-shadow .18s ease,border-radius .18s ease,opacity .18s ease}
+html.styleSwitching .screen{animation:styleFade .18s ease}
+@keyframes styleFade{from{opacity:.8}to{opacity:1}}
+/* 风格激活时普通分页也亮出 dock，并给图标网格留位 */
+html[data-style]:not([data-style=""]) .desk-dock{display:flex}
+html[data-style]:not([data-style=""]) body.freeEdit .desk-dock{display:none}
+html[data-style]:not([data-style=""]) .icon-grid{margin-bottom:80px}
+
+/* ============ 变体配色（dataset 控制，不写内联） ============ */
+html[data-style="collage"][data-variant="silver"]{--w1:#EEF0F1;--w2:#F8F9F9;--w3:#DFE3E6;--accent:#8E949D;--ink:#3B3F45;--sub:#8A9098;--desk-ink:#3B3F45;--paper:#FCFCFC;--line:#B9BEC4;--sticker:#7D848D;--card-bg:rgba(252,252,252,.9);--bubble-me:#DDE2E6;--bubble-me-ink:#3B3F45;--bubble-role:#FFFFFF;--bubble-role-ink:#3B3F45;--bubble-role-border:1px dashed #B9BEC4}
+html[data-style="collage"][data-variant="inkdot"]{--w1:#26282C;--w2:#1B1D21;--w3:#34373C;--accent:#F0F0F2;--ink:#F2F2F4;--sub:#A9ACB2;--desk-ink:#F2F2F4;--paper:#FAFAFB;--line:#5A5E66;--sticker:#FFFFFF;--card-bg:rgba(248,248,250,.94);--bubble-me:#3B3E45;--bubble-me-ink:#F5F5F6;--bubble-role:#FAFAFA;--bubble-role-ink:#2B2D31;--bubble-role-border:1px dashed #8B8F96}
+html[data-style="collage"][data-variant="milkpink"]{--w1:#F8F3F1;--w2:#FCF8F6;--w3:#F0E1E2;--accent:#C79FA8;--ink:#5B4A50;--sub:#A98F96;--desk-ink:#5B4A50;--paper:#FFFCFB;--line:#DCC3C7;--sticker:#C08E99;--card-bg:rgba(255,252,251,.92);--bubble-me:#F2DDE0;--bubble-me-ink:#5B4A50;--bubble-role:#FFFFFF;--bubble-role-ink:#5B4A50;--bubble-role-border:1px dashed #DCC3C7}
+
+html[data-style="film"][data-variant="cream"]{--w1:#FBF7EF;--w2:#FFFDF7;--w3:#F4EBDC;--accent:#D6B793;--ink:#665C51;--sub:#A99A88;--desk-ink:#665C51;--paper:#FFFDF8;--line:#E3D6C3;--sticker:#B99C78;--card-bg:rgba(255,253,248,.9);--bubble-me:#F3E7D6;--bubble-me-ink:#665C51;--bubble-role:#FFFFFF;--bubble-role-ink:#665C51;--bubble-role-border:1px solid #E3D6C3}
+html[data-style="film"][data-variant="oat"]{--w1:#EFE7DA;--w2:#F8F2E9;--w3:#E1D3C0;--accent:#B99A78;--ink:#5C5044;--sub:#9E8C77;--desk-ink:#5C5044;--paper:#FBF6EE;--line:#D8C8B3;--sticker:#9B8062;--card-bg:rgba(251,246,238,.92);--bubble-me:#E4D5BE;--bubble-me-ink:#5C5044;--bubble-role:#FFFCF7;--bubble-role-ink:#5C5044;--bubble-role-border:1px solid #D8C8B3}
+html[data-style="film"][data-variant="graypink"]{--w1:#F7F0F0;--w2:#FCF7F7;--w3:#EDE0E1;--accent:#C7A5AC;--ink:#68565C;--sub:#A88F95;--desk-ink:#68565C;--paper:#FFFBFA;--line:#E2CDD0;--sticker:#B98F98;--card-bg:rgba(255,251,250,.92);--bubble-me:#EEDCDC;--bubble-me-ink:#68565C;--bubble-role:#FFFFFF;--bubble-role-ink:#68565C;--bubble-role-border:1px solid #E2CDD0}
+
+html[data-style="glass"][data-variant="salt"]{--w1:#DCEEF8;--w2:#ECF8FC;--w3:#CDE5F5;--accent:#79B2D6;--ink:#2E5570;--sub:#7FA4BC;--desk-ink:#2E5570;--paper:rgba(255,255,255,.62);--line:rgba(255,255,255,.85);--sticker:#8FC4E4;--card-bg:rgba(255,255,255,.42);--bubble-me:rgba(126,183,220,.72);--bubble-me-ink:#17394F;--bubble-role:rgba(255,255,255,.82);--bubble-role-ink:#2E5570;--bubble-role-border:1px solid rgba(255,255,255,.9)}
+html[data-style="glass"][data-variant="mint"]{--w1:#DCF4EC;--w2:#EDFAF5;--w3:#CDEEE1;--accent:#79C9AC;--ink:#2D6154;--sub:#7FAE9E;--desk-ink:#2D6154;--paper:rgba(255,255,255,.62);--line:rgba(255,255,255,.85);--sticker:#8ED9BE;--card-bg:rgba(255,255,255,.42);--bubble-me:rgba(126,214,183,.72);--bubble-me-ink:#164337;--bubble-role:rgba(255,255,255,.82);--bubble-role-ink:#2D6154;--bubble-role-border:1px solid rgba(255,255,255,.9)}
+html[data-style="glass"][data-variant="dusk"]{--w1:#E5E1F6;--w2:#F2EEFC;--w3:#DBD5F1;--accent:#A598D8;--ink:#4C4472;--sub:#9790B8;--desk-ink:#4C4472;--paper:rgba(255,255,255,.62);--line:rgba(255,255,255,.85);--sticker:#B5A8E6;--card-bg:rgba(255,255,255,.42);--bubble-me:rgba(172,158,228,.72);--bubble-me-ink:#332B57;--bubble-role:rgba(255,255,255,.82);--bubble-role-ink:#4C4472;--bubble-role-border:1px solid rgba(255,255,255,.9)}
+
+html[data-style="y2k"][data-variant="blackpink"]{--w1:#F0D8E5;--w2:#2B2231;--w3:#43304A;--accent:#FF63A6;--ink:#2B2231;--sub:#9A7C92;--desk-ink:#FFF0F7;--paper:#FFFFFF;--line:#2B2231;--sticker:#FF63A6;--card-bg:rgba(255,255,255,.94);--bubble-me:#FF8CC0;--bubble-me-ink:#2B2231;--bubble-role:#FFFFFF;--bubble-role-ink:#2B2231;--bubble-role-border:2px solid #2B2231}
+html[data-style="y2k"][data-variant="angel"]{--w1:#EFF1F4;--w2:#FAFBFC;--w3:#DDE3EA;--accent:#8E97A8;--ink:#39404B;--sub:#949CAA;--desk-ink:#39404B;--paper:#FFFFFF;--line:#39404B;--sticker:#A6AFBE;--card-bg:rgba(255,255,255,.94);--bubble-me:#D7DEE8;--bubble-me-ink:#39404B;--bubble-role:#FFFFFF;--bubble-role-ink:#39404B;--bubble-role-border:2px solid #39404B}
+html[data-style="y2k"][data-variant="violet"]{--w1:#EBE2F7;--w2:#F8F2FD;--w3:#DCCDEF;--accent:#AE7CE2;--ink:#4A3862;--sub:#9881B6;--desk-ink:#4A3862;--paper:#FFFFFF;--line:#4A3862;--sticker:#C08CEB;--card-bg:rgba(255,255,255,.94);--bubble-me:#D9BEF4;--bubble-me-ink:#4A3862;--bubble-role:#FFFFFF;--bubble-role-ink:#4A3862;--bubble-role-border:2px solid #4A3862}
+
+html[data-style="press"][data-variant="news"]{--w1:#F2F0EA;--w2:#FBF9F4;--w3:#E5E2D9;--accent:#1E1E1E;--ink:#1A1A1A;--sub:#7C7A72;--desk-ink:#1A1A1A;--paper:#FFFFFF;--line:#1A1A1A;--sticker:#1A1A1A;--card-bg:rgba(255,255,255,.94);--bubble-me:#E8E6DF;--bubble-me-ink:#1A1A1A;--bubble-role:#FFFFFF;--bubble-role-ink:#1A1A1A;--bubble-role-border:2px solid #1A1A1A}
+html[data-style="press"][data-variant="manga"]{--w1:#EAEAEA;--w2:#F6F6F6;--w3:#D4D4D4;--accent:#333333;--ink:#1A1A1A;--sub:#858585;--desk-ink:#1A1A1A;--paper:#FFFFFF;--line:#333333;--sticker:#333333;--card-bg:rgba(255,255,255,.94);--bubble-me:#DEDEDE;--bubble-me-ink:#1A1A1A;--bubble-role:#FFFFFF;--bubble-role-ink:#1A1A1A;--bubble-role-border:2px solid #333333}
+html[data-style="press"][data-variant="sepia"]{--w1:#EEE4D3;--w2:#F9F1E3;--w3:#DBC8AB;--accent:#6A5234;--ink:#3C3020;--sub:#9C8769;--desk-ink:#3C3020;--paper:#FFFBF2;--line:#6A5234;--sticker:#6A5234;--card-bg:rgba(255,251,242,.94);--bubble-me:#E3D2B6;--bubble-me-ink:#3C3020;--bubble-role:#FFFBF2;--bubble-role-ink:#3C3020;--bubble-role-border:2px solid #6A5234}
+
+/* ============ 1. 轻亚拼贴 / 单色手账 ============ */
+html[data-style="collage"]{--icon-r:16px;--dock-r:16px}
+html[data-style="collage"] #styleDeco .sd-tex{
+  background-image:radial-gradient(var(--line) 1.6px,transparent 1.7px),
+    linear-gradient(rgba(140,145,152,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(140,145,152,.055) 1px,transparent 1px);
+  background-size:22px 22px,34px 34px,34px 34px;opacity:.8}
+html[data-style="collage"][data-variant="inkdot"] #styleDeco .sd-tex{
+  background-image:radial-gradient(rgba(255,255,255,.9) 1.8px,transparent 1.9px);background-size:22px 22px;opacity:.5}
+html[data-style="collage"] .app-icon,html[data-style="collage"] .free-card.fc-bare .app-icon,
+html[data-style="collage"] .dock-item{
+  background:var(--paper);border:1px solid var(--line);border-radius:16px;
+  box-shadow:inset 0 2px 5px rgba(120,125,135,.16),0 4px 10px rgba(120,125,135,.16),inset 0 -2px 4px rgba(255,255,255,.9)}
+html[data-style="collage"] .icon-item .app-icon::after{
+  content:'';position:absolute;top:-7px;left:6px;width:12px;height:12px;background:var(--paper);
+  border:1px solid var(--line);border-bottom:none;border-radius:9px 9px 0 0;transform:rotate(-18deg)}
+html[data-style="collage"] .icon-item .app-icon{position:relative}
+html[data-style="collage"] .app-icon:not(.hasimg),html[data-style="press"] .app-icon:not(.hasimg){filter:grayscale(.88) contrast(.92)}
+html[data-style="film"] .app-icon:not(.hasimg){filter:saturate(.6)}
+html[data-style="collage"] .card,html[data-style="collage"] .wdg,
+html[data-style="collage"] .free-card.fc-wdg{background:var(--card-bg);border:1px dashed var(--line);
+  border-radius:18px;box-shadow:3px 4px 0 rgba(150,155,162,.10)}
+html[data-style="collage"] .desk-dock{background:transparent;border:none;box-shadow:none;backdrop-filter:none;
+  height:62px;justify-content:space-around;border-radius:0;padding:7px 4px}
+html[data-style="collage"] .dock-item{width:48px;height:48px}
+html[data-style="collage"] .bubble{border-radius:14px;box-shadow:2px 3px 0 rgba(150,155,162,.14)}
+html[data-style="collage"] .msg-row.role .bubble{border:var(--bubble-role-border)}
+html[data-style="collage"] .msg-row.me .bubble{border-bottom-right-radius:4px}
+html[data-style="collage"] .inp,html[data-style="collage"] .chat-panel .inp{background:var(--paper);
+  border:1px dashed var(--line);border-radius:12px;box-shadow:inset 0 1px 3px rgba(120,125,135,.08)}
+html[data-style="collage"] .chat-panel{background:var(--card-bg);border-top:1px dashed var(--line)}
+html[data-style="collage"] .app-head,html[data-style="collage"] .app-foot{background:var(--card-bg);border-bottom:1px dashed var(--line)}
+html[data-style="collage"] .app-body{background:transparent}
+html[data-style="collage"] .app-title,html[data-style="collage"] .card h3{font-weight:800;letter-spacing:.5px}
+html[data-style="collage"] .note-item{background:var(--paper);border:1px dashed var(--line);border-radius:12px}
+html[data-style="collage"] #app-music .app-body{background:linear-gradient(180deg,var(--w1),var(--w3))}
+html[data-style="collage"] .song-title{font-weight:800}
+html[data-style="collage"] .set-tab.on{background:var(--ink);color:var(--paper)}
+/* 风格组件 */
+html[data-style="collage"] .sw{background:var(--paper);border:1px dashed var(--line);border-radius:14px;padding:9px 12px;color:var(--ink);
+  box-shadow:2px 3px 0 rgba(150,155,162,.12)}
+html[data-style="collage"] .sw-cap{border-radius:999px;text-align:center;padding:7px 10px}
+html[data-style="collage"] .sw-cap b{font-size:13px;letter-spacing:1px}
+html[data-style="collage"] .sw-pola{display:flex;gap:8px;align-items:center;background:var(--paper);padding:8px;
+  border:1px solid var(--line);border-radius:8px;box-shadow:2px 3px 0 rgba(150,155,162,.16)}
+html[data-style="collage"] .sw-pola .pl{width:52px;height:56px;flex:none;background:linear-gradient(155deg,var(--w3),var(--w1));
+  border:1px solid var(--line);box-shadow:inset 0 0 0 3px var(--paper)}
+html[data-style="collage"] .sw-ticket{border:1px dashed var(--line);border-left:6px dotted var(--paper);position:relative}
+html[data-style="collage"] .sw-ticket::after{content:'';position:absolute;right:-1px;top:0;bottom:0;width:8px;
+  background:radial-gradient(circle at 0 6px,transparent 4px,var(--paper) 4.5px);background-size:8px 12px}
+
+/* ============ 2. Ins 奶油胶片极简 ============ */
+html[data-style="film"]{--icon-r:18px;--dock-r:26px}
+html[data-style="film"] #styleDeco .sd-tex{
+  background:radial-gradient(ellipse at 20% 12%,rgba(255,255,255,.85),transparent 55%),
+             radial-gradient(ellipse at 85% 78%,rgba(255,255,255,.6),transparent 50%);
+  box-shadow:inset 0 0 90px rgba(180,160,135,.12)}
+html[data-style="film"] #styleDeco .sd-tex::after{content:'';position:absolute;left:0;right:0;top:0;height:13px;
+  background:repeating-linear-gradient(90deg,var(--paper) 0 10px,transparent 10px 18px);opacity:.65}
+html[data-style="film"] #styleDeco .sd-tex::before{content:'';position:absolute;left:0;right:0;bottom:0;height:13px;
+  background:repeating-linear-gradient(90deg,var(--paper) 0 10px,transparent 10px 18px);opacity:.65}
+html[data-style="film"] .app-icon,html[data-style="film"] .free-card.fc-bare .app-icon,
+html[data-style="film"] .dock-item{background:rgba(255,255,255,.55);border:1px solid var(--line);
+  border-radius:18px;box-shadow:0 2px 8px rgba(150,130,110,.07);color:var(--ink)}
+html[data-style="film"] .card,html[data-style="film"] .wdg,html[data-style="film"] .free-card.fc-wdg{
+  background:var(--card-bg);border:1px solid var(--line);border-radius:24px;
+  box-shadow:0 6px 22px rgba(150,130,110,.08)}
+html[data-style="film"] .desk-dock{background:rgba(255,253,247,.66);border:1px solid var(--line);
+  border-radius:30px;box-shadow:0 8px 24px rgba(150,130,110,.14);backdrop-filter:blur(10px)}
+html[data-style="film"] .dock-item{border-radius:26px}
+html[data-style="film"] .app-title,html[data-style="film"] .card h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:.6px}
+html[data-style="film"] .big-clock{font-family:Georgia,"Times New Roman",serif;font-weight:300;letter-spacing:-3px}
+html[data-style="film"] .bubble{border-radius:20px;box-shadow:0 2px 8px rgba(150,130,110,.10)}
+html[data-style="film"] .msg-row.role .bubble{border:var(--bubble-role-border)}
+html[data-style="film"] .inp,html[data-style="film"] .chat-panel .inp{background:var(--paper);border:1px solid var(--line);
+  border-radius:18px;box-shadow:none}
+html[data-style="film"] .chat-panel,html[data-style="film"] .app-foot{background:var(--card-bg);border-top:1px solid var(--line)}
+html[data-style="film"] .app-head{background:var(--card-bg);border-bottom:1px solid var(--line)}
+html[data-style="film"] .app-body{background:transparent}
+html[data-style="film"] .note-item{background:var(--paper);border:1px solid var(--line);border-radius:18px}
+html[data-style="film"] #app-music .song-title{font-family:Georgia,"Times New Roman",serif;font-style:italic}
+html[data-style="film"] .set-tab.on{background:var(--accent);color:#fff;border-radius:999px}
+html[data-style="film"] .sw{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:10px 14px;color:var(--ink);
+  box-shadow:0 4px 16px rgba(150,130,110,.09)}
+html[data-style="film"] .sw-date b{font-family:Georgia,"Times New Roman",serif;font-size:26px;font-weight:400;letter-spacing:-1px}
+html[data-style="film"] .sw-date small{font-style:italic;font-family:Georgia,serif}
+/* ★ v71：胶片相册条 = 真实相册图优先，没图也有内置画面 + CSS 小图案，不再是纯色空框 */
+html[data-style="film"] .sw-film{display:flex;gap:6px;padding:8px 8px 10px;background:var(--w3);border-radius:8px;
+  box-shadow:inset 0 0 0 1px var(--line)}
+html[data-style="film"] .sw-film .sp-cell{flex:1;min-width:0;height:46px;border:3px solid var(--paper);border-radius:3px;
+  position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  background-size:cover;background-position:center}
+html[data-style="film"] .sw-film .sp-cell:not(.hasimg)::before{content:'';position:absolute;inset:0;
+  background-image:radial-gradient(rgba(255,255,255,.9) 1.3px,transparent 1.4px),
+                   linear-gradient(155deg,rgba(255,255,255,.55),transparent 60%);
+  background-size:9px 9px,100% 100%;opacity:.7}
+html[data-style="film"] .sw-film .sp-cell:not(.hasimg)::after{content:'✧';position:absolute;right:3px;top:1px;
+  font-size:10px;color:var(--ink);opacity:.5}
+html[data-style="film"] .sw-film .sp-cell .sp-cell-e{position:relative;z-index:2;font-size:18px;
+  text-shadow:0 1px 4px rgba(255,255,255,.95)}
+html[data-style="film"] .sw-film .sp-cell.hasimg .sp-cell-e{display:none}
+html[data-style="film"] .sw-film .sp-cell .sp-cell-n{position:absolute;left:2px;bottom:1px;z-index:2;
+  font-size:7px;font-weight:800;color:var(--ink);background:rgba(255,255,255,.72);padding:0 3px;
+  border-radius:2px;letter-spacing:.4px}
+html[data-style="film"] .sw-film .sp-stamp{position:absolute;right:9px;bottom:1px;font-size:7px;
+  font-family:Georgia,serif;font-style:italic;color:var(--ink);opacity:.7;z-index:2}
+html[data-style="film"] .sw-note{font-family:Georgia,"Times New Roman",serif;font-style:italic;transform:rotate(-1.2deg);
+  border-left:3px solid var(--accent)}
+
+/* ============ 3. 清透毛玻璃 / 蓝白水光 ============ */
+html[data-style="glass"]{--icon-r:22px;--dock-r:32px}
+html[data-style="glass"] #styleDeco .sd-tex{
+  background:radial-gradient(circle 120px at 18% 22%,rgba(255,255,255,.75),transparent 70%),
+             radial-gradient(circle 160px at 82% 68%,rgba(255,255,255,.55),transparent 72%),
+             radial-gradient(circle 90px at 62% 12%,rgba(255,255,255,.45),transparent 70%),
+             repeating-radial-gradient(circle at 70% 80%,transparent 0 22px,rgba(255,255,255,.14) 23px 24px)}
+html[data-style="glass"] .app-icon,html[data-style="glass"] .free-card.fc-bare .app-icon,
+html[data-style="glass"] .dock-item{background:var(--paper);border:1px solid var(--line);
+  border-radius:22px;box-shadow:0 6px 20px rgba(80,130,160,.16),inset 0 1px 1px rgba(255,255,255,.9);
+  backdrop-filter:blur(14px);color:var(--ink)}
+html[data-style="glass"] .card,html[data-style="glass"] .wdg,html[data-style="glass"] .free-card.fc-wdg{
+  background:var(--card-bg);border:1px solid var(--line);border-radius:28px;
+  box-shadow:0 10px 30px rgba(80,130,160,.14),inset 0 1px 1px rgba(255,255,255,.6);backdrop-filter:blur(18px)}
+html[data-style="glass"] .desk-dock{background:rgba(255,255,255,.42);border:1px solid var(--line);
+  border-radius:34px;box-shadow:0 10px 30px rgba(80,130,160,.18);backdrop-filter:blur(20px)}
+html[data-style="glass"] .dock-item{border-radius:32px}
+html[data-style="glass"] .bubble{border-radius:22px;box-shadow:0 4px 16px rgba(80,130,160,.14);backdrop-filter:blur(8px)}
+html[data-style="glass"] .msg-row.role .bubble{border:var(--bubble-role-border)}
+html[data-style="glass"] .inp,html[data-style="glass"] .chat-panel .inp{background:rgba(255,255,255,.66);
+  border:1px solid var(--line);border-radius:20px;box-shadow:none;backdrop-filter:blur(8px)}
+html[data-style="glass"] .chat-panel,html[data-style="glass"] .app-foot,html[data-style="glass"] .app-head{
+  background:rgba(255,255,255,.48);border-color:rgba(255,255,255,.8);backdrop-filter:blur(16px)}
+html[data-style="glass"] .app-body{background:transparent}
+html[data-style="glass"] .note-item{background:rgba(255,255,255,.6);border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(10px)}
+html[data-style="glass"] #app-music .song-title{font-weight:300;letter-spacing:1px}
+html[data-style="glass"] .set-tab.on{background:var(--accent);color:#fff;border-radius:999px}
+html[data-style="glass"] .sw{background:var(--card-bg);border:1px solid var(--line);border-radius:26px;padding:11px 14px;
+  color:var(--ink);box-shadow:0 8px 24px rgba(80,130,160,.12);backdrop-filter:blur(16px)}
+html[data-style="glass"] .sw-prog .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.7);margin-top:7px;overflow:hidden}
+html[data-style="glass"] .sw-prog .bar i{display:block;height:100%;width:var(--p,48%);border-radius:99px;background:var(--accent)}
+/* ★ v71：毛玻璃照片墙 = 真实相册图优先，没图也有内置画面 + 水光小图案 */
+html[data-style="glass"] .sw-wall{display:flex;gap:6px}
+html[data-style="glass"] .sw-wall .sp-cell{flex:1;min-width:0;height:48px;border-radius:14px;
+  border:1px solid var(--line);position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  background-size:cover;background-position:center;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.9),0 3px 10px rgba(80,130,160,.1)}
+html[data-style="glass"] .sw-wall .sp-cell:not(.hasimg)::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(circle 12px at 28% 30%,rgba(255,255,255,.85),transparent 70%),
+             radial-gradient(circle 16px at 72% 72%,rgba(255,255,255,.5),transparent 72%);opacity:.85}
+html[data-style="glass"] .sw-wall .sp-cell:not(.hasimg)::after{content:'✦';position:absolute;right:6px;top:4px;
+  font-size:9px;color:var(--ink);opacity:.45}
+html[data-style="glass"] .sw-wall .sp-cell .sp-cell-e{position:relative;z-index:2;font-size:19px;
+  text-shadow:0 1px 5px rgba(255,255,255,.9)}
+html[data-style="glass"] .sw-wall .sp-cell.hasimg .sp-cell-e,
+html[data-style="glass"] .sw-wall .sp-cell.hasimg::after{display:none}
+html[data-style="glass"] .sw-wall .sp-cell .sp-cell-n{position:absolute;left:6px;bottom:4px;z-index:2;
+  font-size:7px;font-weight:700;letter-spacing:.5px;color:var(--ink);opacity:.75}
+html[data-style="glass"] .sw-music{display:flex;align-items:center;gap:10px}
+html[data-style="glass"] .sw-music .disc{width:36px;height:36px;border-radius:50%;flex:none;
+  background:conic-gradient(from 0deg,var(--accent),rgba(255,255,255,.9),var(--accent));
+  box-shadow:inset 0 0 0 9px rgba(255,255,255,.75)}
+
+/* ============ 4. 千禧甜酷贴纸 Y2K ============ */
+html[data-style="y2k"]{--icon-r:18px;--dock-r:16px}
+html[data-style="y2k"] #styleDeco .sd-tex{
+  background:radial-gradient(circle 90px at 12% 16%,color-mix(in srgb,var(--accent) 45%,transparent),transparent 70%),
+             radial-gradient(circle 110px at 88% 74%,color-mix(in srgb,var(--accent) 35%,transparent),transparent 72%),
+             repeating-linear-gradient(45deg,transparent 0 16px,rgba(120,110,130,.055) 16px 17px)}
+html[data-style="y2k"] .app-icon,html[data-style="y2k"] .free-card.fc-bare .app-icon,
+html[data-style="y2k"] .dock-item{background:var(--paper);border:2px solid var(--line);border-radius:18px;
+  box-shadow:3px 3px 0 var(--line);color:var(--ink)}
+html[data-style="y2k"] .icon-item .app-icon::after{content:'★';position:absolute;top:-9px;right:-7px;font-size:13px;
+  color:var(--accent);text-shadow:1px 1px 0 var(--line)}
+html[data-style="y2k"] .icon-item .app-icon{position:relative}
+html[data-style="y2k"] .card,html[data-style="y2k"] .wdg,html[data-style="y2k"] .free-card.fc-wdg{
+  background:var(--card-bg);border:2px solid var(--line);border-radius:16px;box-shadow:4px 4px 0 var(--line)}
+html[data-style="y2k"] .card::before{content:'';position:absolute;top:-7px;left:16px;width:36px;height:14px;
+  background:color-mix(in srgb,var(--accent) 55%,transparent);transform:rotate(-8deg);border:1px solid var(--line)}
+html[data-style="y2k"] .card{position:relative}
+html[data-style="y2k"] .desk-dock{background:var(--paper);border:2px solid var(--line);border-radius:18px;
+  box-shadow:4px 4px 0 var(--line);backdrop-filter:none}
+html[data-style="y2k"] .dock-item{border-radius:16px}
+html[data-style="y2k"] .bubble{border-radius:16px;box-shadow:3px 3px 0 var(--line);border:2px solid var(--line)}
+html[data-style="y2k"] .msg-row.role .bubble{border:var(--bubble-role-border)}
+html[data-style="y2k"] .inp,html[data-style="y2k"] .chat-panel .inp{background:#fff;border:2px solid var(--line);
+  border-radius:14px;box-shadow:inset 2px 2px 0 rgba(0,0,0,.06)}
+html[data-style="y2k"] .chat-panel,html[data-style="y2k"] .app-foot,html[data-style="y2k"] .app-head{
+  background:var(--paper);border-color:var(--line);border-bottom-width:2px}
+html[data-style="y2k"] .app-body{background:transparent}
+html[data-style="y2k"] .app-title,html[data-style="y2k"] .card h3{font-weight:900;letter-spacing:1px}
+html[data-style="y2k"] .note-item{background:#fff;border:2px solid var(--line);border-radius:14px}
+html[data-style="y2k"] #app-music .song-title{font-weight:900;letter-spacing:1px}
+html[data-style="y2k"] .set-tab.on{background:var(--accent);color:#fff;border:2px solid var(--line)}
+html[data-style="y2k"] .sw{background:var(--paper);border:2px solid var(--line);border-radius:14px;padding:9px 12px;
+  color:var(--ink);box-shadow:3px 3px 0 var(--line)}
+html[data-style="y2k"] .sw-mood{background:color-mix(in srgb,var(--accent) 32%,#fff)}
+html[data-style="y2k"] .sw-mood b{font-style:italic}
+html[data-style="y2k"] .sw-count b{font-size:24px;letter-spacing:-1px}
+html[data-style="y2k"] .sw-pola{display:flex;align-items:center;gap:9px;background:#fff;padding:7px}
+html[data-style="y2k"] .sw-pola .pl{width:48px;height:52px;flex:none;border:2px solid var(--line);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 45%,#fff),var(--w1))}
+html[data-style="y2k"] .sw-ava{display:flex;align-items:center;gap:9px}
+html[data-style="y2k"] .sw-ava .cir{width:38px;height:38px;flex:none;border-radius:50%;border:2px solid var(--line);
+  background:radial-gradient(circle at 40% 35%,#fff,var(--accent))}
+
+/* ============ 5. 复古报刊 / 黑白漫画拼贴 ============ */
+html[data-style="press"]{--icon-r:6px;--dock-r:4px}
+html[data-style="press"] #styleDeco .sd-tex{
+  background-image:radial-gradient(var(--line) .8px,transparent .9px),
+    repeating-linear-gradient(0deg,transparent 0 4px,rgba(0,0,0,.028) 4px 5px);
+  background-size:8px 8px,100% 5px;opacity:.28}
+html[data-style="press"] .app-icon,html[data-style="press"] .free-card.fc-bare .app-icon,
+html[data-style="press"] .dock-item{background:var(--paper);border:2px solid var(--line);border-radius:6px;
+  box-shadow:3px 3px 0 var(--line);color:var(--ink)}
+html[data-style="press"] .card,html[data-style="press"] .wdg,html[data-style="press"] .free-card.fc-wdg{
+  background:var(--card-bg);border:2px solid var(--line);border-radius:4px;box-shadow:4px 4px 0 var(--line)}
+html[data-style="press"] .desk-dock{background:var(--paper);border:3px solid var(--line);border-radius:4px;
+  box-shadow:5px 5px 0 var(--line);backdrop-filter:none}
+html[data-style="press"] .dock-item{border-radius:4px}
+html[data-style="press"] .app-title,html[data-style="press"] .card h3,
+html[data-style="press"] .big-clock{font-family:Georgia,"Times New Roman",serif;font-weight:800;letter-spacing:0}
+html[data-style="press"] .big-clock{letter-spacing:-4px}
+html[data-style="press"] .bubble{border-radius:4px;box-shadow:3px 3px 0 var(--line);border:2px solid var(--line)}
+html[data-style="press"] .msg-row.role .bubble{border:var(--bubble-role-border)}
+html[data-style="press"] .inp,html[data-style="press"] .chat-panel .inp{background:var(--paper);border:2px solid var(--line);
+  border-radius:4px;box-shadow:none}
+html[data-style="press"] .chat-panel,html[data-style="press"] .app-foot,html[data-style="press"] .app-head{
+  background:var(--paper);border-color:var(--line);border-bottom-width:3px}
+html[data-style="press"] .app-body{background:transparent}
+html[data-style="press"] .note-item{background:var(--paper);border:2px solid var(--line);border-radius:4px;
+  font-family:Georgia,"Times New Roman",serif}
+html[data-style="press"] #app-music .song-title{font-family:Georgia,serif;font-weight:800}
+html[data-style="press"] .set-tab.on{background:var(--line);color:var(--paper);border-radius:4px}
+html[data-style="press"] .sw{background:var(--paper);border:2px solid var(--line);border-radius:4px;padding:9px 12px;
+  color:var(--ink);box-shadow:3px 3px 0 var(--line);font-family:Georgia,"Times New Roman",serif}
+html[data-style="press"] .sw-vinyl{display:flex;align-items:center;gap:10px}
+html[data-style="press"] .sw-vinyl .rec{width:44px;height:44px;border-radius:50%;flex:none;
+  background:repeating-radial-gradient(circle,var(--line) 0 2px,#555 2px 4px);border:2px solid var(--line)}
+html[data-style="press"] .sw-head b{font-size:23px;letter-spacing:-.5px;font-weight:900;text-transform:uppercase}
+html[data-style="press"] .sw-clip{border-top:4px solid var(--line);border-bottom:1px solid var(--line)}
+
+/* ============ 设置里的风格 × 变体选择器 ============ */
+.sp-group-t{font-size:10px;font-weight:700;color:var(--sub);margin:10px 0 4px;letter-spacing:.6px}
+.sp-row{display:flex;gap:9px;overflow-x:auto;padding:3px 2px 8px;scrollbar-width:none}
+.sp-row::-webkit-scrollbar{display:none}
+.sp-item{width:74px;flex:none;text-align:center;cursor:pointer}
+.sp-thumb{width:74px;height:90px;border-radius:16px;border:2px solid transparent;position:relative;overflow:hidden;
+  box-shadow:0 3px 10px rgba(160,120,140,.18);transition:transform .15s,border-color .15s}
+.sp-item.on .sp-thumb{border-color:var(--accent);transform:scale(1.04)}
+.sp-item:active .sp-thumb{transform:scale(.95)}
+.sp-thumb .sp-e{position:absolute;top:8px;left:8px;font-size:17px;z-index:2}
+.sp-thumb .sp-ico{position:absolute;bottom:9px;left:9px;width:24px;height:24px;border-radius:7px;
+  background:rgba(255,255,255,.85);box-shadow:0 2px 6px rgba(0,0,0,.1);z-index:2}
+.sp-thumb .sp-ico2{position:absolute;bottom:9px;left:38px;width:24px;height:24px;border-radius:7px;
+  background:rgba(255,255,255,.7);box-shadow:0 2px 6px rgba(0,0,0,.1);z-index:2}
+.sp-thumb .sp-line{position:absolute;left:9px;right:9px;top:42px;height:16px;border-radius:6px;
+  background:rgba(255,255,255,.62);z-index:2}
+.sp-name{font-size:9px;color:var(--sub);margin-top:5px;line-height:1.35}
+.sp-item.on .sp-name{color:var(--accent);font-weight:700}
+.sp-vrow{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 6px}
+.sp-v{display:flex;align-items:center;gap:6px;border:1px solid rgba(160,130,145,.3);border-radius:999px;
+  padding:4px 10px 4px 5px;font-size:10px;color:var(--ink);cursor:pointer;background:rgba(255,255,255,.66)}
+.sp-v.on{border-color:var(--accent);box-shadow:0 2px 8px rgba(160,120,140,.18);font-weight:700}
+.sp-v i{width:16px;height:16px;border-radius:50%;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.sp-now{font-size:10px;color:var(--sub);margin-top:6px;line-height:1.6}
+
 </style>
 </head>
 <body>
@@ -1802,10 +2133,14 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
 
     <!-- ============ 桌面 ============ -->
     <div class="layer active" id="desk">
+      <!-- ★ v70：风格贴纸装饰层（纯 CSS/SVG/emoji，pointer-events:none） -->
+      <div id="styleDeco"></div>
       <div class="big-clock" id="deskClock">12:25</div>
       <div class="big-date" id="deskDate">12月25日 星期五</div>
       <!-- ★ 桌面小组件：设置里勾选，点一下进对应 App -->
       <div class="desk-widgets" id="deskWdg"></div>
+      <!-- ★ v70：风格专属桌面小组件（替代上面勾选的小组件，切回初版即恢复） -->
+      <div id="styleWdg"></div>
       <!-- ★ 分页桌面：每页 2 行 × 4 列，左右滑 / 点圆点换页，留白更多 -->
       <div class="desk-pages" id="deskPages">
         <div class="icon-grid" id="iconGrid"></div>
@@ -2950,9 +3285,12 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
         </div>
         <!-- ★ 批次11：精致少女主题（成品壁纸内联，一选整套换肤） -->
         <div class="card" id="themeCard" data-cat="look">
-          <h3>🎀 主题风格包（一选整套换）</h3>
-          <div class="theme-groups" id="themeList"></div>
-          <div class="hint">每套 = <b>壁纸(成品图或 CSS 渐变) + 原创装饰 + 配色 + 图标形状/底色/描边/图案 + 气泡 + dock</b>，一选整套换。分 ins / 甜软 / 亚文化三组，横滑看更多。<b>0 请求、不联网</b>；点「原味」或上面渐变色卡回去，自己传的壁纸优先。</div>
+          <h3>🎨 风格 × 配色（整套换肤）</h3>
+          <div id="stylePicker"></div>
+          <details style="margin-top:8px"><summary style="font-size:10px;color:var(--sub);cursor:pointer">旧版风格包（保留兼容，一般不用）</summary>
+            <div class="theme-groups" id="themeList"></div>
+          </details>
+          <div class="hint">先选<b>风格</b>（背景纹理 / 卡片材质 / 图标容器 / 桌面小组件 / 贴纸 / Dock / 内页皮肤整套换），再选该风格下的<b>配色变体</b>；点一下立刻切、自动保存。「初版清爽」一键回到原味马卡龙（含你勾选的小组件）。<b>纯 CSS/SVG/emoji/渐变，0 请求、不联网</b>；自己传的壁纸与点头像/相册换图照旧优先。</div>
         </div>
         <!-- ★ 桌面外观：图标自定义 + 小组件 -->
         <div class="card" id="deskCard" data-cat="desk">
@@ -3260,7 +3598,7 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
           <span class="label" style="margin-top:8px">转写方式</span>
           <div class="row"><select class="inp" id="setAsrMode" onchange="onAsrModeChange()">
             <option value="off">关（推荐：用手机输入法的麦克风，最稳 · 0 请求）</option>
-            <option value="browser">浏览器识别（免费，但国内多半连不通）</option>
+            <option value="browser">浏览器识别（0 请求 · 看你用的浏览器接没接语音服务）</option>
             <option value="api">兼容 API（额外一次转写请求）</option>
           </select></div>
           <div class="hint" id="asrModeHint" style="margin:6px 0 2px"></div>
@@ -3272,7 +3610,7 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
           <div class="row" style="margin-top:6px"><button class="btn ghost mini" onclick="saveAsrCfg()">保存转写地址 / Key</button></div>
           </div>
           <div class="img-status" id="asrStatus" style="margin:6px 0 4px"></div>
-          <div class="hint">· <b>最稳的免费办法（推荐）</b>：转写方式保持「关」，点输入框用<b>手机输入法键盘上的麦克风</b>说话，文字进输入框后照常发。那是输入法自己的识别，跟这个网页、跟 API 都没关系，中文稳、<b>0 请求、0 Key、不花 ASR 的钱</b>。按住说话照样能录音，原音可播。<br>· <b>浏览器识别</b>：浏览器自带听写（Web Speech API），0 请求、0 Key，但音频常被送到厂商服务（Chrome→Google、Safari→Apple），国内多数网络连不上，所以<b>说再大声也可能一直没字</b>，不是音量问题；要 https + 麦克风授权，<code style="font-size:10px">file://</code> / 微信内置 WebView 用不了。没吐字会明确提示，<b>不假装听懂、不空发请求</b>。<br>· <b>兼容 API</b>：只有这一档才用上面「转写模型名 / 地址 / Key」几栏，走 OpenAI 兼容的 <code style="font-size:10px">/audio/transcriptions</code>，会额外一次请求；地址与 Key 留空就复用聊天 API 那套。不是所有服务商都有这个接口，跨域也可能被拦；失败只按他风格回一句「收到语音」，原音仍能播。<br>· 录音本身<b>只存在本机</b>；转写成功把文字显示在小气泡下方并写进聊天记录，之后的上下文也能带上。</div>
+          <div class="hint">· <b>最稳的免费办法（推荐）</b>：转写方式保持「关」，点输入框用<b>手机输入法键盘上的麦克风</b>说话，文字进输入框后照常发。那是输入法自己的识别，跟这个网页、跟 API 都没关系，中文稳、<b>0 请求、0 Key、不花 ASR 的钱</b>。按住说话照样能录音，原音可播。<br>· <b>浏览器识别</b>：浏览器自带听写（Web Speech API），0 请求、0 Key，网页不指定任何服务商。音频交给哪家、甚至有没有实现这个接口，<b>都由你用的那个浏览器自己决定</b>——有的接自家语音服务，有的没接；能不能用跟浏览器是哪家的无关。没吐字不是音量问题，会明确提示，<b>不假装听懂、不空发请求</b>；要 https + 麦克风授权，<code style="font-size:10px">file://</code> / 微信内置 WebView 可能用不了。这时用手机输入法键盘上的麦克风最稳。<br>· <b>兼容 API</b>：只有这一档才用上面「转写模型名 / 地址 / Key」几栏，走 OpenAI 兼容的 <code style="font-size:10px">/audio/transcriptions</code>，会额外一次请求；地址与 Key 留空就复用聊天 API 那套。不是所有服务商都有这个接口，跨域也可能被拦；失败只按他风格回一句「收到语音」，原音仍能播。<br>· 录音本身<b>只存在本机</b>；转写成功把文字显示在小气泡下方并写进聊天记录，之后的上下文也能带上。</div>
         </div>
         <div class="card" data-cat="chat">
           <h3>✍️ 括号动作 · 出现频率</h3>
