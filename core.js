@@ -49,7 +49,8 @@ const ICONS = [
   {app:'story',    emoji:'🎲', name:'文游',   bg:'#efe6ff'},
   {app:'decide',   emoji:'⚖️', name:'帮我选', bg:'#e8f3ff'},
   {app:'map',      emoji:'🗺', name:'地图',   bg:'#e6f6ee'},
-  {app:'survey',   emoji:'📝', name:'问卷',   bg:'#fff0d8'}];
+  {app:'survey',   emoji:'📝', name:'问卷',   bg:'#fff0d8'},
+  {app:'hisphone', emoji:'📱', name:'他的手机', bg:'#e9e4ff'}];
 /* ★ 桌面图标风格预设：一键换整套图案/底色/圆角，再叠加单格自定义 */
 const ICON_PRESETS = [
   {id:'macaron', name:'马卡龙（默认）', radius:20, emoji:{}, bg:{}},
@@ -760,7 +761,8 @@ const LS = {
   bank:'macaron_bank_bills', onceonly:'macaron_once_only',
   decisions:'macaron_decisions', places:'macaron_places', mentions:'macaron_mention_log',
   surveys:'macaron_surveys', surveycustom:'macaron_survey_custom',
-  tracesby:'macaron_traces_by_role', tracewho:'macaron_trace_who', officialby:'macaron_official_by'
+  tracesby:'macaron_traces_by_role', tracewho:'macaron_trace_who', officialby:'macaron_official_by',
+  tracerecent:'macaron_trace_recent', hptab:'macaron_hp_tab'
 };
 function load(k, fallback){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):fallback; }catch(e){ return fallback; } }
 function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -880,6 +882,8 @@ const state = {
   mentionLog: load(LS.mentions,{date:'',n:0}), // ★ 偶尔提起：每天配额，共用本轮补充段
   tracesBy: load(LS.tracesby,null),       // ★ v60：每位男主独立的痕迹本
   traceWho: load(LS.tracewho,''),          // ★ 痕迹页选中的角色，''＝全部
+  traceRecentBy: load(LS.tracerecent,null), // ★ 最近两批用过的词，拼装时避开
+  hpTab: load(LS.hptab,'all'),            // ★ 他的手机：分栏
   officialBy: load(LS.officialby,{}),      // ★ 官宣配额按角色记：rid -> 日期
   surveys: load(LS.surveys,[]),          // ★ 问卷本：我问他 / 他问我，答案随存档走
   surveyCustom: load(LS.surveycustom,[]), // ★ 自己加的问题
@@ -1054,11 +1058,12 @@ function openApp(name, record){
   if(name==='settings') renderSettings();
   if(name==='phone') renderPhone();
   if(name==='browser') renderBrowser();
+  if(name==='hisphone') renderHisPhone();
   if(name==='story') renderStory();
   if(name==='decide') renderDecide();
   if(name==='map') renderMap();
   if(name==='survey') renderSurvey();
-  if(name==='browser'||name==='chat') traceLinkTick(name);
+  if(name==='browser'||name==='chat'||name==='hisphone') traceLinkTick(name==='hisphone'?'browser':name);
 }
 /* ============================================================
    4b. ★ 安卓式底部三键导航：返回 / Home / 最近任务
@@ -2291,11 +2296,12 @@ function splitReply(text){
   parts=parts.slice(0,5).map(x=>x.slice(0,600));
   return parts.length?parts:[raw.slice(0,600)];
 }
-async function deliverRoleReply(roleId, text){
+async function deliverRoleReply(roleId, text, herQ){
   const parts = state.opts.msgGroup===false ? [String(text||'').slice(0,600)] : splitReply(text);
   for(let i=0;i<parts.length;i++){
     if(i){ showTyping(); await new Promise(ok=>setTimeout(ok, 420+Math.random()*520)); removeTyping(); }
-    pushSpecial(roleId,{who:'role', text:parts[i]});
+    const one={who:'role', text:parts[i]}; if(i===0&&herQ) one.q=herQ;
+    pushSpecial(roleId,one);
   }
   await ttsForReply(roleId, parts);
   ctxCallScan(parts.join(' '),'role');   // ★ v48：他刚回的话里出现「我打给你」也顺势来
@@ -2308,13 +2314,15 @@ async function flushPending(){
   removeTyping();
   const role=state.roles.find(x=>x.id===p.rid)||curRole();
   const combined=p.parts.join('\n');
+  const herQ=decideHerQuote(p.rid, combined);
   let reply=null, fromApi=false;
-  if(state.api.key) reply=await apiReply(combined, role, p.rid, null, null, p.msgs, {digestText:p.digests.join('\n'), burst:p.parts.length});
+  if(state.api.key) reply=await apiReply(combined, role, p.rid, null, null, p.msgs, {digestText:p.digests.join('\n'), burst:p.parts.length, herQuote:herQ});
   if(reply) fromApi=true; else reply=localReply(combined, role);
   const parsed=fromApi?parseApiActions(reply):{text:reply,actions:[]};
-  const clean=parsed.text||reply;
+  let clean=parsed.text||reply;
+  if(herQ && !fromApi) clean = localQuoteLead(role, herQ) + clean;
   markReadOnReply(p.rid);
-  await deliverRoleReply(p.rid, clean);
+  await deliverRoleReply(p.rid, clean, herQ);
   autoRoleActions(p.rid, combined, fromApi, parsed.actions);
   if(fromApi) maybeDistill(p.rid);
 }
@@ -2487,28 +2495,164 @@ const TRACE_POOL = [
   {type:'find',   about:'self', text:'球赛 结果 昨夜',       note:'看到一半关了'},
   {type:'note',   about:'self', text:'白衬衫别用热水洗',     note:'记给自己看的'}
 ];
-const TRACE_TYPES={search:'🔍 搜过',cart:'🛒 购物车',order:'📦 订单',takeout:'🍜 外卖',note:'📕 笔记',find:'🔍 搜过'};
+const TRACE_TYPES={search:'🔍 搜过',cart:'🛒 购物车',order:'📦 订单',takeout:'🍜 外卖',note:'📕 笔记',find:'🕘 浏览',place:'🗺 搜过的地方',song:'🎵 搜过的歌'};
+const TRACE_GEN_TYPES_EXT=['search','cart','order','takeout','note','find','place','song'];
 function traceTypeName(t){ return TRACE_TYPES[t]||'🕘 痕迹'; }
 function traceMe(){
   return (state.myName||state.me.nickname||'她').slice(0,12);
 }
-function traceText(x){ return String(x.text||'').replace(/\{me\}/g,traceMe()); }
-function makeTraces(){
-  const shuffle=a=>a.slice().sort(()=>Math.random()-.5);
-  const meAll=TRACE_POOL.filter(x=>x.about==='me');
-  // ★ 每批固定留 4 条干干净净的搜索记录，其余 5 条才是购物车/订单/外卖/笔记
-  const me=shuffle(meAll.filter(x=>x.type==='search')).slice(0,4)
-    .concat(shuffle(meAll.filter(x=>x.type!=='search')).slice(0,5));
-  const self=shuffle(TRACE_POOL.filter(x=>x.about==='self')).slice(0,2);
-  const now=Date.now();
-  // ★ 重心在「跟你有关」：碎碎念只随机插到后半段，前几条一定是他记着你的小事
-  const order=shuffle(me);
-  self.forEach(x=>{ const at=5+Math.floor(Math.random()*Math.max(1,order.length-4)); order.splice(at,0,x); });
-  return order.map((x,i)=>({
-    id:'tr_'+now+'_'+i, type:x.type, about:x.about, text:x.text, note:x.note,
-    t:now-i*(17+Math.floor(Math.random()*38))*60000
-  }));
+function traceText(x){
+  const nm=String(state.myName||'').trim();
+  return String(x.text||'').replace(/\{me\}\s*/g,nm?(nm+' '):'').replace(/\{me\}/g,nm||'');
 }
+/* ============================================================
+   ★ v66：痕迹不再从全局固定题库洗牌，改成「按他的人设拼」
+   身份词 / 私人兴趣 / 与她有关的线索 各成一套，随机拼装，
+   时间按人设作息分时段聚集，不再均匀铺，也不贴「跟你有关」标签
+   ============================================================ */
+const TRACE_PERSONA={
+  boss:{work:['并购 尽调 进度','季度报表 签字','航班 改签 明早','董事会 材料 终版','子公司 人事 任免','合同 用印 流程','股价 公告 时间','会所 包间 订位'],
+    hobby:['黑胶 唱机 唱针','单一麦芽 年份','腕表 保养 周期','雪松 香氛','旧车 拍卖'],
+    clue:['{me} 提过的 那家店','降温 围巾 颜色','歌词 找歌名 只记得一句','不写名字 贺卡','放前台 不用付'],
+    goods:['羊绒围巾 · 已下单','热饮 两杯 · 待送','定制钢笔 · 已下单'],
+    notes:['周五的行程改了','别让秘书署名','她说不喜欢被安排'],
+    hours:[0,1,7,8,13,22,23]},
+  doctor:{work:['值班表 下月','术后 复查 间隔','科室 排班 换班','病历 归档 时限','会诊 时间 改','药典 剂量 更新'],
+    hobby:['跑鞋 缓震','咖啡 手冲 水温','旧书店 营业时间'],
+    clue:['{me} 怕冷 暖手','少糖 热饮 营业时间','下班顺路 那家店','夜班 接人 时间'],
+    goods:['暖手宝 · 已下单','热粥 两份 · 待送','草莓小蛋糕 · 已下单'],
+    notes:['下手术记得回一句','值班室放了把伞','别空腹吃'],
+    hours:[1,2,6,7,12,20,22,23]},
+  lawyer:{work:['开庭 排期','卷宗 编号','判例 检索','合同 违约 条款','当事人 约见 时间'],
+    hobby:['钢笔 墨水','爵士 现场','登山 路线'],
+    clue:['{me} 随口提的 日子','不署名 花束','爱吃的 那家'],
+    goods:['纸质日程本 · 已下单','热饮 两杯 · 待送'],
+    notes:['别把工作语气带回家','周四别排满'],
+    hours:[7,8,12,21,22,23]},
+  star:{work:['通告 时间 改','试妆 预约','热搜 不用管','经纪 行程 确认','录音棚 档期'],
+    hobby:['胶片 相机 型号','二手唱片 版本','猫 零食'],
+    clue:['{me} 提过的 歌词','不要蜡烛 蛋糕','避开代拍 那家店'],
+    goods:['草莓小蛋糕 · 已下单','同款发夹 · 已下单'],
+    notes:['避开镜头','收工早的话'],
+    hours:[1,2,11,12,18,23]},
+  campus:{work:['期末 复习 重点','社团 活动 申请','图书馆 闭馆时间','选课 补退 时间','论文 格式 模板'],
+    hobby:['球赛 结果 昨夜','吉他 谱','便利店 新口味'],
+    clue:['{me} 爱喝的 少糖','操场 那排 屋檐','两杯 备注写法','随口提过的 那款'],
+    goods:['热奶茶 两杯 · 待送','奶白发夹 · 已下单'],
+    notes:['考完那天别下雨','只记线索，不搬原文'],
+    hours:[9,11,12,15,17,22,23]},
+  creator:{work:['画册 排版 校色','截稿 时间','展位 申请','镜头 焦段 对比'],
+    hobby:['旧唱片 胶片 版本','纸张 克重','街角 咖啡'],
+    clue:['{me} 说过的一句','不写名字 包装纸','喜欢的 那个色'],
+    goods:['空白本子 · 已下单','两张票 · 已下单'],
+    notes:['别把心事写成句子','光是下午三点最好'],
+    hours:[1,2,10,14,16,23]},
+  tech:{work:['发布 回滚 记录','告警 阈值','依赖 版本 冲突','工位 显示器 支架','线上 日志 时间段'],
+    hobby:['机械键盘 轴体','露营 灯 续航','独立游戏 更新'],
+    clue:['{me} 怕冷 暖手','充电 小巧 款','两杯 少糖'],
+    goods:['小巧充电宝 · 已下单','热饮 两杯 · 待送'],
+    notes:['下班前把单下了','别又忘了回消息'],
+    hours:[0,1,2,10,13,20,23]},
+  food:{work:['进货 单 明天','排班 周末','新菜单 试做','食材 季节 到货'],
+    hobby:['豆子 烘焙度','老面 温度','陶碗 釉色'],
+    clue:['{me} 不吃 香菜','少糖 去冰 两杯','不要蜡烛 小蛋糕','留一份热的'],
+    goods:['草莓小蛋糕 · 已下单','热粥 两份 · 待送'],
+    notes:['打烊前留一份','别让她自己付'],
+    hours:[6,7,10,14,21,22]},
+  default:{work:['明天天气 降温','快递 代收 放前台','旧唱片 胶片 版本对比','白衬衫 热水洗 会缩吗','图书馆 闭馆时间'],
+    hobby:['球赛 结果 昨夜','歌词 找歌名 只记得一句','街角 咖啡 营业时间'],
+    clue:['{me} 随口提过的 那款','少糖 去冰 热奶茶','围巾 奶油白','放前台 不用付'],
+    goods:['奶油白暖手宝 · 已下单','热奶茶 两杯 · 待送'],
+    notes:['随口提过的小事','下雨天走有屋檐那条路'],
+    hours:[8,12,13,18,21,22,23]}
+};
+const TRACE_BEHAVIOR=['看了 3 分钟','反复改了两次关键词','加了收藏','对比了三家','删了又改一次',
+  '看了一半又关掉','没搜到，又试了一遍','复制了备注','留到稍后再看','从别处点进来的','停留不到一分钟','隔了一小时又打开'];
+function traceIdentity(role){
+  const p=String((role&&role.persona)||'')+String((role&&role.name)||'')+String((role&&role.catchphrase)||'');
+  if(/总裁|董事|CEO|集团|继承人|投资|陆氏|并购|老板/.test(p)) return 'boss';
+  if(/医生|手术|医院|科室|主治|护士|值班/.test(p)) return 'doctor';
+  if(/律师|法务|法庭|检察官|判例/.test(p)) return 'lawyer';
+  if(/明星|演员|偶像|热搜|经纪|歌手|爱豆/.test(p)) return 'star';
+  if(/学生|校园|社团|期末|学长|大学|校队/.test(p)) return 'campus';
+  if(/作家|画|设计|摄影|创作|编辑|导演/.test(p)) return 'creator';
+  if(/程序|技术|工程|代码|算法|开发/.test(p)) return 'tech';
+  if(/厨师|餐厅|咖啡|店主|烘焙|主厨/.test(p)) return 'food';
+  return 'default';
+}
+function traceRecent(rid){
+  if(!state.traceRecentBy||typeof state.traceRecentBy!=='object') state.traceRecentBy={};
+  if(!Array.isArray(state.traceRecentBy[rid])) state.traceRecentBy[rid]=[];
+  return state.traceRecentBy[rid];
+}
+function traceRemember(rid, list){
+  const r=traceRecent(rid);
+  r.unshift(list.map(x=>x.text).join('\u0001'));
+  state.traceRecentBy[rid]=r.slice(0,2);
+  save(LS.tracerecent,state.traceRecentBy);
+}
+function traceAvoidSet(rid){
+  const out=new Set();
+  traceRecent(rid).forEach(x=>String(x).split('\u0001').forEach(t=>{if(t)out.add(t);}));
+  return out;
+}
+/* 按作息分时段聚集：不再"现在往前每 17~55 分钟一条"均匀铺开 */
+function traceTime(ident, i){
+  const hours=(TRACE_PERSONA[ident]||TRACE_PERSONA.default).hours;
+  const now=new Date();
+  const back=i<5?0:(i<9?1:2+Math.floor(Math.random()*2));  // 今天 / 昨天 / 更早
+  const h=hours[Math.floor(Math.random()*hours.length)];
+  const m=Math.floor(Math.random()*60);
+  const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-back,h,m,0,0);
+  // 偶尔同一时段连着两条（像真人一口气翻了几页）
+  if(i>0 && Math.random()<0.34) d.setTime(d.getTime()+(2+Math.floor(Math.random()*7))*60000);
+  return Math.min(d.getTime(),Date.now()-60000);
+}
+function makeTracesFor(rid){
+  const role=(state.roles||[]).find(r=>r.id===rid)||state.roles[0]||{};
+  const ident=traceIdentity(role), P=TRACE_PERSONA[ident];
+  const avoid=traceAvoidSet(rid);
+  const sh=a=>a.slice().sort(()=>Math.random()-.5);
+  const take=(arr,n)=>sh(arr.filter(x=>!avoid.has(x))).slice(0,n).concat(sh(arr).slice(0,n)).slice(0,n);
+  const n=9+Math.floor(Math.random()*4);            // 9~12 条，没有硬性配额
+  const clueN=2+Math.floor(Math.random()*3);        // 跟你有关的只是少数，有时整批都没有
+  const rows=[];
+  // 跟她有关：搜索线索 / 商品订单 / 备忘录
+  take(P.clue,clueN).forEach(text=>rows.push({type:'search',about:'me',text:traceText({text})}));
+  take(P.goods,1+Math.floor(Math.random()*2)).forEach(text=>rows.push({type:Math.random()<.5?'order':'cart',about:'me',text}));
+  if(Math.random()<.5) take(P.notes,1).forEach(text=>rows.push({type:'note',about:'me',text}));
+  // 他自己的：主业搜索 / 浏览历史 / 私人兴趣 / 搜过的地方与歌
+  take(P.work,3+Math.floor(Math.random()*2)).forEach(text=>rows.push({type:Math.random()<.6?'search':'find',about:'self',text}));
+  take(P.hobby,1+Math.floor(Math.random()*2)).forEach(text=>rows.push({type:'search',about:'self',text}));
+  const PLACE_BY_IDENT={boss:'会所 附近 停车',doctor:'医院 附近 夜宵',lawyer:'法院 附近 咖啡',
+    star:'录音棚 附近 路线',campus:'图书馆 附近 便利店',creator:'展馆 附近 咖啡',
+    tech:'公司 附近 夜宵',food:'市场 附近 营业时间',default:'附近 那家 营业时间'};
+  const SONG_BY_IDENT={boss:'黑胶 版本 对比',doctor:'值班 歌单',lawyer:'深夜 爵士 现场',
+    star:'只记得一句 歌词 找歌名',campus:'吉他谱 找谱',creator:'旧唱片 版本',
+    tech:'通勤 歌单',food:'店里 背景音 歌单',default:'只记得一句 歌词 找歌名'};
+  const extras=[
+    {type:'place',about:'self',text:PLACE_BY_IDENT[ident]||PLACE_BY_IDENT.default},
+    {type:'song',about:'self',text:SONG_BY_IDENT[ident]||SONG_BY_IDENT.default}
+  ];
+  rows.push(extras[0]);                              // 每批至少一条「搜过的地方」，分栏不空
+  if(Math.random()<.7) rows.push(extras[1]);         // 搜过的歌看心情
+  // 补到 n 条，全从他自己的词里取，不凑"跟你有关"
+  while(rows.length<n){
+    const pool=Math.random()<.6?P.work:P.hobby;
+    rows.push({type:'find',about:'self',text:pick(pool)||'随手点开的'});
+  }
+  const seen=new Set();
+  const uniq=sh(rows).filter(x=>{ if(seen.has(x.text)) return false; seen.add(x.text); return true; });
+  const now=Date.now();
+  const out=uniq.slice(0,n).map((x,i)=>({
+    id:'tr_'+now+'_'+rid+'_'+i, type:x.type, about:x.about, text:x.text,
+    note:Math.random()<.72?pick(TRACE_BEHAVIOR):'', src:'local',
+    t:traceTime(ident,i)
+  })).sort((a,b)=>b.t-a.t);
+  traceRemember(rid,out);
+  return out;
+}
+function makeTraces(){ return makeTracesFor(state.cur||(traceRoles()[0]||{}).id||'r0'); }
 /* ★ v60：痕迹按男主分本。旧存档的 state.traces 一次性迁移到当时那位角色的本里，
    之后 state.tracesBy 是真源，state.traces 只作兼容镜像。全视图汇总、单视图只看一人。 */
 function traceRoles(){ return (state.roles||[]).filter(r=>r&&r.id); }
@@ -2526,7 +2670,7 @@ function ensureTraces(){
   }
   let changed=false;
   traceRoles().forEach(r=>{
-    if(!Array.isArray(state.tracesBy[r.id])){ state.tracesBy[r.id]=makeTraces(); changed=true; }
+    if(!Array.isArray(state.tracesBy[r.id])){ state.tracesBy[r.id]=makeTracesFor(r.id); changed=true; }
   });
   if(changed) saveTracesBy();
   else { state.traces=(state.tracesBy||{})[traceScope()||state.cur]||[]; }
@@ -2543,7 +2687,7 @@ function tracesAll(){
 function ensureTracesQuiet(){
   if(!state.tracesBy || typeof state.tracesBy!=='object') return ensureTraces();
   let changed=false;
-  traceRoles().forEach(r=>{ if(!Array.isArray(state.tracesBy[r.id])){ state.tracesBy[r.id]=makeTraces(); changed=true; } });
+  traceRoles().forEach(r=>{ if(!Array.isArray(state.tracesBy[r.id])){ state.tracesBy[r.id]=makeTracesFor(r.id); changed=true; } });
   if(changed) saveTracesBy();
 }
 function traceOwnerOf(id){
@@ -2558,8 +2702,8 @@ function setTraceWho(id){
 }
 function freshTraces(){
   const sc=traceScope();
-  if(sc){ state.tracesBy[sc]=makeTraces(); }
-  else { traceRoles().forEach(r=>{ state.tracesBy[r.id]=makeTraces(); }); }
+  if(sc){ state.tracesBy[sc]=makeTracesFor(sc); }
+  else { traceRoles().forEach(r=>{ state.tracesBy[r.id]=makeTracesFor(r.id); }); }
   saveTracesBy(); renderBrowser();
   setBrowserStatus((sc?'给「'+roleName(sc)+'」':'给每位男主各')+'生成了一批本机模拟的痕迹 · 0 请求');
 }
@@ -2585,11 +2729,16 @@ function traceToMemory(id){
   setBrowserStatus('存进「我们的」回忆卡了 💌');
 }
 function setBrowserTab(tab){
-  state.browserTab=(tab==='traces')?'traces':'home';
+  if(tab==='traces'){ openApp('hisphone'); return; }   // ★ v66：痕迹已搬进「他的手机」
+  state.browserTab='home';
   save(LS.browsertab,state.browserTab);
   renderBrowser();
 }
-function setBrowserStatus(msg){ const e=$('browserStatus'); if(e) e.textContent=msg; }
+function setBrowserStatus(msg){
+  const e=$('browserStatus'); if(e) e.textContent=msg;
+  const h=$('hpStatus'); if(h) h.textContent=msg;
+}
+function setHpStatus(msg){ const h=$('hpStatus'); if(h) h.textContent=msg; }
 /* ========== ★ 模拟购物车：能点、能加、能结算成剧情订单（不真付款、不联网） ========== */
 function cartItems(site){ return (state.browserCart||[]).filter(x=>x.site===site); }
 function cartQty(site,i){ const x=cartItems(site).find(y=>y.i===i); return x?x.qty:0; }
@@ -2617,11 +2766,15 @@ function checkoutBrowserCart(site){
   const total=cartTotal(site);   // ★ 必须在清空购物车之前算
   const items=site==='shop'?SHOP_ITEMS:FOOD_ITEMS;
   const names=picked.map(x=>items[x.i].n+(x.qty>1?' ×'+x.qty:''));
+  const trRid=traceScope()||state.cur||(traceRoles()[0]||{}).id;
+  const trRole=(state.roles||[]).find(r=>r.id===trRid)||state.roles[0]||{};
+  const trIdent=traceIdentity(trRole);
+  const trNote=({boss:'没让写名字',doctor:'留一份热的',lawyer:'没留凭据',star:'避开了镜头',
+    campus:'算着刚好下课',creator:'挑了张纸包好',tech:'下班前顺手下的',food:'打烊前留一份',
+    default:'没多写什么'})[trIdent];
   const trace={id:'tr_order_'+Date.now(), type:site==='shop'?'order':'takeout', about:'me',
     text:names.join('、').slice(0,60),
-    note:site==='shop'?'备注：别放贺卡，别写是谁':'备注：别让她自己付，放前台就好',
-    src:'local', t:Date.now()};
-  const trRid=traceScope()||state.cur||(traceRoles()[0]||{}).id;
+    note:trNote, src:'local', t:Date.now()};
   (state.tracesBy[trRid]=state.tracesBy[trRid]||[]).push(trace); saveTracesBy();
   state.browserCart=(state.browserCart||[]).filter(x=>x.site!==site);
   save(LS.browsercart,state.browserCart);
@@ -2629,7 +2782,7 @@ function checkoutBrowserCart(site){
   addBillAuto((site==='shop'?'小店 · ':'外卖 · ')+names.join('、').slice(0,24), -total);
   renderBrowser();
   const short=bankBalance()<0?' ｜ 游戏账余额不够啦（本机模拟，不透支真钱）':'';
-  setBrowserStatus('模拟订单已生成，落进「他的痕迹」+ 小银行扣 ¥'+fmtMoney(total)+' ✔ 不真下单、不进小金库'+short);
+  setBrowserStatus('模拟订单已生成，落进「他的手机」+ 小银行扣 ¥'+fmtMoney(total)+' ✔ 不真下单、不进小金库'+short);
   try{ traceLinkTick('browser'); }catch(e){}
 }
 
@@ -2743,6 +2896,100 @@ function renderTraces(){
   box.innerHTML=html;
 }
 /* ============================================================
+   ★ v66：「他的手机」——像真手机翻记录
+   分栏 / 今天昨天更早 / 点一条才展开细看 / 选人不用切聊天
+   ============================================================ */
+const HP_TABS=[['all','全部'],['search','🔍 搜索记录'],['find','🕘 浏览历史'],['order','🛒 购物车与订单'],
+  ['note','📕 备忘录'],['place','🗺 搜过的地方'],['song','🎵 搜过的歌']];
+function hpTabOf(x){
+  if(x.type==='place') return 'place';
+  if(x.type==='song') return 'song';
+  if(x.type==='note') return 'note';
+  if(['cart','order','takeout'].includes(x.type)) return 'order';
+  if(x.type==='find') return 'find';
+  return 'search';
+}
+function setHpTab(t){
+  state.hpTab=(HP_TABS.some(x=>x[0]===t))?t:'all';
+  save(LS.hptab,state.hpTab); renderHisPhone();
+}
+function hpToggle(id){
+  if(!state.__hpOpen) state.__hpOpen={};
+  state.__hpOpen[id]=!state.__hpOpen[id];
+  renderHisPhone();
+}
+function hpDay(t){
+  const d=new Date(t||Date.now()), n=new Date(), today=n.toDateString(), y=new Date(n.getTime()-86400000).toDateString();
+  if(d.toDateString()===today) return '今天';
+  if(d.toDateString()===y) return '昨天';
+  return (d.getMonth()+1)+'月'+d.getDate()+'日';
+}
+function hpAvatar(role){
+  const r=role||{};
+  if(r.avatar && String(r.avatar).length<=4) return '<span>'+esc(r.avatar)+'</span>';
+  return '<span>🌙</span>';
+}
+function renderHisPhone(){
+  const box=$('hpList'); if(!box) return;
+  ensureTraces();
+  const sc=traceScope(), roles=traceRoles();
+  const who=sc?(roles.find(r=>r.id===sc)||roles[0]):null;
+  // 顶部：他的手机状态卡
+  const dev=$('hpDevice');
+  if(dev){
+    const last=(tracesAll().filter(x=>!sc||x._rid===sc)[0]||{}).t;
+    dev.innerHTML=`<div class="hp-av">${hpAvatar(who||roles[0])}</div>
+      <div style="min-width:0"><div class="hp-nm">${esc(who?who.name:'大家的手机')}</div>
+      <div class="hp-sub">${who?'最后活跃 '+fmtMomentTime(last||Date.now()):'每人各自一本'}<br>📴 ${state.api.key?'接了 API · 翻一批由他按设定写':'本机模拟 · 按人设与作息'}</div></div>
+      <div class="hp-pick"><select onchange="setTraceWho(this.value)" title="看谁的手机">
+        <option value="" ${sc?'':'selected'}>全部（${roles.length}）</option>
+        ${roles.map(r=>`<option value="${r.id}" ${sc===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}
+      </select></div>`;
+  }
+  const tab=$('hpTabs');
+  if(tab) tab.innerHTML=HP_TABS.map(([k,n])=>
+    `<button class="${state.hpTab===k?'on':''}" onclick="setHpTab('${k}')">${n}</button>`).join('');
+  const list=tracesAll().filter(x=>state.hpTab==='all'||hpTabOf(x)===state.hpTab)
+    .slice().sort((a,b)=>(b.t||0)-(a.t||0));
+  let html='';
+  if(!list.length){
+    html=`<div class="hp-empty">这一栏还空着<br>点「↻ 翻到新的一批」让他按人设留点痕迹<br><span style="font-size:10px">本机模拟 · 0 请求</span></div>`;
+  } else {
+    let day='';
+    list.forEach(x=>{
+      const d=hpDay(x.t);
+      if(d!==day){ day=d; html+=`<div class="hp-day">${d}</div>`; }
+      const isQ=['search','find','place','song'].includes(x.type);
+      const open=(state.__hpOpen||{})[x.id];
+      html+=`<div class="hp-item" onclick="hpToggle('${x.id}')">
+        <div class="hp-top"><span class="hp-kind">${traceTypeName(x.type)}</span>
+          ${x.src==='api'?'<span>✎ 他写的</span>':''}
+          ${!sc?`<span>${esc(roleName(x._rid))}</span>`:''}
+          <span class="hp-time">${two(new Date(x.t||Date.now()).getHours())}:${two(new Date(x.t||Date.now()).getMinutes())}</span></div>
+        ${isQ?`<div class="hp-query"><span>🔍</span><b>${esc(traceText(x))}</b><span class="hp-go">↗</span></div>`
+             :`<div class="hp-title">${esc(traceText(x))}</div>`}
+        ${x.note?`<div class="hp-subline">${esc(x.note)}</div>`:''}
+        ${open?`<div class="hp-detail">
+          ${esc(x.detail||x.note||'没留下别的操作')}<br>
+          ${d} ${two(new Date(x.t||Date.now()).getHours())}:${two(new Date(x.t||Date.now()).getMinutes())}
+          · ${who?esc(who.name):esc(roleName(x._rid))} 自己的手机里 · 不联网、不跳转
+          <div class="hp-acts">
+            <button class="btn ghost mini" onclick="event.stopPropagation();traceToMemory('${x.id}')">💌 存进回忆</button>
+            <button class="btn ghost mini" onclick="event.stopPropagation();delTrace('${x.id}')">删除</button></div></div>`:''}
+      </div>`;
+    });
+  }
+  box.innerHTML=html;
+  const foot=$('hpFoot');
+  if(foot){
+    const aiN=tracesAll().filter(x=>x.src==='api').length;
+    foot.innerHTML=`<button class="btn mini" onclick="${state.api.key?'freshTracesAI()':'freshTraces()'}">${state.api.key?'↻ 让他按设定写一批':'↻ 翻到新的一批'}</button>
+      ${state.api.key?'<button class="btn ghost mini" onclick="freshTraces()">↻ 本机翻一批（0 请求）</button>':''}
+      <button class="btn ghost mini" onclick="clearTraces()">清空</button>
+      <span class="hint" style="margin:0;align-self:center">${list.length} 条${aiN?' · 含 '+aiN+' 条他自己写的':''}${state.api.key?' · 按设定写 1 次请求':''}</span>`;
+  }
+}
+/* ============================================================
    ★ 批次28：让痕迹活起来
    1) 让他真的写一批：点了才发 1 次请求，失败/没接/没开开关一律回退本地题库
    2) 痕迹漏到别处：私聊 / 朋友圈 / 自动存回忆，全本地话术、0 请求、不进提示词
@@ -2760,76 +3007,104 @@ function traceSeed(){
   const td=togetherDays(); if(td!=null) bits.push('在一起第 '+td+' 天');
   return bits.join('\n').slice(0,700);
 }
-/* 解析模型输出：每行 类型|归属|词|备注 */
+/* ★ v67：解析模型输出 类型|归属|内容|顺手写的一句|一点细节
+   不再把所有类型压成"搜索框短关键词"：备忘录/订单备注/网页标题各有各的文体，
+   只挡真正的通稿腔与任务解释，活人味（半截话、错字、口语、具体细节）一律留着。 */
+const TRACE_AD_LIKE=/作为AI|语言模型|根据设定|按照要求|以下是|共\d+条|希望你|祝你|永远|一辈子|命中注定|此生|写一批|不要解释任务/;
 function parseTraceGen(out){
   const rows=[];
   String(out||'').split(/\r?\n/).forEach(line=>{
-    const a=line.trim().replace(/^[0-9]+[.、)]\s*/,'').split('|').map(x=>x.trim());
+    const a=line.trim().replace(/^[0-9]+[.、)]\s*/,'').replace(/^[-*·]\s*/,'').split('|').map(x=>x.trim());
     if(a.length<3) return;
-    const type=a[0], about=a[1]==='self'?'self':'me', text=a[2], note=(a[3]||'').slice(0,24);
-    if(!TRACE_GEN_TYPES.includes(type)) return;
-    if(!text || text.length>30 || TRACE_NARRATION.test(text)) return;
-    if((type==='search'||type==='find') && (text.length>24 || /[，。！？、,.!?]/.test(text))) return;
-    rows.push({type,about,text,note,src:'api'});
+    const type=a[0]; if(!TRACE_GEN_TYPES_EXT.includes(type)) return;
+    const about=a[1]==='self'?'self':'me';
+    const text=a[2], note=(a[3]||'').slice(0,60), detail=(a[4]||'').slice(0,90);
+    if(!text || TRACE_AD_LIKE.test(text+note+detail)) return;
+    const isQuery=(type==='search'||type==='find'||type==='place'||type==='song');
+    const max=isQuery?40:(type==='note'?60:50);
+    if(text.length>max) return;
+    if(isQuery){
+      // 搜索框/地址栏/歌名栏：可以是半截词、口语、带地名，但不能是完整抒情句
+      if(/[。！？!?]|今天|昨天|其实|因为|所以|心里|想起|想她|觉得/.test(text)) return;
+      if(TRACE_NARRATION.test(text) && /想带|怕太|刻意|别太直白|怎么把/.test(text)) return;
+    }
+    // note / 订单备注允许第一人称半截话与标点，也允许提到"她"，只要不成通稿
+    if(TRACE_AD_LIKE.test(text)) return;
+    rows.push({type,about,text,note,detail,src:'api'});
   });
   return rows;
 }
-/* 按 9 条跟我有关 + 2 条碎碎念补齐，模型写多写少都不会破坏比例 */
-function blendTraceGen(rows){
-  const me=rows.filter(x=>x.about==='me').slice(0,9);
-  const self=rows.filter(x=>x.about==='self').slice(0,2);
-  const fill=(arr,about,n)=>{
-    if(arr.length>=n) return arr.slice(0,n);
-    const used=new Set(rows.map(x=>x.text));
-    const pool=TRACE_POOL.filter(x=>x.about===about && !used.has(x.text));
-    return arr.concat(pool.slice(0,n-arr.length).map(x=>({type:x.type,about:x.about,text:x.text,note:x.note})));
-  };
-  const out=fill(me,'me',9).concat(fill(self,'self',2));
-  const now=Date.now();
-  return out.map((x,i)=>({id:'tr_'+now+'_'+i, type:x.type, about:x.about, text:x.text,
-    note:x.note||'', src:x.src||'local', t:now-i*(17+Math.floor(Math.random()*38))*60000}));
+/* ★ v66：不再按「9 me + 2 self」硬凑；模型写多少用多少，缺口拿本机按人设拼的补 */
+function blendTraceGen(rows, rid){
+  const ident=traceIdentity((state.roles||[]).find(r=>r.id===rid)||state.roles[0]||{});
+  let out=rows.slice(0,12).map(x=>Object.assign({},x));
+  if(out.length<9){
+    const used=new Set(out.map(x=>x.text));
+    makeTracesFor(rid).filter(x=>!used.has(x.text)).slice(0,9-out.length)
+      .forEach(x=>out.push({type:x.type,about:x.about,text:x.text,note:x.note,src:'local'}));
+  }
+  return out.map((x,i)=>({id:'tr_'+Date.now()+'_'+rid+'_'+i, type:x.type, about:x.about, text:x.text,
+    note:x.note||'', detail:x.detail||'', src:x.src||'api', t:traceTime(ident,i)}));
 }
 async function apiTraceGen(rid){
   if(!state.api.key) return null;
   const role=state.roles.find(r=>r.id===(rid||state.cur))||state.roles[0]; if(!role) return null;
   const seed=traceSeed();
-  const sys='你现在扮演「'+role.name+'」。人设如下：'+role.persona+'。说话风格：'+voiceOf(role).desc
-    +(role.catchphrase?('，口癖是「'+role.catchphrase+'」'):'')
-    +(worldContext(role,'',[])?('。世界观设定：'+worldContext(role,'',[])):'')
+  const ident=traceIdentity(role), P=TRACE_PERSONA[ident];
+  const sys='你现在是「'+role.name+'」，以下是你的人设，不是任务说明：'+String(role.persona||'').slice(0,500)
+    +'\n你的说话风格：'+voiceOf(role).desc
+    +(role.catchphrase?('\n你的口癖：「'+role.catchphrase+'」'):'')
+    +(worldContext(role,'',[])?('\n世界观：'+worldContext(role,'',[])):'')
     +memoryContext()+addressContext(role,'')
-    +'。\n'+seed+'\n'
-    +'请写一批「你自己在浏览器里留下的痕迹」，严格按每行一条输出，每行用竖线分四段：类型|归属|内容|备注。'
-    +'类型只能是 search、cart、order、takeout、note、find 之一；归属 me 表示跟她有关，self 表示你自己无关紧要的碎碎念。'
-    +'写 9 条 me 和 2 条 self。search/find 的内容必须是搜索框里真会打进去的短关键词（不超过 24 字、用空格分隔、不带标点、不带第三人称叙述和内心独白）；'
-    +'cart/order/takeout/note 的内容是简短的商品名或标题（不超过 30 字）。备注只写浏览行为（如「看了 3 分钟」「加了收藏」），不超过 24 字，可留空。'
-    +'跟她有关要体现在关键词和商品本身（少糖、不要蜡烛、放前台、围巾、暖手宝之类），不要把心事写成句子，不要写「她」，不要编造你没看过的聊天原文，不要解释任务、不要提 AI。';
+    +'\n'+traceSeed()+'\n'
+    +'【你自己的日常】'+ident+'。你工作里常碰到的：'+P.work.slice(0,6).join('、')
+    +'；私下会看的：'+P.hobby.slice(0,4).join('、')+'。'
+    +'你的说话风格也要渗进备忘录和备注的措辞里，别写成另一个人。\n'
+    +'现在要还原的是：**别人拿起你的手机，翻到你最近留下的记录会看到什么**。'
+    +'你不是在写文案、不是写给谁看、不是在汇报今天做了什么，就是一个活人随手留下的东西。\n'
+    +'严格每行一条，用竖线分五段：类型|归属|内容|顺手写的一句|一点细节。后两段可留空。\n'
+    +'类型只能是 search、cart、order、takeout、note、find、place、song；归属 me=跟她有关，self=你自己无关紧要的事。\n'
+    +'写 9 到 12 行，me 只占少数（0 到 4 行），有时一整批都不提她也很正常，别硬凑、别每条都绕着她转。\n'
+    +'各段怎么写：\n'
+    +'· 内容：search/place/song 是你在搜索框真会打进去的东西——可以具体到反常、可以半截没打完、可以带错别字和口语、可以只有地名或型号；'
+    +'find 是浏览过的页面标题的样子；note 是你写给自己看的半句话（可以有标点、可以提到她、可以没写完）；'
+    +'cart/order/takeout 是商品名或订单标题，后面接你顺手写的一句备注。\n'
+    +'· 顺手写的一句：备注栏、订单备注、备忘录里那一行字。像"改了两次关键词""别放贺卡""值班前顺手下的""算了下次再说"这种，'
+    +'按你的身份和说话风格来，别每次都是"看了 3 分钟""加了收藏"。\n'
+    +'· 一点细节：只有真的需要才写，比如"从别的页面点进来的""隔了一小时又打开""没搜到，换了个词"，不要解释、不要抒情。\n'
+    +'【要像活人的地方】具体到不像模板、有半截话和犹豫、时间上碎、大部分跟你无关、跟你有关的那几条只藏在词和备注里；'
+    +'符合你的职业作息，别冒出跟你身份无关的东西，也别反复用奶茶、围巾、暖手宝、不要蜡烛、放前台这套。\n'
+    +'【不能出现】完整抒情句、内心独白、"她今天…"这种第三人称叙述、每条都围着她转、清单腔、通稿腔、'
+    +'任务说明、"作为 AI/语言模型/根据设定"、解释你要干什么、编造你没看过的聊天原文。\n'
+    +'语感示例（只示范松弛程度，别照抄内容）：\n'
+    +'search|self|三号库 尾盘 补货|打了一半删了|从旧邮件点进来的\n'
+    +'note|self|周五那场改到下午了，别忘了|写给自己看的|没写完就锁屏了\n';
   try{
     const base=(state.api.base||API_DEFAULT.base).replace(/\/+$/,'');
     const res=await fetch(base+'/chat/completions',{method:'POST',
       headers:{'Content-Type':'application/json','Authorization':'Bearer '+state.api.key},
       body:JSON.stringify({model:state.api.model||API_DEFAULT.model,
-        messages:[{role:'system',content:sys},{role:'user',content:'（现在写这 11 行痕迹，只输出行，不要别的文字）'}],
+        messages:[{role:'system',content:sys},{role:'user',content:'（现在把这批记录一行行写出来，只输出行，不要别的文字）'}],
         temperature:0.9})});
     const data=await res.json();
     const out=(data.choices&&data.choices[0]&&data.choices[0].message.content||'').trim()||'';
     usageLog('tracegen',sys.length,data,out);
     if(!res.ok || !out) return null;
     const rows=parseTraceGen(out);
-    return rows.length?blendTraceGen(rows):null;
+    return rows.length?blendTraceGen(rows,rid||state.cur):null;
   }catch(e){ return null; }
 }
 /* 点按钮才发请求：没接 API / 没开开关 / 失败都是本地题库，明确告知 */
 async function freshTracesAI(){
-  if(!state.opts.traceAI){ setBrowserStatus('设置里没开「让他写痕迹」，仍是本机模拟 · 0 请求'); return; }
   if(!state.api.key){ setBrowserStatus('没接 API，写不了，仍是本机模拟 · 0 请求'); return; }
   const fr=traceScope()||state.cur||(traceRoles()[0]||{}).id;
-  setBrowserStatus('让「'+roleName(fr)+'」按人设写一批…（1 次请求）');
+  setBrowserStatus('让「'+roleName(fr)+'」按设定写一批…（1 次请求）');
   const list=await apiTraceGen(fr);
-  if(!list){ setBrowserStatus('没写成（接口失败 / 格式不对），已回退本机题库'); return; }
+  if(!list){ setBrowserStatus('没写成（接口失败 / 格式不对），已按人设本机补 · 0 额外请求'); return; }
   state.tracesBy[fr]=list.map(x=>{const o=Object.assign({},x);delete o._rid;return o;});
   saveTracesBy(); renderBrowser();
   const aiN=list.filter(x=>x.src==='api').length;
-  setBrowserStatus('他写了 '+aiN+' 条 · 本次 1 次请求（其余本机补齐）');
+  setBrowserStatus('他按设定写了 '+aiN+' 条 · 本次 1 次请求（其余本机按人设补齐）');
 }
 /* ---------- 痕迹漏到别处 ---------- */
 const TRACE_LINK_LINES={
@@ -2849,10 +3124,9 @@ function traceLinkToday(){
 function renderTraceCfgHint(){
   const el=$('traceCfgHint'); if(!el) return;
   const on=!!state.opts.traceAI, key=!!state.api.key;
-  el.textContent = on
-    ? (key?'已开：痕迹页会出现「✎ 让他写一批」，点一次发 1 次请求；不点就永远 0 请求。'
-          :'已开，但没接 API：写不了，痕迹仍是本机题库。')
-    : '默认关：痕迹永远是本机题库，0 请求。';
+  el.textContent = key
+    ? '已接 API：「他的手机」页有「✎ 让他按设定写」，点一次 1 次请求，按他的人设、口癖、作息写整批记录；不点就永远 0 请求。'
+    : '没接 API：痕迹一直是本机按人设拼的记录，0 请求；接了 API 才会出现「让他按设定写」。';
 }
 function tracePickMe(rid){
   const list=tracesAll().filter(x=>x.about==='me' && (!rid||x._rid===rid));
@@ -2910,7 +3184,7 @@ function renderBrowser(){
   }
   const u=$('browserUrl');
   if(u && document.activeElement!==u) u.value=BROWSER_SITES[state.browserSite||'home'].url;
-  renderBrowserSite(); renderTraces();
+  renderBrowserSite(); renderTraces(); renderHisPhone();
 }
 
 /* ---------- ★ 批次23：微信式底部四栏 ----------
@@ -3326,8 +3600,55 @@ function showPortrait(id){
 }
 function closePortrait(){ $('portraitView').classList.remove('on'); }
 function pushMsg(who, text){ chatsFor(state.cur).push({who,text,t:Date.now()}); saveChats(); renderChat(); }
+/* ============================================================
+   ★ v68：他也能引用「她说过的话」
+   引用条挂在他第一条回复气泡上，点一下跳回原句；
+   本机档与 API 档都有内容呼应，0 额外请求、不动稳定前缀。
+   ============================================================ */
+function decideHerQuote(roleId, userText){
+  const arr=chatsFor(roleId)||[];
+  if(arr.length<6) return null;
+  // 冷却 + 渐进概率：刚引过就绝不连着引；隔得越久越容易自然提一次，但不会每轮挂
+  let last=-1;
+  for(let i=arr.length-1;i>=0;i--){ if(arr[i].who==='role'&&arr[i].q&&arr[i].q.who==='me'){ last=i; break; } }
+  const gap = last<0 ? arr.length : arr.length-1-last;
+  if(gap<10) return null;                     // 约五轮内不重复，不像每轮挂牌子
+  const rate = last<0 ? 0.5 : Math.min(0.7, 0.12+gap*0.022);
+  if(Math.random() > rate) return null;
+  const used=new Set(arr.filter(m=>m.q&&m.q.who==='me').map(m=>m.q.t));
+  const cands=arr.slice(0,-2).filter(m=>m.who==='me'&&!m.revoked&&(!m.type||m.type==='text')
+    &&m.text&&String(m.text).trim().length>=5&&String(m.text).trim().length<=42
+    &&!/^\[/.test(String(m.text))&&!/^(在吗|在不在|嗯+|好+|哈哈+|早|晚安|收到|好的|好吧)+$/.test(String(m.text).trim())
+    &&(!userText||String(m.text).trim()!==String(userText).trim()));
+  if(!cands.length) return null;
+  const pool=(cands.filter(m=>!used.has(m.t)).length?cands.filter(m=>!used.has(m.t)):cands)
+    .slice(-24);   // 只从最近还在上下文窗口里的话里挑
+  const m=pick(pool); if(!m) return null;
+  return {who:'me', t:m.t||0, d:String(m.text).trim().slice(0,60), name:'我'};
+}
+/* API 档：只进本轮补充段，稳定前缀逐字不变 */
+function herQuoteHint(q){
+  if(!q) return '';
+  return '【这一轮你会引用她以前说的一句话】她说过「'+q.d+'」。你这次的回复会带着这句的引用条发出去，'
+    +'请像真人那样自然接住它——因为刚翻到、忽然想起、或顺着现在聊到的事提起来都可以；'
+    +'别把整句原样背一遍，别解释"我引用了你这句话"，别写"你之前说过"，别念格式，别生硬。';
+}
+/* 本机档：按他的说话风格，拿那句话的具体内容起个头，再接原本的回复 */
+const LOCAL_QUOTE_LEAD={
+  shy:['刚又看到「%s」，…还记着。','翻到「%s」这句，愣了一下。'],
+  cool:['「%s」——这句我记着。','刚翻到「%s」。'],
+  sun:['诶，「%s」，我刚又看到这句了～','「%s」！忽然想起来这个～'],
+  tsun:['…「%s」，谁让你当初说这个的。','「%s」，还留着呢。'],
+  gentle:['刚看到「%s」，心里软了一下。','「%s」这句，我一直记着。'],
+  playful:['哟，「%s」——被我翻到了吧。','抓到一句：「%s」。']
+};
+function localQuoteLead(role, q){
+  if(!q) return '';
+  const v=voiceOf(role), pool=LOCAL_QUOTE_LEAD[v.id]||LOCAL_QUOTE_LEAD.gentle;
+  return pick(pool).replace('%s', q.d.replace(/[。！？…～、，]/g,'').slice(0,14));
+}
 function quoteHint(){
-  return '如果她连续发了几条，请当成一段话整体回应，不要逐条重复回；如果某条带「[引用…]」前缀，表示她在针对那句旧话回复，请自然接住那句，别把引用格式念出来；「[表情包：名字]」表示她发了个表情，请按名字的意思自然接话，别念格式；「[分享 来源：域名]」是她分享的一条链接和她写的一句感想，你只能看到来源、域名、那句和链接本身，读不到帖子正文，请按人设自然接住那句，别声称读过全文、别念格式。';
+  return '如果她连续发了几条，请当成一段话整体回应，不要逐条重复回；如果某条带「[引用…]」前缀，表示那句旧话被提起来了（她引用你、或你引用她都算），自然接住就好，别把引用格式念出来；「[表情包：名字]」表示她发了个表情，请按名字的意思自然接话，别念格式；「[分享 来源：域名]」是她分享的一条链接和她写的一句感想，你只能看到来源、域名、那句和链接本身，读不到帖子正文，请按人设自然接住那句，别声称读过全文、别念格式。';
 }
 function msgDigest(m){
   const pre = m.q ? '[引用 '+m.q.name+'：「'+(m.q.d||'').slice(0,40)+'」] ' : '';
@@ -3375,6 +3696,7 @@ const STICKER_REPLIES = {
 };
 function askRole(userText, visionKey, tagHint, giftName, excludeMsgs, apiText){
   const roleId = state.cur;
+  const herQ = visionKey ? null : decideHerQuote(roleId, apiText||userText);
   const typing = showTyping();
   const delay = 1000 + Math.random()*1000;
   setTimeout(async ()=>{
@@ -3383,16 +3705,17 @@ function askRole(userText, visionKey, tagHint, giftName, excludeMsgs, apiText){
     // ★ 看不到图又没标签：别花一次请求让模型凭空猜图里有什么；直接走本地话术
     const canSee = !!(state.opts.vision && visionKey && (state.images[visionKey]||state.stickerImgs[visionKey]));
     const skipApi = !!(visionKey && !tagHint && !canSee);
-    if(state.api.key && !skipApi) reply = await apiReply(apiText||userText, role, roleId, visionKey, tagHint, excludeMsgs||[]);
+    if(state.api.key && !skipApi) reply = await apiReply(apiText||userText, role, roleId, visionKey, tagHint, excludeMsgs||[], {herQuote:herQ});
     if(reply) fromApi = true;
     else if(giftName) reply = pick(GIFT_REPLIES[(role&&role.voice)]||GIFT_REPLIES.shy);
     else if(tagHint==='sticker') reply = pick(STICKER_REPLIES[(role&&role.voice)]||STICKER_REPLIES.shy);
     else reply = visionKey ? (taggedPhotoReply(role, visionKey) || photoReply(role)) : localReply(userText, role);
     const parsed = fromApi ? parseApiActions(reply) : {text:reply, actions:[]};
-    const clean = parsed.text || reply;
+    let clean = parsed.text || reply;
+    if(herQ && !fromApi && !giftName && !visionKey) clean = localQuoteLead(role, herQ) + clean;
     removeTyping();
     markReadOnReply(roleId);
-    await deliverRoleReply(roleId, clean);
+    await deliverRoleReply(roleId, clean, herQ);
     if(!visionKey && !giftName) autoRoleActions(roleId, userText, fromApi, parsed.actions);
     if(fromApi) maybeDistill(roleId);
   }, delay);
@@ -3712,7 +4035,7 @@ async function apiReply(userText, role, roleId, visionKey, tagHint, excludeMsgs,
       AWAY, PACE, actGateHint(),
       (opt.worldContext!==undefined ? '' : wp.dynamic),
       opt.skipAddress?'':addressContext(role, userText),
-      photoMemoryContext(roleId), mapShareContext(), mentionContext(), opt.extra||''
+      photoMemoryContext(roleId), mapShareContext(), mentionContext(), herQuoteHint(opt.herQuote), opt.extra||''
     ].filter(Boolean).join('\n');
     const messages = [
       {role:'system', content:STABLE+'\n【本轮补充（每轮可能不同）】\n'+DYNAMIC},
@@ -5923,6 +6246,7 @@ async function exportSave(){
       [LS.theme]:state.theme, [LS.me]:state.me, [LS.wxtab]:state.wxTab, [LS.phonetab]:state.phoneTab,
       [LS.cllogin]:load(LS.cllogin,false),
       [LS.traces]:state.traces, [LS.browsertab]:state.browserTab, [LS.tracelinks]:state.traceLinks,
+      [LS.tracerecent]:state.traceRecentBy, [LS.hptab]:state.hpTab,
       [LS.browsercart]:state.browserCart, [LS.customtags]:state.customTags, [LS.photomem]:state.photoMemory,
       [LS.photorole]:state.photoRole, [LS.photonote]:state.photoNote, [LS.momentstyle]:state.momentStyle,
       ['macaron_photo_album_tab']:state.photoAlbumTab, [LS.ttsroles]:state.ttsRoles,
@@ -10595,7 +10919,7 @@ function storyShowLog(){
   alert(txt.slice(0,3500)||'还没有日志');
 }
 
-const BUILD_TAG = 'v65 · 标签与相册分开·共用相册·可换封面';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
+const BUILD_TAG = 'v68 · 他也会引用你说过的话';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
 function freeCardKey(kind,id){ return kind+':'+id; }
 function freeAppList(){ return iconCfg().filter(i=>!(i.app==='weather'&&state.wx.hidden)); }
 function freeWdgList(){ return (state.widgets||[]).slice(0,3).filter(id=>WIDGETS.some(w=>w.id===id)); }

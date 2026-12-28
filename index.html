@@ -673,6 +673,34 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
   font-size:12px;color:var(--sub);white-space:nowrap;box-shadow:0 2px 8px rgba(160,120,140,.08)}
 .album-tabs button.on{background:linear-gradient(135deg,#ffb6cd,#f78fae);color:#fff;font-weight:700}
 .album-hint{font-size:10px;color:var(--sub);line-height:1.6;margin:2px 2px 8px}
+/* ★ v66 他的手机 */
+.hp-device{display:flex;align-items:center;gap:11px;background:linear-gradient(135deg,#fff3f8,#eef2ff);
+  border-radius:18px;padding:12px;margin-bottom:10px;box-shadow:0 3px 12px rgba(150,110,130,.1)}
+.hp-device .hp-av{width:48px;height:48px;border-radius:15px;background:#ffe1ea;display:flex;align-items:center;
+  justify-content:center;font-size:25px;border:2px solid #fff;overflow:hidden;flex:none}
+.hp-device .hp-av img{width:100%;height:100%;object-fit:cover}
+.hp-device .hp-nm{font-size:14px;font-weight:700;color:#7a4a63}
+.hp-device .hp-sub{font-size:10px;color:#a08a98;margin-top:3px;line-height:1.6}
+.hp-pick{margin-left:auto;flex:none}
+.hp-pick select{font-size:10px;padding:5px 6px;border-radius:9px;border:1px solid #f0d8e2;background:#fff;color:#7a4a63;max-width:104px}
+.hp-tabs{display:flex;gap:5px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px;scrollbar-width:none}
+.hp-tabs::-webkit-scrollbar{display:none}
+.hp-tabs button{flex:none;border:0;background:rgba(255,255,255,.8);border-radius:12px;padding:6px 10px;
+  font-size:10px;color:#9a8290;font-family:inherit;cursor:pointer;white-space:nowrap}
+.hp-tabs button.on{background:#f78fae;color:#fff;font-weight:700}
+.hp-day{font-size:11px;font-weight:700;color:#a8587a;margin:12px 2px 6px;letter-spacing:.5px}
+.hp-item{background:#fff;border-radius:14px;padding:10px 11px;margin-bottom:7px;box-shadow:0 2px 9px rgba(150,110,130,.07);cursor:pointer}
+.hp-top{display:flex;align-items:center;gap:6px;font-size:9px;color:#b0a2ac}
+.hp-kind{background:#fff0f5;color:#c06a8c;border-radius:7px;padding:2px 6px;font-weight:700}
+.hp-time{margin-left:auto}
+.hp-title{font-size:12px;color:#5a4a55;margin-top:6px;line-height:1.55;word-break:break-word}
+.hp-query{font-size:12px;color:#5b6b95;font-weight:600;margin-top:6px;display:flex;align-items:center;gap:6px}
+.hp-query .hp-go{color:#c9c0c8;font-size:11px}
+.hp-subline{font-size:10px;color:#a9929f;margin-top:4px;line-height:1.5}
+.hp-detail{border-top:1px dashed #f0e2e9;margin-top:8px;padding-top:7px;font-size:10px;color:#a08a98;line-height:1.7}
+.hp-acts{display:flex;gap:6px;margin-top:7px}
+.hp-foot{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.hp-empty{text-align:center;color:#b0a2ac;font-size:11px;padding:22px 8px;line-height:1.8}
 /* ★ v65 换封面 / 头像 */
 .moment-style-btn{position:absolute;right:56px;top:10px;z-index:4;width:36px;height:36px;border:0;border-radius:12px;
   background:rgba(255,255,255,.82);box-shadow:0 2px 8px rgba(120,80,110,.18);font-size:17px;cursor:pointer}
@@ -2850,11 +2878,27 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
       <div class="phone-tabbar" id="phoneTabs"></div>
     </div>
 
+    <!-- ★ v66：他的手机——按人设留下的搜索/浏览/订单/备忘，像真手机翻记录 -->
+    <div class="layer" id="app-hisphone">
+      <div class="app-head">
+        <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
+        <div class="app-title">他的手机</div>
+        <div class="head-box right"><button class="back-btn" onclick="openApp('browser')">🌐 浏览器</button></div>
+      </div>
+      <div class="app-body" id="hisPhoneBody">
+        <div class="hp-device" id="hpDevice"></div>
+        <div class="hp-tabs" id="hpTabs"></div>
+        <div id="hpList"></div>
+        <div class="hp-foot" id="hpFoot"></div>
+        <div class="br-status" id="hpStatus">本机模拟 · 按他的人设与作息拼的，不读真实浏览器历史 / 剪贴板 / 账号 · 不进聊天提示词</div>
+      </div>
+    </div>
+
     <div class="layer" id="app-browser">
       <div class="app-head">
         <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
         <div class="app-title">浏览器</div>
-        <div class="head-box right"><button class="back-btn" onclick="setBrowserTab('traces')">🕘 他的痕迹</button></div>
+        <div class="head-box right"><button class="back-btn" onclick="openApp('hisphone')">📱 他的手机</button></div>
       </div>
       <div class="br-addr">
         <span class="br-lock">🔒</span>
@@ -2865,13 +2909,13 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
         <div id="browserSite"></div>
         <div class="br-status" id="browserStatus">本机模拟 · 只打开内置的 4 个站点 · 0 请求</div>
       </div>
-      <div class="app-body off" id="browserTracesView">
+      <!-- ★ v66：痕迹彻底搬进「他的手机」，这里只留不可见的兼容容器，不占界面 -->
+      <div class="app-body off" id="browserTracesView" style="display:none">
         <div id="browserTraces"></div>
-        <div class="br-status">↻ 生成一批 / 换一批都是本机题库 · ✎ 让他写一批才发 1 次请求<br>清空后仍可再生成 · 存进回忆只写本机，不进聊天提示词、不进小金库</div>
       </div>
       <div class="br-tabbar" id="browserTabs">
         <button class="br-tab on" data-tab="home" onclick="setBrowserTab('home')"><span>🏠</span>起始页</button>
-        <button class="br-tab" data-tab="traces" onclick="setBrowserTab('traces')"><span>🕘</span>他的痕迹</button>
+        <button class="br-tab" data-tab="traces" onclick="openApp('hisphone')"><span>📱</span>他的手机</button>
       </div>
     </div>
 
