@@ -673,6 +673,21 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
   font-size:12px;color:var(--sub);white-space:nowrap;box-shadow:0 2px 8px rgba(160,120,140,.08)}
 .album-tabs button.on{background:linear-gradient(135deg,#ffb6cd,#f78fae);color:#fff;font-weight:700}
 .album-hint{font-size:10px;color:var(--sub);line-height:1.6;margin:2px 2px 8px}
+/* ★ v65 换封面 / 头像 */
+.moment-style-btn{position:absolute;right:56px;top:10px;z-index:4;width:36px;height:36px;border:0;border-radius:12px;
+  background:rgba(255,255,255,.82);box-shadow:0 2px 8px rgba(120,80,110,.18);font-size:17px;cursor:pointer}
+.moment-cover-av{overflow:hidden}
+.moment-cover-av img{width:100%;height:100%;object-fit:cover;display:block}
+.ms-presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ms-presets button{width:46px;height:46px;border:2px solid transparent;border-radius:12px;cursor:pointer;font-size:22px;
+  display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center;overflow:hidden}
+.ms-presets button.on{border-color:#f78fae;box-shadow:0 2px 10px rgba(247,143,174,.45)}
+.ms-presets button img{width:100%;height:100%;object-fit:cover}
+/* ★ v65 相册：备注/标签/归属拆成三个独立控件，互不抢选中态 */
+.photo-album-sel{display:block;width:100%;margin-top:3px;font-size:9px;padding:3px 4px;border:1px solid rgba(160,130,145,.3);
+  border-radius:8px;background:rgba(255,245,250,.95);color:var(--ink);font-family:inherit}
+.panel-album-sel{position:absolute;left:2px;bottom:22px;width:calc(100% - 4px);font-size:8px;padding:2px;
+  border:1px solid rgba(160,130,145,.3);border-radius:6px;background:rgba(255,245,250,.96);z-index:3}
 /* 官宣卡 */
 .official-card{background:linear-gradient(155deg,#fff0f5,#f6f0ff);border-radius:18px;padding:14px;margin-bottom:12px;
   box-shadow:0 4px 14px rgba(160,120,140,.1)}
@@ -1904,9 +1919,10 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
           <div class="head-box right"><button class="back-btn" onclick="showContacts()">联系人</button></div>
         </div>
       <div class="app-body">
-          <div class="moment-cover">
-            <button class="moment-cam" onclick="openMomentCompose()" title="发一条动态">📷</button>
-            <div class="moment-cover-in"><div class="moment-cover-nm" id="momentCoverName">我</div><div class="moment-cover-av">🌷</div></div>
+          <div class="moment-cover" id="momentCover" onclick="openMomentStyle(event)" title="点一下换封面和头像">
+            <button class="moment-cam" onclick="event.stopPropagation();openMomentCompose()" title="发一条动态">📷</button>
+            <button class="moment-style-btn" onclick="event.stopPropagation();openMomentStyle(event)" title="换封面 / 头像">🖼</button>
+            <div class="moment-cover-in"><div class="moment-cover-nm" id="momentCoverName">我</div><div class="moment-cover-av" id="momentCoverAv">🌷</div></div>
           </div>
           <!-- ★ v62：像真朋友圈——封面右上角相机点开才发，列表第一屏就是动态流 -->
           <div class="moment-compose-mask" id="momentComposeMask" onclick="if(event.target.id==='momentComposeMask')closeMomentCompose()">
@@ -1934,6 +1950,32 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
                 <button class="btn ghost mini" onclick="momentComposeFromAlbum()">🖼 从相册选</button>
               </div>
             </div></div></div>
+          <!-- ★ v65：点封面换背景 / 头像，跟真朋友圈一样 -->
+          <div class="moment-compose-mask" id="momentStyleMask" onclick="if(event.target.id==='momentStyleMask')closeMomentStyle()">
+            <div class="moment-compose-sheet">
+              <div class="row" style="justify-content:space-between">
+                <b style="font-size:13px">换封面和头像</b>
+                <button class="btn ghost mini" onclick="closeMomentStyle()">完成</button>
+              </div>
+              <div class="card" style="margin-top:8px;border-radius:16px">
+                <b style="font-size:12px">🖼 封面背景</b>
+                <div class="ms-presets" id="msBgPresets"></div>
+                <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap">
+                  <button class="btn ghost mini" onclick="momentStylePickBg()">🖼 用相册里的一张</button>
+                  <button class="btn ghost mini" onclick="setMomentStyle('bg','')">↺ 回到默认渐变</button>
+                </div>
+              </div>
+              <div class="card" style="margin-top:8px;border-radius:16px">
+                <b style="font-size:12px">🌷 我的头像</b>
+                <div class="ms-presets" id="msAvPresets"></div>
+                <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap">
+                  <button class="btn ghost mini" onclick="momentStylePickAv()">🖼 用相册里的一张</button>
+                  <button class="btn ghost mini" onclick="setMomentStyle('av','🌷')">↺ 回到默认</button>
+                </div>
+              </div>
+              <div class="hint" style="margin-top:8px">昵称跟着设置里的「我的名字」走；封面、头像都存本机，0 请求。想让共用图出现在每本相册，去相册页选「☆ 所有人共用」。</div>
+            </div>
+          </div>
           <div id="momentList"></div>
         </div>
       </div>

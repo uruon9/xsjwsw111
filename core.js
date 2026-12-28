@@ -376,29 +376,36 @@ function photoRoleOf(key){
 /* ★ v62：相册归属 = 我的相册 / 某位男主的相册。复用已有的 photoRole 作归属，不新增存档键 */
 function albumOf(key){
   const r=(state.photoRole||{})[key];
+  if(r==='__all__') return 'all';
   if(r && r!=='__none__' && state.roles.some(x=>x.id===r)) return r;
   return 'me';
 }
+/* ★ v65：共用相册('all')的图出现在每一本里，不用重复上传 */
 function albumPicsFor(rid){
-  return localPhotoKeys().filter(k=>albumOf(k)===rid && state.images[k] && !state.onceOnly[k]);
+  return localPhotoKeys().filter(k=>{
+    const a=albumOf(k);
+    return (a===rid || a==='all') && state.images[k] && !state.onceOnly[k];
+  });
 }
-function albumName(id){ return id==='me'?'我的相册':((roleName(id)||'他')+' 的相册'); }
-function albumTab(){ return state.photoAlbumTab && (state.photoAlbumTab==='me'||state.roles.some(r=>r.id===state.photoAlbumTab))?state.photoAlbumTab:'me'; }
+function albumName(id){ return id==='me'?'我的相册':id==='all'?'☆ 所有人共用':((roleName(id)||'他')+' 的相册'); }
+function albumIsTab(id){ return id==='me'||id==='all'||state.roles.some(r=>r.id===id); }
+function albumTab(){ return state.photoAlbumTab && albumIsTab(state.photoAlbumTab)?state.photoAlbumTab:'me'; }
 function setAlbumTab(id){
   state.photoAlbumTab=id; try{ localStorage.setItem('macaron_photo_album_tab',JSON.stringify(id)); }catch(e){}
   renderPhotos();
 }
 function setPhotoRole(key,rid){
   if(!state.photoRole) state.photoRole={};
-  if(rid && state.roles.some(r=>r.id===rid)) state.photoRole[key]=rid;
-  else state.photoRole[key]='__none__';   // 明确「不指定」：不再回退到标签的 forRole
+  if(rid==='all' || rid==='__all__') state.photoRole[key]='__all__';
+  else if(rid && state.roles.some(r=>r.id===rid)) state.photoRole[key]=rid;
+  else state.photoRole[key]='__none__';   // 明确「我的相册」
   save(LS.photorole,state.photoRole);
 }
 /* 给请求文本/历史摘要的一句归属说明：切到别的男主时明确"不是你" */
 /* ★ v63：相册归属只说明"这是从谁的相册拿的"，不猜画面里是谁；
    她写了一句备注就带上，没写就不硬编。他的相册里放她的照片/合照完全合法。 */
 function photoRoleNote(key,roleId){
-  const r=albumOf(key); if(r==='me') return '';
+  const r=albumOf(key); if(r==='me'||r==='all') return '';
   const note=photoNoteOf(key);
   return '（这张来自「'+roleName(r)+'」的相册'+(note?('，她写的是「'+note+'」'):'')+'）';
 }
@@ -748,7 +755,7 @@ const LS = {
   browsercart:'macaron_browser_cart',
   tracelinks:'macaron_trace_links',
   customtags:'macaron_custom_photo_tags', photomem:'macaron_photo_memory',
-  photorole:'macaron_photo_role', photonote:'macaron_photo_note', ttsroles:'macaron_tts_roles',
+  photorole:'macaron_photo_role', photonote:'macaron_photo_note', momentstyle:'macaron_moment_style', ttsroles:'macaron_tts_roles',
   storyscripts:'macaron_story_scripts', storystate:'macaron_story_state',
   bank:'macaron_bank_bills', onceonly:'macaron_once_only',
   decisions:'macaron_decisions', places:'macaron_places', mentions:'macaron_mention_log',
@@ -861,6 +868,7 @@ const state = {
   photoMemory: load(LS.photomem,[]),          // ★ 他"记住"的照片说明（本机轻量记录，不是模型存图）
   photoRole: load(LS.photorole,{}),           // ★ 照片归属哪本相册：key -> roleId（'__none__'=我的相册）
   photoNote: load(LS.photonote,{}),           // ★ 照片自由备注：key -> 一句"这是什么"
+  momentStyle: load(LS.momentstyle,{av:'🌷',bg:''}), // ★ 朋友圈封面背景 / 我的头像
   photoAlbumTab: load('macaron_photo_album_tab','me'), // ★ 相册页当前打开哪一本
   ttsRoles: load(LS.ttsroles,{}),             // ★ 每个男主的声音：rid -> {voice,model,engine,rate,pitch}
   storyScripts: load(LS.storyscripts,[]),     // ★ 文游剧本本：世界观/规则/视角/开场/输出格式/变量
@@ -3797,31 +3805,35 @@ function localPhotoKeys(){ return Object.keys(state.images).filter(k=>k.startsWi
 function renderPhotos(){
   const tab=albumTab();
   const tabs=$('albumTabs');
-  if(tabs) tabs.innerHTML=[{id:'me'}].concat(state.roles.map(r=>({id:r.id}))).map(a=>
+  if(tabs) tabs.innerHTML=[{id:'me'},{id:'all'}].concat(state.roles.map(r=>({id:r.id}))).map(a=>
     `<button class="${tab===a.id?'on':''}" onclick="setAlbumTab('${a.id}')">${esc(albumName(a.id))}</button>`).join('');
   const hint=$('albumHint');
   if(hint) hint.textContent=tab==='me'
     ? '我的相册：她的自拍、合照、日常。她发朋友圈、发图可以从这里选。'
+    : tab==='all' ? '☆ 所有人共用：放这里的图会同时出现在每一本相册里，只用上传一次。'
     : '「'+albumName(tab)+'」：想让他发的图都放这里，画面里是谁都行；他发朋友圈、发图、官宣就从这本里自己挑。';
   // 内置渐变图只在「我的相册」出现
   const built = tab==='me' ? PHOTOS.map((p,i)=>`
     <div><div class="photo" style="background:${p.g}" onclick="openPhoto(${i})">${p.emoji}</div>
     <div class="photo-cap">${p.cap}</div></div>`).join('') : '';
-  const mine = albumPicsFor(tab).map(k=>`
+  const albumOpts=(key)=>`<option value="__none__" ${albumOf(key)==='me'?'selected':''}>◇ 我的相册</option>
+    <option value="__all__" ${albumOf(key)==='all'?'selected':''}>☆ 所有人共用</option>
+    ${state.roles.map(r=>`<option value="${r.id}" ${albumOf(key)===r.id?'selected':''}>📁 ${esc(r.name||'他')} 的相册</option>`).join('')}`;
+  const mine = albumPicsFor(tab).filter(k=>tab==='all'?albumOf(k)==='all':true).map(k=>`
     <div class="photo-tile"><div class="photo" style="background-image:url('${state.images[k]}');background-size:cover;background-position:center" onclick="openLocalPhoto('${k}')"></div>
       <button class="photo-del" onclick="delLocalPhoto('${k}')" title="删除这张">✕</button>
-      ${tab!=='me'?`<div class="photo-owner-badge">${esc(roleName(tab)||'他')}</div>`:''}
+      ${tab!=='me'?`<div class="photo-owner-badge">${esc(tab==='all'?'共用':(roleName(tab)||'他'))}</div>`:''}
       <input class="photo-note-inp" value="${esc(photoNoteOf(k))}" placeholder="✎ 这张是什么（可不写）" onchange="setPhotoNote('${k}',this.value);renderPhotos()">
-      <select class="photo-tag-sel" onchange="setPhotoTag('${k}',this.value)" title="可选标签 / 放进哪本相册">
+      <select class="photo-tag-sel" onchange="setPhotoTagOnly('${k}',this.value)" title="可选标签">
         <option value="">🏷 可选标签</option>
         ${allTags().map(t=>`<option value="${t.id}" ${tagOf(k)===t.id?'selected':''}>${t.name}</option>`).join('')}
         <option value="__new">✎ 新建标签…</option>
-        <option value="__role__" disabled>── 放进哪本相册 ──</option>
-        <option value="__norole" ${tab==='me'?'selected':''}>◇ 我的相册</option>
-        ${state.roles.map(r=>`<option value="__role_${r.id}" ${tab===r.id?'selected':''}>📁 ${esc(r.name||'他')} 的相册</option>`).join('')}
+      </select>
+      <select class="photo-album-sel" onchange="setPhotoAlbum('${k}',this.value)" title="放进哪本相册">
+        ${albumOpts(k)}
       </select></div>`).join('');
   $('photoGrid').innerHTML = built + mine + (tab!=='me'&&!mine
-    ? '<div class="ph-empty" style="grid-column:1/-1">这本还空着 · 切到这本再「＋ 上传」，或把我的相册里的图用下拉移过来</div>' : '');
+    ? '<div class="ph-empty" style="grid-column:1/-1">这本还空着 · 切到这本再「＋ 上传」，或用别的图下面「放进哪本相册」移过来</div>' : '');
 }
 function openPhoto(i){
   const p = PHOTOS[i];
@@ -3938,14 +3950,25 @@ function setOnceOnly(key, on){
   save(LS.onceonly,state.onceOnly);
   renderPanelPhotos(); renderPhotos();
 }
-function setPhotoTag(key, id){
+/* ★ v65：标签和相册归属拆成两个控件，选标签不再被"相册选中态"顶回去 */
+function setPhotoTagOnly(key, id){
   if(id==='__new'){ openTagEditor(); return; }
-  if(id==='__norole'){ setPhotoRole(key,''); renderPhotos(); panelPickPhoto(); return; }
-  if(id && id.indexOf('__role_')===0){ setPhotoRole(key,id.slice(7)); renderPhotos(); panelPickPhoto(); return; }
   if(id) state.photoTags[key]=id; else delete state.photoTags[key];
-  if(id && state.onceOnly[key]){ delete state.onceOnly[key]; save(LS.onceonly,state.onceOnly); }  // ★ 后来标了标签 = 愿意让它进池
+  if(id && state.onceOnly[key]){ delete state.onceOnly[key]; save(LS.onceonly,state.onceOnly); }
   save(LS.phototags,state.photoTags);
   renderPhotos(); panelPickPhoto();
+}
+function setPhotoAlbum(key, album){
+  if(album==='__all__'||album==='__none__') setPhotoRole(key,album==='__all__'?'all':'');
+  else setPhotoRole(key,album);
+  renderPhotos(); panelPickPhoto();
+}
+/* 兼容旧调用（__norole / __role_xxx） */
+function setPhotoTag(key, id){
+  if(id==='__new'){ openTagEditor(); return; }
+  if(id==='__norole'){ setPhotoAlbum(key,'__none__'); return; }
+  if(id && id.indexOf('__role_')===0){ setPhotoAlbum(key,id.slice(7)); return; }
+  setPhotoTagOnly(key,id);
 }
 function delLocalPhoto(key){
   if(!confirm('删除这张本机照片？（聊天里已发出的消息还在，那张图会显示成「已删掉」占位）')) return;
@@ -5901,7 +5924,7 @@ async function exportSave(){
       [LS.cllogin]:load(LS.cllogin,false),
       [LS.traces]:state.traces, [LS.browsertab]:state.browserTab, [LS.tracelinks]:state.traceLinks,
       [LS.browsercart]:state.browserCart, [LS.customtags]:state.customTags, [LS.photomem]:state.photoMemory,
-      [LS.photorole]:state.photoRole, [LS.photonote]:state.photoNote,
+      [LS.photorole]:state.photoRole, [LS.photonote]:state.photoNote, [LS.momentstyle]:state.momentStyle,
       ['macaron_photo_album_tab']:state.photoAlbumTab, [LS.ttsroles]:state.ttsRoles,
       [LS.storyscripts]:state.storyScripts, [LS.storystate]:state.storyState,
       [LS.bank]:state.bank, [LS.onceonly]:state.onceOnly,
@@ -6351,6 +6374,48 @@ function delMoment(id){
   state.moments=state.moments.filter(x=>x.id!==id);
   save(LS.moments,state.moments); renderMomentList();
 }
+/* ★ v65：朋友圈封面背景 / 我的头像，点封面就换，纯本机 0 请求 */
+const MOMENT_BG_PRESETS=[
+  {id:'', name:'默认', css:'linear-gradient(150deg,#ffe3ec,#f4e6ff 55%,#e3f0ff)'},
+  {id:'bg_peach', name:'蜜桃', css:'linear-gradient(150deg,#ffd9c9,#ffe9e0 50%,#ffd6e8)'},
+  {id:'bg_mint', name:'薄荷', css:'linear-gradient(150deg,#d9f5ea,#e6f6ff 55%,#e9e4ff)'},
+  {id:'bg_sky', name:'晴空', css:'linear-gradient(150deg,#cfe8ff,#e7f0ff 50%,#ffe6f2)'},
+  {id:'bg_lilac',name:'紫雾', css:'linear-gradient(150deg,#e7dcff,#f3e6ff 50%,#ffe0ec)'},
+  {id:'bg_cream',name:'奶油', css:'linear-gradient(150deg,#fff1d9,#ffecdf 50%,#fbe4f0)'}
+];
+const MOMENT_AV_PRESETS=['🌷','🍓','🐰','🧸','🌙','🍰','🐱','🦋'];
+function setMomentStyle(what,val){
+  if(!state.momentStyle) state.momentStyle={av:'🌷',bg:''};
+  if(what==='av'||what==='bg') state.momentStyle[what]=val||'';
+  save(LS.momentstyle,state.momentStyle);
+  applyMomentStyle(); renderMomentStyleUI();
+}
+function applyMomentStyle(){
+  const st=state.momentStyle||{}, cov=$('momentCover'), av=$('momentCoverAv');
+  if(!cov||!av) return;
+  const bg=st.bg||'', pre=MOMENT_BG_PRESETS.find(x=>x.id===bg);
+  const src=(!pre && state.images[bg])?state.images[bg]:'';
+  cov.style.background=src?('url("'+src+'") center/cover no-repeat'):(pre?pre.css:'');
+  const a=st.av||'🌷', im=(state.images[a])?state.images[a]:'';
+  av.innerHTML=im?('<img src="'+im+'" alt="">'):esc(a);
+}
+function renderMomentStyleUI(){
+  const st=state.momentStyle||{}, bg=st.bg||'', av=st.av||'🌷';
+  const bgBox=$('msBgPresets'), avBox=$('msAvPresets');
+  if(bgBox) bgBox.innerHTML=MOMENT_BG_PRESETS.map(x=>
+    `<button class="${bg===x.id?'on':''}" style="background:${x.css}" title="${x.name}" onclick="setMomentStyle('bg','${x.id}')"></button>`).join('')
+    + (!MOMENT_BG_PRESETS.some(x=>x.id===bg)&&bg
+      ? `<button class="on" title="相册图片" style="background:url('${state.images[bg]||''}') center/cover"></button>`:'');
+  if(avBox) avBox.innerHTML=MOMENT_AV_PRESETS.map(x=>
+    `<button class="${av===x?'on':''}" onclick="setMomentStyle('av','${x}')">${x}</button>`).join('')
+    + (!MOMENT_AV_PRESETS.includes(av)&&av
+      ? `<button class="on" title="相册图片"><img src="${state.images[av]||''}" alt=""></button>`:'');
+}
+function openMomentStyle(){
+  const m=$('momentStyleMask'); if(m) m.classList.add('on');
+  renderMomentStyleUI();
+}
+function closeMomentStyle(){ const m=$('momentStyleMask'); if(m) m.classList.remove('on'); }
 /* ★ v62：封面右上角相机 → 弹层发动态，像真朋友圈 */
 function openMomentCompose(){
   const m=$('momentComposeMask'); if(m) m.classList.add('on');
@@ -6359,7 +6424,9 @@ function openMomentCompose(){
 function closeMomentCompose(){
   const m=$('momentComposeMask'); if(m) m.classList.remove('on');
 }
-function momentComposeFromAlbum(){ openAlbumPick(true); }
+function momentComposeFromAlbum(){ state.__msPick=''; openAlbumPick(true); }
+function momentStylePickBg(){ state.__msPick='bg'; openAlbumPick(false); }
+function momentStylePickAv(){ state.__msPick='av'; openAlbumPick(false); }
 function openAlbumPick(forMoment){
   const m=$('albumPickMask'); if(!m) return;
   const keys=localPhotoKeys().filter(k=>state.images[k]);
@@ -6374,6 +6441,12 @@ function openAlbumPick(forMoment){
 }
 function closeAlbumPick(){ const m=$('albumPickMask'); if(m) m.classList.remove('on'); }
 function pickComposePhoto(key){
+  const dest=state.__msPick||''; state.__msPick='';
+  if(dest==='bg'||dest==='av'){
+    if(key) setMomentStyle(dest,key);
+    closeAlbumPick(); openMomentStyle();
+    return;
+  }
   state.momentImgs=key?[key]:[];
   state.momentImg=key||null;
   if(key){ const sel=$('momentPhotoSel'); if(sel) sel.value='-1'; }
@@ -6381,6 +6454,7 @@ function pickComposePhoto(key){
   closeAlbumPick();
 }
 function renderMoments(){
+  applyMomentStyle();
   $('momentPhotoSel').innerHTML = '<option value="-1">不配图</option>' +
     PHOTOS.map((p,i)=>`<option value="${i}">${p.emoji} ${p.cap}</option>`).join('');
   renderMomentList();
@@ -6823,15 +6897,18 @@ function renderPanelPhotos(){
     `<div class="panel-photo" style="background:${x.g}" title="${x.cap}" onclick="sendPhotoMsg(${i})">${x.emoji}</div>`).join('')
     + mine.map(k=>`<div class="panel-photo" style="background:url('${state.images[k]}') center/cover;background-size:cover" title="点一下发给他" onclick="sendMyPhoto('${k}')">
         <button class="panel-del" onclick="event.stopPropagation();delPanelPhoto('${k}')" title="从本机删掉这张">✕</button>
-        ${photoRoleOf(k)&&roleName(photoRoleOf(k))?`<div class="photo-owner-badge">${esc(roleName(photoRoleOf(k)))}</div>`:''}
-        <select class="panel-tag-sel" onclick="event.stopPropagation()" onchange="setPhotoTag('${k}',this.value);event.stopPropagation()" title="这张是什么？他会照着认">
+        ${albumOf(k)!=='me'?`<div class="photo-owner-badge">${esc(albumOf(k)==='all'?'共用':(roleName(albumOf(k))||'他'))}</div>`:''}
+        <select class="panel-tag-sel" onclick="event.stopPropagation()" onchange="setPhotoTagOnly('${k}',this.value);event.stopPropagation()" title="这张是什么？他会照着认">
           <option value="">🏷 标记</option>
           ${allTags().map(t=>`<option value="${t.id}" ${tagOf(k)===t.id?'selected':''}>${t.name}</option>`).join('')}
           <option value="__new">✎ 新建标签…</option>
-          <option value="__norole">◇ 不指定男主</option>
-          ${state.roles.map(r=>`<option value="__role_${r.id}" ${photoRoleOf(k)===r.id?'selected':''}>📁 ${esc(r.name||'他')} 的相册</option>`).join('')}
+        </select>
+        <select class="panel-album-sel" onclick="event.stopPropagation()" onchange="setPhotoAlbum('${k}',this.value);event.stopPropagation()" title="放进哪本相册">
+          <option value="__none__" ${albumOf(k)==='me'?'selected':''}>◇ 我的相册</option>
+          <option value="__all__" ${albumOf(k)==='all'?'selected':''}>☆ 共用</option>
+          ${state.roles.map(r=>`<option value="${r.id}" ${albumOf(k)===r.id?'selected':''}>📁 ${esc(r.name||'他')}</option>`).join('')}
         </select></div>`).join('');
-  $('panelPhotoTip').textContent = mine.length ? '点图发出去；右上角 ✕ 删掉本机这张，底下小下拉标「自拍/合照」等，他会照着认' : '选一张相册里的照片发出去';
+  $('panelPhotoTip').textContent = mine.length ? '点图发出去；小下拉分别选「这张是什么」和「放进哪本相册」，☆ 共用=每本都能用' : '选一张相册里的照片发出去';
   renderNewTagBar();
 }
 /* ★ 加号里传的 chatimg_ 图，以前相册只列 photo_、加号面板又没删键，等于存了删不掉。
@@ -7139,7 +7216,7 @@ function rolePicsFor(roleId){
     && (tagInfo(tagOf(k))||{}).owner==='role'
     && (tagInfo(tagOf(k))||{}).roleKind!=='life'
     && !state.onceOnly[k]
-    && (albumOf(k)==='me' || albumOf(k)===roleId));
+    && (albumOf(k)==='me' || albumOf(k)==='all' || albumOf(k)===roleId));
 }
 /* ★ 他想发东西时，从「他的相册」里挑一张（本人/住处/物件/他身边的事都行） */
 function roleAlbumPick(roleId, tagId){
@@ -7169,7 +7246,7 @@ function roleSendPhoto(roleId, forcedIdx, askedHisPic){
   const mine=Object.keys(state.images).filter(k=>/^(chatimg_|photo_|momentimg_|giftimg_)/.test(k)
     && tagOf(k) && tagOf(k)!=='selfie' && (tagInfo(tagOf(k))||{}).owner!=='role'
     && !state.onceOnly[k]
-    && (albumOf(k)==='me' || albumOf(k)===roleId));
+    && (albumOf(k)==='me' || albumOf(k)==='all' || albumOf(k)===roleId));
   // ★ 他的相册里有东西时，像翻自己相册一样优先发出来
   const hisAlbum=albumPicsFor(roleId);
   if(hisAlbum.length && Math.random()<0.45){ const k=pick(hisAlbum);
@@ -10518,7 +10595,7 @@ function storyShowLog(){
   alert(txt.slice(0,3500)||'还没有日志');
 }
 
-const BUILD_TAG = 'v64 · 封面头像不再被裁';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
+const BUILD_TAG = 'v65 · 标签与相册分开·共用相册·可换封面';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
 function freeCardKey(kind,id){ return kind+':'+id; }
 function freeAppList(){ return iconCfg().filter(i=>!(i.app==='weather'&&state.wx.hidden)); }
 function freeWdgList(){ return (state.widgets||[]).slice(0,3).filter(id=>WIDGETS.some(w=>w.id===id)); }
