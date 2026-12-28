@@ -48,7 +48,8 @@ const ICONS = [
   {app:'games',    emoji:'🎮', name:'小游戏', bg:'#e3f0ff'},
   {app:'story',    emoji:'🎲', name:'文游',   bg:'#efe6ff'},
   {app:'decide',   emoji:'⚖️', name:'帮我选', bg:'#e8f3ff'},
-  {app:'map',      emoji:'🗺', name:'地图',   bg:'#e6f6ee'}];
+  {app:'map',      emoji:'🗺', name:'地图',   bg:'#e6f6ee'},
+  {app:'survey',   emoji:'📝', name:'问卷',   bg:'#fff0d8'}];
 /* ★ 桌面图标风格预设：一键换整套图案/底色/圆角，再叠加单格自定义 */
 const ICON_PRESETS = [
   {id:'macaron', name:'马卡龙（默认）', radius:20, emoji:{}, bg:{}},
@@ -212,6 +213,86 @@ const SELFIE_COMMENTS = {
   playful:['哦？被我抓到了，这张归我了。','一看就是你。这张我收下，算你欠我一次。','不用猜，除了你没人这么好看。']
 };
 /* ★ 官宣式动态文案 */
+/* ★ v61：朋友圈文案按「人设身份 + 说话风格」写，不再拿商品清单硬拼、不再谁都一个模板。
+   从 persona 里认身份关键词；认不出就退回 voice 池。全部本机话术，0 请求。 */
+const PERSONA_FLAVORS = [
+  {id:'boss',   re:/总裁|总|CEO|ceo|董事长|集团|公司|老板|商业|企业|资本|并购|上市/,
+   name:'掌控型/事业身份'},
+  {id:'doctor', re:/医生|外科|院长|主任|医院|手术|医师/, name:'医生'},
+  {id:'law',    re:/律师|法务|合伙人|法庭|检察|法官/, name:'法律'},
+  {id:'star',   re:/明星|演员|偶像|歌手|艺人|顶流|影帝|出道/, name:'公众人物'},
+  {id:'campus', re:/同校|校草|学长|学生|校园|大学|同学|图书馆|社团/, name:'校园'},
+  {id:'art',    re:/画家|设计|摄影|作家|写|音乐|钢琴|画室/, name:'创作'},
+  {id:'tech',   re:/程序|工程师|代码|算法|研发|实验室|科研/, name:'技术'},
+  {id:'chef',   re:/厨师|甜品|咖啡|面包|餐厅|主厨|烘焙/, name:'餐饮'}
+];
+function personaFlavor(role){
+  const p=String((role&&role.persona)||'');
+  return (PERSONA_FLAVORS.find(x=>x.re.test(p))||{}).id||'';
+}
+const MOMENT_BY_PERSONA = {
+  boss:{
+    post:['会议提前结束了。没安排别的，回她消息。','行程排到下周，只有今晚空着。','秘书问要不要取消晚上的应酬，我说取消。','签完最后一页，想起她说过今天会早睡。','今晚不赴局了。','司机说可以晚半小时走，我说不用。'],
+    official:['以后不用猜了。是她。','她的东西，以后记我账上。','公开一下：这位是我的女朋友，其余传闻到此为止。','不用再安排相亲了。是她。','以后我的行程里，给她留固定一栏。'],
+    trace:['让人送了份东西过去，没让写名字。','安排好了，不用她自己操心。','单子我批了，备注空着就行。','送到了，让她别问是谁。','秘书问要不要署名，我说不用。']
+  },
+  doctor:{
+    post:['下手术，外面天已经黑了。','今天排了六台，最后一台比预想顺利。','值班室的灯有点暗。'],
+    official:['是她。以后我的急诊之外，都归她管。','公布一件事：我有要照顾一辈子的人了。'],
+    trace:['给她留了份热的，嘱咐别空腹吃。','放在护士站了，让她记得拿。']
+  },
+  law:{
+    post:['卷宗合上，今天没再接新案。','庭审结束得早，难得准时下班。'],
+    official:['是她。这条不作保留陈述。','以后有关我的传闻，以这条为准：她是我的人。'],
+    trace:['东西送到了，签收人写的她。','没留凭据，也不必留。']
+  },
+  star:{
+    post:['收工早，机场没什么人。','今天没通告，睡到自然醒。'],
+    official:['不藏了。是她。','回应一下：对，是我很喜欢的人。'],
+    trace:['让人捎了一份过去，别写我名字。','热搜不用管，先把东西送到。']
+  },
+  campus:{
+    post:['下课早，图书馆还没关门。','今天那节课她坐第三排。','自习室灯坏了半盏。'],
+    official:['是她。以后不用再偷偷看了。','官宣一下：我旁边这位，是我喜欢很久的人。'],
+    trace:['放她桌角了，没留名字。','买了两份，另一份悄悄放她位置。','挑了很久，最后还是选了她随口提过的那款。']
+  },
+  art:{
+    post:['画到一半停了，窗外光很好。','今天洗出来的照片里只有一张满意。'],
+    official:['是她。以后每一张都先给她看。','这张留了很久，今天可以发出来了。'],
+    trace:['包好了，没署名。','挑了张纸，写了一句就装进去。']
+  },
+  tech:{
+    post:['版本提测完，难得准点走。','跑了一整天的实验，最后一组数据对了。'],
+    official:['是她。这个不用再迭代了。','公开一下：我的最优解是她。'],
+    trace:['下单了，收货人填的她。','备注栏空着，别多问。']
+  },
+  chef:{
+    post:['打烊了，留了一份没卖完的。','今天试的新配方，甜度刚好。'],
+    official:['是她。以后第一口都给她尝。','官宣：我的试吃员只有一位。'],
+    trace:['装好了，没放名片。','留了份热的，别让她自己付。']
+  }
+};
+/* 按身份优先、voice 兜底；同一条动态内避开上一句 */
+function momentLocalLine(role, kind, avoid){
+  const f=personaFlavor(role), v=(role&&role.voice)||'shy';
+  const byF=f&&MOMENT_BY_PERSONA[f]?MOMENT_BY_PERSONA[f][kind]:null;
+  const byV=kind==='official'?(OFFICIAL_POSTS[v]||OFFICIAL_POSTS.shy)
+    :kind==='trace'?(TRACE_MOMENT_POSTS[v]||TRACE_MOMENT_POSTS.shy)
+    :(MOMENT_POSTS[v]||MOMENT_POSTS.shy);
+  // ★ 认出身份就一律用该身份的专属句；认不出才退回说话风格池
+  const pool=(byF&&byF.length)?byF:byV;
+  let cand=pool.filter(x=>x!==avoid); if(!cand.length) cand=pool;
+  return pick(cand);
+}
+/* ★ 痕迹联动晒单：按人设口吻写完整的一句人话，绝不把购物车商品清单拼进朋友圈 */
+const TRACE_MOMENT_POSTS = {
+  shy:['…给她留了一点东西，没敢让她知道。','放在她会经过的地方了，就这样。','挑了很久，也不知道合不合她心意。'],
+  cool:['东西送到了。','留了一份，不用回。','不用问是谁。'],
+  sun:['给她准备了个小惊喜！猜猜是什么～','今天顺手挑了点东西，开心！'],
+  tsun:['…哼，顺手买的，别多想。','放那儿了，不是特意。'],
+  gentle:['给她留了份热的，慢慢用就好。','挑了很久，希望刚好合她心意。'],
+  playful:['猜猜我悄悄放了什么在她桌上～','留了点东西，写不写名字呢，算了。']
+};
 const OFFICIAL_POSTS = {
   shy:['…想了很久，还是发出来吧。以后这张照片，我想一直留着。是她。','不太会讲这种话。但今天想让大家知道，我旁边这个人，是我很喜欢的人。'],
   cool:['是她。','以后不用猜了。'],
@@ -262,23 +343,25 @@ const BUILTIN_PHOTO_TAGS = [
   {id:'friends',name:'和朋友玩',   hint:'她和朋友出去玩', owner:'me', words:/朋友|姐妹|聚会|出去玩|一起玩/},
   {id:'food',   name:'吃火锅美食', hint:'她在吃火锅/美食', owner:'thing', words:/火锅|吃|美食|饭|奶茶|餐厅/},
   {id:'view',   name:'风景',       hint:'她拍的风景', owner:'thing', words:/风景|云|海|天空|花|日落/},
-  {id:'gift',   name:'礼物',       hint:'一份礼物', owner:'thing', words:/礼物|送我|收到/}
+  {id:'gift',   name:'礼物',       hint:'一份礼物', owner:'thing', words:/礼物|送我|收到/},
+  {id:'hisself',name:'他本人的照片', hint:'他本人的一张照片', owner:'role', words:/他的照片|他本人|本人照|拍到他/}
 ];
 function allTags(){ return BUILTIN_PHOTO_TAGS.concat(state.customTags||[]); }
 function tagOf(key){ return (state.photoTags||{})[key]||''; }
 function tagInfo(id){ return allTags().find(t=>t.id===id); }
+/* ★ v63：不靠大类标签，照片可以只写一句自由的话说明"这是什么"；没写就用标签 */
+function photoNoteOf(key){ return String((state.photoNote||{})[key]||'').trim().slice(0,60); }
+function setPhotoNote(key,v){
+  if(!state.photoNote) state.photoNote={};
+  v=String(v||'').trim().slice(0,60);
+  if(v) state.photoNote[key]=v; else delete state.photoNote[key];
+  save(LS.photonote,state.photoNote);
+}
 function photoTagHint(key){
-  const t=tagInfo(tagOf(key)); return t ? t.hint : '';
+  return photoNoteOf(key) || ((tagInfo(tagOf(key))||{}).hint||'');
 }
 function photoOwner(key){
   const t=tagInfo(tagOf(key)); return t ? (t.owner||'me') : 'me';
-}
-/* ★ 身份声明按归属走：自定义「他的照片」不会再被写死成「不是你」 */
-function picIdentity(owner){
-  return owner==='role' ? '画面里的人是他本人（你），别认成别人，也别当成她；'
-    : owner==='us' ? '画面里是他和她的合照；'
-    : owner==='thing' ? ''
-    : '画面里如果出现人，那是她本人或她身边的人，不是你；';
 }
 const OWNER_NAME={me:'她',role:'他',us:'我们',thing:'风景物件'};
 function roleName(rid){ const r=state.roles.find(x=>x.id===rid); return r?(r.name||'他'):''; }
@@ -290,6 +373,21 @@ function photoRoleOf(key){
   const t=tagInfo(tagOf(key));
   return (t && t.forRole) ? t.forRole : '';
 }
+/* ★ v62：相册归属 = 我的相册 / 某位男主的相册。复用已有的 photoRole 作归属，不新增存档键 */
+function albumOf(key){
+  const r=(state.photoRole||{})[key];
+  if(r && r!=='__none__' && state.roles.some(x=>x.id===r)) return r;
+  return 'me';
+}
+function albumPicsFor(rid){
+  return localPhotoKeys().filter(k=>albumOf(k)===rid && state.images[k] && !state.onceOnly[k]);
+}
+function albumName(id){ return id==='me'?'我的相册':((roleName(id)||'他')+' 的相册'); }
+function albumTab(){ return state.photoAlbumTab && (state.photoAlbumTab==='me'||state.roles.some(r=>r.id===state.photoAlbumTab))?state.photoAlbumTab:'me'; }
+function setAlbumTab(id){
+  state.photoAlbumTab=id; try{ localStorage.setItem('macaron_photo_album_tab',JSON.stringify(id)); }catch(e){}
+  renderPhotos();
+}
 function setPhotoRole(key,rid){
   if(!state.photoRole) state.photoRole={};
   if(rid && state.roles.some(r=>r.id===rid)) state.photoRole[key]=rid;
@@ -297,19 +395,23 @@ function setPhotoRole(key,rid){
   save(LS.photorole,state.photoRole);
 }
 /* 给请求文本/历史摘要的一句归属说明：切到别的男主时明确"不是你" */
+/* ★ v63：相册归属只说明"这是从谁的相册拿的"，不猜画面里是谁；
+   她写了一句备注就带上，没写就不硬编。他的相册里放她的照片/合照完全合法。 */
 function photoRoleNote(key,roleId){
-  const r=photoRoleOf(key); if(!r) return '';
-  const t=tagInfo(tagOf(key));
-  if(!t || (t.owner||'me')!=='role') return '';
-  return r===roleId ? ('（这张是「'+roleName(r)+'」本人的照片）')
-    : ('（这张是「'+roleName(r)+'」的照片，不是你「'+roleName(roleId)+'」，别认成自己、别当作你们的合照或回忆）');
+  const r=albumOf(key); if(r==='me') return '';
+  const note=photoNoteOf(key);
+  return '（这张来自「'+roleName(r)+'」的相册'+(note?('，她写的是「'+note+'」'):'')+'）';
 }
 /* 身份声明：归属+当前角色一起判定，不再对谁都说"是你" */
-function picIdentity(owner, imgRole, roleId){
+/* ★ v63：身份只由标签/备注与当前角色判定，相册归属不再改写成"他的相册影像" */
+function picIdentity(owner, imgRole, roleId, hint){
   const nm=roleName(roleId);
+  const life=/住处|生活环境|东西|物件|房间|书房|办公室|常待|家|车|表|书|杯|随手拍|日常/.test(hint||'');
   if(owner==='role' && imgRole && roleId && imgRole!==roleId)
-    return '画面里是「'+roleName(imgRole)+'」的照片，不是你'+(nm?'（你是「'+nm+'」）':'')+'；别认成自己、别当成她，也别当作你们的合照或回忆；';
-  return owner==='role' ? '画面里的人是他本人（你'+(nm?'，'+nm:'')+'），别认成别人，也别当成她；'
+    return '画面里是「'+roleName(imgRole)+'」本人的照片，不是你'+(nm?'（你是「'+nm+'」）':'')+'；别认成自己、别当成她，也别当作你们的合照或回忆；';
+  return owner==='role' ? (life
+    ? '画面里是他那边的一张影像，按你看到的内容自然说一句，别硬说画面里的人是你；'
+    : '画面里的人是他本人（你'+(nm?'，'+nm:'')+'），别认成别人，也别当成她；')
     : owner==='us' ? '画面里是他和她的合照；'
     : owner==='thing' ? ''
     : '画面里如果出现人，那是她本人或她身边的人，不是你；';
@@ -458,7 +560,7 @@ const OPTS_DEFAULT = {roleSendPhoto:true, roleSendMoney:true, vision:true, proac
   callVoiceMode:'native', callFullDefault:true, callFirst:'role',
   callIn:true, callInRand:1, callInWho:'cur', callInCtx:true, callInCtxN:2,
   callInMode:'card', callInManual:true,
-  mapShare:false, decideAI:false, mentionNew:false, exportPlaces:false,
+  mapShare:false, decideAI:false, mentionNew:false, exportPlaces:false, surveyAI:false, officialAuto:false,
   freeDesk:false, realFull:false};
 /* ★ 每轮带上多少条聊天历史（条数越多越记得住，但每次请求的 input token 也越多） */
 const CTX_CHOICES = [
@@ -646,10 +748,12 @@ const LS = {
   browsercart:'macaron_browser_cart',
   tracelinks:'macaron_trace_links',
   customtags:'macaron_custom_photo_tags', photomem:'macaron_photo_memory',
-  photorole:'macaron_photo_role', ttsroles:'macaron_tts_roles',
+  photorole:'macaron_photo_role', photonote:'macaron_photo_note', ttsroles:'macaron_tts_roles',
   storyscripts:'macaron_story_scripts', storystate:'macaron_story_state',
   bank:'macaron_bank_bills', onceonly:'macaron_once_only',
-  decisions:'macaron_decisions', places:'macaron_places', mentions:'macaron_mention_log'
+  decisions:'macaron_decisions', places:'macaron_places', mentions:'macaron_mention_log',
+  surveys:'macaron_surveys', surveycustom:'macaron_survey_custom',
+  tracesby:'macaron_traces_by_role', tracewho:'macaron_trace_who', officialby:'macaron_official_by'
 };
 function load(k, fallback){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):fallback; }catch(e){ return fallback; } }
 function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -755,7 +859,9 @@ const state = {
   browserCart: load(LS.browsercart,[]),       // ★ 模拟购物车：随存档走，不扣钱、不进小金库
   customTags: load(LS.customtags,[]),         // ★ 自定义照片标签：{id,name,hint,owner}
   photoMemory: load(LS.photomem,[]),          // ★ 他"记住"的照片说明（本机轻量记录，不是模型存图）
-  photoRole: load(LS.photorole,{}),           // ★ 照片归属哪个男主：key -> roleId
+  photoRole: load(LS.photorole,{}),           // ★ 照片归属哪本相册：key -> roleId（'__none__'=我的相册）
+  photoNote: load(LS.photonote,{}),           // ★ 照片自由备注：key -> 一句"这是什么"
+  photoAlbumTab: load('macaron_photo_album_tab','me'), // ★ 相册页当前打开哪一本
   ttsRoles: load(LS.ttsroles,{}),             // ★ 每个男主的声音：rid -> {voice,model,engine,rate,pitch}
   storyScripts: load(LS.storyscripts,[]),     // ★ 文游剧本本：世界观/规则/视角/开场/输出格式/变量
   storyState: load(LS.storystate,null),       // ★ 文游进度本：回合/变量/日志/存档点（本机算，不花模型钱）
@@ -764,6 +870,11 @@ const state = {
   decisions: load(LS.decisions,[]),          // ★ 帮我选：决策卡（本机状态，AI 只写建议）
   places: load(LS.places,[]),                // ★ 我们的地图：地点卡，坐标只存本机
   mentionLog: load(LS.mentions,{date:'',n:0}), // ★ 偶尔提起：每天配额，共用本轮补充段
+  tracesBy: load(LS.tracesby,null),       // ★ v60：每位男主独立的痕迹本
+  traceWho: load(LS.tracewho,''),          // ★ 痕迹页选中的角色，''＝全部
+  officialBy: load(LS.officialby,{}),      // ★ 官宣配额按角色记：rid -> 日期
+  surveys: load(LS.surveys,[]),          // ★ 问卷本：我问他 / 他问我，答案随存档走
+  surveyCustom: load(LS.surveycustom,[]), // ★ 自己加的问题
   mentionPending: load('macaron_mention_pending',''), // 待提起的一句，注入一次即清，不导出
   browserSite: 'home',                    // 运行时：当前站点
   appStack: [],                         // App 间返回历史（运行时，不落盘）
@@ -938,6 +1049,7 @@ function openApp(name, record){
   if(name==='story') renderStory();
   if(name==='decide') renderDecide();
   if(name==='map') renderMap();
+  if(name==='survey') renderSurvey();
   if(name==='browser'||name==='chat') traceLinkTick(name);
 }
 /* ============================================================
@@ -2389,29 +2501,78 @@ function makeTraces(){
     t:now-i*(17+Math.floor(Math.random()*38))*60000
   }));
 }
+/* ★ v60：痕迹按男主分本。旧存档的 state.traces 一次性迁移到当时那位角色的本里，
+   之后 state.tracesBy 是真源，state.traces 只作兼容镜像。全视图汇总、单视图只看一人。 */
+function traceRoles(){ return (state.roles||[]).filter(r=>r&&r.id); }
+function traceScope(){ return state.traceWho&&traceRoles().some(r=>r.id===state.traceWho)?state.traceWho:''; }
+function saveTracesBy(){
+  save(LS.tracesby,state.tracesBy);
+  state.traces=(state.tracesBy||{})[traceScope()||state.cur]||[];
+  save(LS.traces,state.traces);
+}
 function ensureTraces(){
-  if(state.traces===null||state.traces===undefined){
-    state.traces=makeTraces(); save(LS.traces,state.traces);
+  if(!state.tracesBy || typeof state.tracesBy!=='object'){
+    state.tracesBy={};
+    const rid=state.cur||(traceRoles()[0]||{}).id||'r0';
+    state.tracesBy[rid]=Array.isArray(state.traces)&&state.traces.length?state.traces.slice():makeTraces();
   }
-  return state.traces;
+  let changed=false;
+  traceRoles().forEach(r=>{
+    if(!Array.isArray(state.tracesBy[r.id])){ state.tracesBy[r.id]=makeTraces(); changed=true; }
+  });
+  if(changed) saveTracesBy();
+  else { state.traces=(state.tracesBy||{})[traceScope()||state.cur]||[]; }
+  return tracesAll();
+}
+function tracesAll(){
+  ensureTracesQuiet();
+  const sc=traceScope(), by=state.tracesBy||{};
+  if(sc) return (by[sc]||[]).map(x=>Object.assign({},x,{_rid:sc}));
+  const out=[];
+  traceRoles().forEach(r=>{ (by[r.id]||[]).forEach(x=>out.push(Object.assign({},x,{_rid:r.id}))); });
+  return out;
+}
+function ensureTracesQuiet(){
+  if(!state.tracesBy || typeof state.tracesBy!=='object') return ensureTraces();
+  let changed=false;
+  traceRoles().forEach(r=>{ if(!Array.isArray(state.tracesBy[r.id])){ state.tracesBy[r.id]=makeTraces(); changed=true; } });
+  if(changed) saveTracesBy();
+}
+function traceOwnerOf(id){
+  const by=state.tracesBy||{};
+  for(const rid of Object.keys(by)) if((by[rid]||[]).some(x=>x.id===id)) return rid;
+  return traceScope()||state.cur;
+}
+function setTraceWho(id){
+  state.traceWho=(id&&traceRoles().some(r=>r.id===id))?id:'';
+  save(LS.tracewho,state.traceWho); saveTracesBy(); renderBrowser();
+  setBrowserStatus(state.traceWho?('只看「'+roleName(state.traceWho)+'」的痕迹 · 不用去聊天切人'):'看全部男主的痕迹 · 各自分开');
 }
 function freshTraces(){
-  state.traces=makeTraces(); save(LS.traces,state.traces);
-  renderBrowser(); setBrowserStatus('生成了一批本机模拟的痕迹 · 0 请求');
+  const sc=traceScope();
+  if(sc){ state.tracesBy[sc]=makeTraces(); }
+  else { traceRoles().forEach(r=>{ state.tracesBy[r.id]=makeTraces(); }); }
+  saveTracesBy(); renderBrowser();
+  setBrowserStatus((sc?'给「'+roleName(sc)+'」':'给每位男主各')+'生成了一批本机模拟的痕迹 · 0 请求');
 }
 function clearTraces(){
-  state.traces=[]; save(LS.traces,[]); renderBrowser();
+  const sc=traceScope();
+  if(sc) state.tracesBy[sc]=[];
+  else traceRoles().forEach(r=>{ state.tracesBy[r.id]=[]; });
+  saveTracesBy(); renderBrowser();
   setBrowserStatus('已清空，点上面的「↻ 生成一批」随时重新生成（购物车不受影响）');
 }
 function delTrace(id){
-  state.traces=(state.traces||[]).filter(x=>x.id!==id);
-  save(LS.traces,state.traces); renderBrowser();
+  const rid=traceOwnerOf(id);
+  state.tracesBy[rid]=(state.tracesBy[rid]||[]).filter(x=>x.id!==id);
+  saveTracesBy(); renderBrowser();
 }
 function traceToMemory(id){
-  const x=(state.traces||[]).find(t=>t.id===id); if(!x) return;
+  const by=state.tracesBy||{}; let x=null, rid=traceOwnerOf(id);
+  x=(by[rid]||[]).find(t=>t.id===id); if(!x) return;
   const d=new Date();
   state.memories.unshift({id:'m_'+Date.now(), date:dateKey(d),
-    text:(('「'+roleName(state.cur)+'」的痕迹 · ')+traceTypeName(x.type)+'：'+traceText(x)+(x.note?'（'+x.note+'）':'')).slice(0,500), imgKey:''});
+    text:(('「'+roleName(rid)+'」的痕迹 · ')+traceTypeName(x.type)+'：'+traceText(x)+(x.note?'（'+x.note+'）':'')).slice(0,500), imgKey:''});
   save(LS.memories,state.memories);
   setBrowserStatus('存进「我们的」回忆卡了 💌');
 }
@@ -2452,7 +2613,8 @@ function checkoutBrowserCart(site){
     text:names.join('、').slice(0,60),
     note:site==='shop'?'备注：别放贺卡，别写是谁':'备注：别让她自己付，放前台就好',
     src:'local', t:Date.now()};
-  state.traces=(state.traces||[]).concat([trace]); save(LS.traces,state.traces);
+  const trRid=traceScope()||state.cur||(traceRoles()[0]||{}).id;
+  (state.tracesBy[trRid]=state.tracesBy[trRid]||[]).push(trace); saveTracesBy();
   state.browserCart=(state.browserCart||[]).filter(x=>x.site!==site);
   save(LS.browsercart,state.browserCart);
   // ★ v50：模拟订单从「小银行」的游戏账扣，真实账一分不动
@@ -2535,19 +2697,21 @@ function goBrowserFind(w){
 }
 function renderTraces(){
   const box=$('browserTraces'); if(!box) return;
-  ensureTraces();
-  const list=(state.traces||[]).slice().sort((a,b)=>(b.t||0)-(a.t||0));
-  if(!list.length){
-    box.innerHTML=`<div class="ph-empty">这里空着 · 点「↻ 生成一批」让他按人设留点痕迹<br>全本机模拟，0 请求</div>
+  const list=tracesAll().slice().sort((a,b)=>(b.t||0)-(a.t||0));
+  const sc=traceScope(), roles=traceRoles();
+  const picker=`<div class="br-who"><span>看谁的痕迹</span><select class="inp" onchange="setTraceWho(this.value)">
+      <option value="" ${sc?'':'selected'}>全部男主（${roles.length} 位）</option>
+      ${roles.map(r=>`<option value="${esc(r.id)}" ${sc===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}
+    </select></div>`;
+  const empty=`<div class="ph-empty">这里空着 · 点「↻ 生成一批」让他按人设留点痕迹<br>全本机模拟，0 请求</div>
       <div class="row" style="gap:6px;margin-top:12px;justify-content:center">
         <button class="btn mini" onclick="freshTraces()">↻ 生成一批</button>
         ${(state.api.key && state.opts.traceAI)?'<button class="btn ghost mini" onclick="freshTracesAI()">✎ 让他写一批</button>':''}
       </div>`;
-    return;
-  }
+  if(!list.length){ box.innerHTML=picker+empty; return; }
   const meN=list.filter(x=>x.about==='me').length;
-  let html=`<div class="br-trace-head"><div><b>他的痕迹</b>
-      <div class="hint">${list.length} 条 · ${meN} 条跟你有关 · ${list.length-meN} 条是他自己的碎碎念</div></div>
+  let html=picker+`<div class="br-trace-head"><div><b>${sc?('「'+esc(roleName(sc))+'」的痕迹'):'大家的痕迹'}</b>
+      <div class="hint">${list.length} 条 · ${meN} 条跟你有关 · ${list.length-meN} 条是他自己的碎碎念${sc?'':' · 每位男主各自一本，不用去聊天切人'}</div></div>
     <div class="row" style="gap:6px"><button class="btn ghost mini" onclick="freshTraces()">↻ 换一批</button>
     ${(state.api.key && state.opts.traceAI)?'<button class="btn ghost mini" onclick="freshTracesAI()">✎ 让他写一批</button>':''}
     <button class="btn ghost mini" onclick="clearTraces()">清空</button></div></div>`;
@@ -2558,6 +2722,7 @@ function renderTraces(){
     const isQuery=(x.type==='search'||x.type==='find');
     return `<div class="br-trace ${x.about==='self'?'self':''} ${isQuery?'query':''}">
       <div class="br-trace-top"><span class="br-kind">${traceTypeName(x.type)}</span>${x.src==='api'?'<span class="br-tag-ai">模型写的</span>':''}
+        ${!sc?`<span class="br-tag-who">${esc(roleName(x._rid))}</span>`:''}
         <span class="br-time">${two(d.getHours())}:${two(d.getMinutes())}</span>
         ${x.about==='me'?'<span class="br-tag-me">跟你有关</span>':'<span class="br-tag-self">他的碎碎念</span>'}</div>
       ${isQuery?`<div class="br-query"><span>🔍</span><b>${esc(traceText(x))}</b><span class="br-query-go">↗</span></div>`
@@ -2616,9 +2781,9 @@ function blendTraceGen(rows){
   return out.map((x,i)=>({id:'tr_'+now+'_'+i, type:x.type, about:x.about, text:x.text,
     note:x.note||'', src:x.src||'local', t:now-i*(17+Math.floor(Math.random()*38))*60000}));
 }
-async function apiTraceGen(){
+async function apiTraceGen(rid){
   if(!state.api.key) return null;
-  const role=state.roles.find(r=>r.id===state.cur)||state.roles[0]; if(!role) return null;
+  const role=state.roles.find(r=>r.id===(rid||state.cur))||state.roles[0]; if(!role) return null;
   const seed=traceSeed();
   const sys='你现在扮演「'+role.name+'」。人设如下：'+role.persona+'。说话风格：'+voiceOf(role).desc
     +(role.catchphrase?('，口癖是「'+role.catchphrase+'」'):'')
@@ -2649,10 +2814,12 @@ async function apiTraceGen(){
 async function freshTracesAI(){
   if(!state.opts.traceAI){ setBrowserStatus('设置里没开「让他写痕迹」，仍是本机模拟 · 0 请求'); return; }
   if(!state.api.key){ setBrowserStatus('没接 API，写不了，仍是本机模拟 · 0 请求'); return; }
-  setBrowserStatus('让他按人设写一批…（1 次请求）');
-  const list=await apiTraceGen();
+  const fr=traceScope()||state.cur||(traceRoles()[0]||{}).id;
+  setBrowserStatus('让「'+roleName(fr)+'」按人设写一批…（1 次请求）');
+  const list=await apiTraceGen(fr);
   if(!list){ setBrowserStatus('没写成（接口失败 / 格式不对），已回退本机题库'); return; }
-  state.traces=list; save(LS.traces,state.traces); renderBrowser();
+  state.tracesBy[fr]=list.map(x=>{const o=Object.assign({},x);delete o._rid;return o;});
+  saveTracesBy(); renderBrowser();
   const aiN=list.filter(x=>x.src==='api').length;
   setBrowserStatus('他写了 '+aiN+' 条 · 本次 1 次请求（其余本机补齐）');
 }
@@ -2679,8 +2846,8 @@ function renderTraceCfgHint(){
           :'已开，但没接 API：写不了，痕迹仍是本机题库。')
     : '默认关：痕迹永远是本机题库，0 请求。';
 }
-function tracePickMe(){
-  const list=(state.traces||[]).filter(x=>x.about==='me');
+function tracePickMe(rid){
+  const list=tracesAll().filter(x=>x.about==='me' && (!rid||x._rid===rid));
   const pref=list.filter(x=>['takeout','order','cart'].includes(x.type));
   return pick(pref.length?pref:list) || null;
 }
@@ -2688,35 +2855,38 @@ function tracePickMe(){
 function traceLinkTick(where){
   if(!state.opts.traceLink || inQuietHours()) return;
   ensureTraces();
-  const log=traceLinkToday(), role=state.roles.find(r=>r.id===state.cur)||state.roles[0];
-  if(!role || !(state.traces||[]).length) return;
+  const log=traceLinkToday();
+  const sc=traceScope();
+  // ★ v60：不再只认「聊天里选中的那位」。单视图就用他；全部视图从有痕迹、
+  //   今天还没联动过的男主里挑一位——别的男主的痕迹也能自己活起来。
+  const cand=sc?[sc]:traceRoles().map(r=>r.id).filter(rid=>(state.tracesBy[rid]||[]).length);
+  if(!cand.length) return;
+  const rid=pick(cand), role=state.roles.find(r=>r.id===rid)||state.roles[0];
+  if(!role) return;
   let changed=false;
   const v=voiceOf(role), pool=TRACE_LINK_LINES[v.raw?'shy':(role.voice||'shy')]||TRACE_LINK_LINES.shy;
-  // ① 到点来一条私聊；② 打开聊天时偶尔提起（共用同一条配额，不刷屏）
   const chance = where==='chat' ? 0.5 : 0.3;
   if(!log.dm && Math.random()<chance){
-    const x=tracePickMe();
+    const x=tracePickMe(rid);
     const line=where==='chat' && Math.random()<0.45
       ? ('…刚在翻'+String(x?x.text:'那个')+'，就想到你了。')
       : pick(pool);
     log.dm=1; if(where==='chat') log.mention=1; changed=true;
     setTimeout(()=>pushPrivateLine(role.id,line.slice(0,90)),1500+Math.random()*900);
   }
-  // ③ 发一条朋友圈晒单（独立配额，不占原有 momentLog）
   if(!log.moment && Math.random()<0.35){
-    const x=tracePickMe();
-    const text=x?('挑了很久，'+String(x.text).slice(0,16)+'。…不写是谁。'):'今天顺手挑了点东西。';
+    const x=tracePickMe(rid);
+    const text=momentLocalLine(role,'trace');   // ★ v61：按人设写完整的一句人话，不拼商品清单
     log.moment=1; changed=true;
     const m={id:'m_'+Date.now()+'_trace', rid:role.id, text, photo:-1, imgKey:null,
       t:Date.now(), likes:[], comments:[], official:false, event:'trace'};
     state.moments.push(m); save(LS.moments,state.moments);
   }
-  // ④ 自动存一张回忆卡（默认关）
   if(state.opts.traceMemory && !log.memory && Math.random()<0.4){
-    const x=tracePickMe(); if(x){
+    const x=tracePickMe(rid); if(x){
       log.memory=1; changed=true;
       state.memories.unshift({id:'m_'+Date.now()+'_trace', date:dateKey(new Date()),
-        text:('他的痕迹 · '+traceTypeName(x.type)+'：'+traceText(x)+(x.note?'（'+x.note+'）':'')).slice(0,500), imgKey:''});
+        text:('「'+roleName(rid)+'」的痕迹 · '+traceTypeName(x.type)+'：'+traceText(x)+(x.note?'（'+x.note+'）':'')).slice(0,500), imgKey:''});
       save(LS.memories,state.memories);
     }
   }
@@ -3469,8 +3639,8 @@ async function apiReply(userText, role, roleId, visionKey, tagHint, excludeMsgs,
                 content:m.who==='me'?msgDigest(m):stripAct(msgDigest(m))}));
     const wc = opt.worldContext!==undefined ? opt.worldContext : worldContext(role, userText, histories);
     // ★ 识图：OpenAI 兼容的 vision 消息，图片压到 768px 的 jpeg data URL 再发
-    const IMG_ROLE = visionKey?photoRoleOf(visionKey):'';
-    const PIC_ID=picIdentity(visionKey?photoOwner(visionKey):'me', IMG_ROLE, roleId);
+    const IMG_ROLE = visionKey?(albumOf(visionKey)==='me'?'':albumOf(visionKey)):'';
+    const PIC_ID=picIdentity(visionKey?photoOwner(visionKey):'me', IMG_ROLE, roleId, visionKey?photoTagHint(visionKey):'');
     const NO_LOOK='（她发来一张图片，但你现在看不到图的内容，别猜图里有什么、别编细节，只按她发了张照片这件事自然接一句）';
     const bodyText = opt.digestText || userText || '（她发来一张图片）';
     let userContent = opt.preHistory ? (opt.preHistory+'\n\n她刚说：'+(bodyText||'')) : bodyText;
@@ -3625,22 +3795,33 @@ function clearChat(all){
    ============================================================ */
 function localPhotoKeys(){ return Object.keys(state.images).filter(k=>k.startsWith('photo_')).sort(); }
 function renderPhotos(){
-  const built = PHOTOS.map((p,i)=>`
+  const tab=albumTab();
+  const tabs=$('albumTabs');
+  if(tabs) tabs.innerHTML=[{id:'me'}].concat(state.roles.map(r=>({id:r.id}))).map(a=>
+    `<button class="${tab===a.id?'on':''}" onclick="setAlbumTab('${a.id}')">${esc(albumName(a.id))}</button>`).join('');
+  const hint=$('albumHint');
+  if(hint) hint.textContent=tab==='me'
+    ? '我的相册：她的自拍、合照、日常。她发朋友圈、发图可以从这里选。'
+    : '「'+albumName(tab)+'」：想让他发的图都放这里，画面里是谁都行；他发朋友圈、发图、官宣就从这本里自己挑。';
+  // 内置渐变图只在「我的相册」出现
+  const built = tab==='me' ? PHOTOS.map((p,i)=>`
     <div><div class="photo" style="background:${p.g}" onclick="openPhoto(${i})">${p.emoji}</div>
-    <div class="photo-cap">${p.cap}</div></div>`).join('');
-  const mine = localPhotoKeys().map(k=>`
+    <div class="photo-cap">${p.cap}</div></div>`).join('') : '';
+  const mine = albumPicsFor(tab).map(k=>`
     <div class="photo-tile"><div class="photo" style="background-image:url('${state.images[k]}');background-size:cover;background-position:center" onclick="openLocalPhoto('${k}')"></div>
       <button class="photo-del" onclick="delLocalPhoto('${k}')" title="删除这张">✕</button>
-      ${photoRoleOf(k)&&roleName(photoRoleOf(k))?`<div class="photo-owner-badge">${esc(roleName(photoRoleOf(k)))}</div>`:''}
-      <select class="photo-tag-sel" onchange="setPhotoTag('${k}',this.value)" title="这张是什么？男主会照着它认">
-        <option value="">🏷 标记这张</option>
+      ${tab!=='me'?`<div class="photo-owner-badge">${esc(roleName(tab)||'他')}</div>`:''}
+      <input class="photo-note-inp" value="${esc(photoNoteOf(k))}" placeholder="✎ 这张是什么（可不写）" onchange="setPhotoNote('${k}',this.value);renderPhotos()">
+      <select class="photo-tag-sel" onchange="setPhotoTag('${k}',this.value)" title="可选标签 / 放进哪本相册">
+        <option value="">🏷 可选标签</option>
         ${allTags().map(t=>`<option value="${t.id}" ${tagOf(k)===t.id?'selected':''}>${t.name}</option>`).join('')}
         <option value="__new">✎ 新建标签…</option>
-        <option value="__role__" disabled>── 指定属于谁 ──</option>
-        <option value="__norole">◇ 不指定男主</option>
-        ${state.roles.map(r=>`<option value="__role_${r.id}" ${photoRoleOf(k)===r.id?'selected':''}>👤 ${esc(r.name||'他')}的照片</option>`).join('')}
+        <option value="__role__" disabled>── 放进哪本相册 ──</option>
+        <option value="__norole" ${tab==='me'?'selected':''}>◇ 我的相册</option>
+        ${state.roles.map(r=>`<option value="__role_${r.id}" ${tab===r.id?'selected':''}>📁 ${esc(r.name||'他')} 的相册</option>`).join('')}
       </select></div>`).join('');
-  $('photoGrid').innerHTML = built + mine;
+  $('photoGrid').innerHTML = built + mine + (tab!=='me'&&!mine
+    ? '<div class="ph-empty" style="grid-column:1/-1">这本还空着 · 切到这本再「＋ 上传」，或把我的相册里的图用下拉移过来</div>' : '');
 }
 function openPhoto(i){
   const p = PHOTOS[i];
@@ -3658,6 +3839,8 @@ function uploadPhoto(input){
   if(!f){ return; }
   if(!/^image\//.test(f.type)){ alert('请选图片文件（png/jpg/webp/gif 等）'); return; }
   const key='photo_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
+  const tab=albumTab();
+  if(tab!=='me') setPhotoRole(key,tab);
   imgPut({key,blob:f}).then(()=>{
     state.images[key]=URL.createObjectURL(f); renderPhotos();
   }).catch(()=>{
@@ -5718,10 +5901,13 @@ async function exportSave(){
       [LS.cllogin]:load(LS.cllogin,false),
       [LS.traces]:state.traces, [LS.browsertab]:state.browserTab, [LS.tracelinks]:state.traceLinks,
       [LS.browsercart]:state.browserCart, [LS.customtags]:state.customTags, [LS.photomem]:state.photoMemory,
-      [LS.photorole]:state.photoRole, [LS.ttsroles]:state.ttsRoles,
+      [LS.photorole]:state.photoRole, [LS.photonote]:state.photoNote,
+      ['macaron_photo_album_tab']:state.photoAlbumTab, [LS.ttsroles]:state.ttsRoles,
       [LS.storyscripts]:state.storyScripts, [LS.storystate]:state.storyState,
       [LS.bank]:state.bank, [LS.onceonly]:state.onceOnly,
-      [LS.decisions]:state.decisions, [LS.places]:state.places, [LS.mentions]:state.mentionLog
+      [LS.decisions]:state.decisions, [LS.places]:state.places, [LS.mentions]:state.mentionLog,
+      [LS.surveys]:state.surveys, [LS.surveycustom]:state.surveyCustom,
+      [LS.tracesby]:state.tracesBy, [LS.tracewho]:state.traceWho, [LS.officialby]:state.officialBy
     };
     Object.keys(snap).forEach(k=>{ if(!(k in pack.ls)) pack.ls[k]=JSON.stringify(snap[k]); });
     if(!includeApi) delete pack.ls[LS.api];   // 不勾就完全不带 Key，也不删新设备已有配置
@@ -5920,6 +6106,9 @@ function renderOpts(){
   $('optMapShare').checked = !!state.opts.mapShare;
   $('optMentionNew').checked = !!state.opts.mentionNew;
   $('optExportPlaces').checked = !!state.opts.exportPlaces;
+  $('optSurveyAI').checked = !!state.opts.surveyAI;
+  $('optOfficialAuto').checked = !!state.opts.officialAuto;
+  try{ renderOfficialNowWho(); }catch(e){}
   updateNameWho();
   $('optCalLunar').checked = state.opts.calLunar!==false;
   $('optMergeBurst').checked = state.opts.mergeBurst!==false;
@@ -5994,7 +6183,7 @@ function saveOpts(){
               asrModel:(state.opts.asrModel||'whisper-1'),
               tts:$('optTTS')?!!$('optTTS').checked:!!state.opts.tts,
               decideAI:!!$('optDecideAI').checked, mapShare:!!$('optMapShare').checked, mentionNew:!!$('optMentionNew').checked,
-              exportPlaces:!!$('optExportPlaces').checked,
+              exportPlaces:!!$('optExportPlaces').checked, surveyAI:!!$('optSurveyAI').checked, officialAuto:!!$('optOfficialAuto').checked,
               ttsModel:state.opts.ttsModel||'tts-1', ttsVoice:state.opts.ttsVoice||'alloy', ttsBurst:state.opts.ttsBurst||'merge',
               ttsEngine:state.opts.ttsEngine||'api', ttsPath:state.opts.ttsPath||'/audio/speech',
               actFreq:($('setActFreq')?($('setActFreq').value||'sometimes'):(state.opts.actFreq||'sometimes')),
@@ -6105,46 +6294,97 @@ function showWealthDesc(){
 /* ---------- C2. 朋友圈 ---------- */
 function fmtMomentTime(t){
   if(!t) return '早些时候';
-  const d=new Date(t), n=new Date();
-  if(d.toDateString()===n.toDateString()) return '今天 '+two(d.getHours())+':'+two(d.getMinutes());
-  return (d.getMonth()+1)+'/'+d.getDate()+' '+two(d.getHours())+':'+two(d.getMinutes());
+  const d=new Date(t), n=new Date(), diff=(n-d)/60000;
+  if(diff<1) return '刚刚';
+  if(diff<60) return Math.floor(diff)+' 分钟前';
+  if(d.toDateString()===n.toDateString()) return two(d.getHours())+':'+two(d.getMinutes());
+  const y=new Date(n.getTime()-86400000);
+  if(d.toDateString()===y.toDateString()) return '昨天 '+two(d.getHours())+':'+two(d.getMinutes());
+  return (d.getMonth()+1)+'月'+d.getDate()+'日 '+two(d.getHours())+':'+two(d.getMinutes());
 }
+/* ★ v60：多图九宫格（imgKeys 优先，兼容旧 imgKey / 内置渐变 photo） */
 function momentPhotoHTML(m){
-  if(m.imgKey && state.images[m.imgKey]){
-    return `<div class="moment-photo pic" style="background-image:url('${state.images[m.imgKey]}')" onclick="viewMomentImage('${m.imgKey}')"></div>`;
-  }
+  const keys=Array.isArray(m.imgKeys)&&m.imgKeys.length?m.imgKeys
+    :(m.imgKey&&state.images[m.imgKey]?[m.imgKey]:[]);
   const idx=m.photo;
+  const cells=keys.filter(k=>state.images[k]).map(k=>
+    `<div class="moment-photo pic" onclick="viewMomentImage('${k}')"><img src="${state.images[k]}" alt="" onerror="this.parentNode.classList.add('dead')"></div>`).join('');
+  if(cells) return `<div class="moment-grid ${keys.length===1?'one':keys.length===2?'two':''}">${cells}</div>`;
   if(idx==null||idx<0||!PHOTOS[idx]) return '';
   const p=PHOTOS[idx];
-  return `<div class="moment-photo" style="background:${p.g}">${p.emoji}</div>`;
+  return `<div class="moment-grid one"><div class="moment-photo" style="background:${p.g}">${p.emoji}</div></div>`;
 }
 function viewMomentImage(key){
-  $('pvContent').innerHTML=`<div class="chat-img" style="width:240px;height:300px;background-image:url('${state.images[key]}')"></div>`;
+  const src=state.images[key]||'';
+  $('pvContent').innerHTML=`<div class="chat-img" style="width:240px;height:300px;${src?`background-image:url('${src}')`:''}"></div>`;
   $('pvName').textContent='朋友圈图片'; $('portraitView').classList.add('on');
 }
 function renderMomentList(){
+  const cov=$('momentCoverName'); if(cov) cov.textContent=(state.myName||'我')+'';
   $('momentList').innerHTML = (state.moments||[]).slice().reverse().map(m=>{
     const r=(state.roles||[]).find(x=>x.id===m.rid);
     const isMe = m.rid==='me';
-    const nm = isMe ? '我' : (r?r.name:'某位朋友');
+    const nm = isMe ? (state.myName||'我') : (r?r.name:'某位朋友');
     const av = isMe ? '<div class="contact-av" style="background:#ffe1ea;display:flex;align-items:center;justify-content:center;font-size:18px">🌷</div>' : `<div class="contact-av">${avatarHTML(r,40)}</div>`;
+    const likes=(m.likes||[]).map(x=>x==='me'?(state.myName||'我'):((state.roles.find(r=>r.id===x)||{}).name||'')).filter(Boolean);
+    const cmts=(m.comments||[]);
     return `<div class="moment-card">
-      <div class="moment-head">${av}<div><div class="moment-nm">${esc(nm)}${!isMe?worldBadge(r):''}${m.selfie?'<span class="moment-badge selfie">📷 我的自拍</span>':''}${m.official?'<span class="moment-badge official">官宣</span>':''}${m.gift?'<span class="moment-badge gift">🎁 收到礼物'+(m.giftName?' · '+esc(m.giftName):'')+'</span>':''}</div><div class="moment-time">${fmtMomentTime(m.t)}</div></div></div>
+      <div class="moment-head">${av}<div style="flex:1;min-width:0">
+        <div class="moment-nm">${esc(nm)}${!isMe?worldBadge(r):''}${m.selfie?'<span class="moment-badge selfie">📷 我的自拍</span>':''}${m.official?'<span class="moment-badge official">官宣'+(m.officialPic?' · '+esc(m.officialPic):'')+'</span>':''}${m.gift?'<span class="moment-badge gift">🎁 收到礼物'+(m.giftName?' · '+esc(m.giftName):'')+'</span>':''}</div>
+        <div class="moment-time">${fmtMomentTime(m.t)}</div></div>
+        <button class="moment-del" onclick="delMoment('${m.id}')" title="删掉这条">⋯</button></div>
       <div class="moment-text">${esc(m.text||'')}</div>
       ${momentPhotoHTML(m)}
-      <div class="moment-acts">
-        <button class="btn ghost mini" onclick="tapMomentLike('${m.id}')">${(m.likes||[]).includes('me')?'♥ 已赞':'♡ 赞'}</button>
+      ${m.loc?`<div class="moment-loc">📍 ${esc(m.loc)}</div>`:''}
+      <div class="moment-foot"><span></span><div class="moment-acts">
+        <button class="btn ghost mini" onclick="tapMomentLike('${m.id}')">${(m.likes||[]).includes('me')?'♥ 取消':'♡ 赞'}</button>
         <button class="btn ghost mini moment-cmt-btn" onclick="tapMomentComment('${m.id}')">💬 评论</button>
-        <div class="moment-likes">${(m.likes||[]).length? '❤ '+(m.likes||[]).map(x=>x==='me'?'我':((state.roles.find(r=>r.id===x)||{}).name||'')).filter(Boolean).join('、') : '还没有人点赞'}</div>
-      </div>
-      ${(m.comments||[]).map(c=>`<div class="moment-com"><b>${esc(c.rid==='me'?'我':((state.roles.find(r=>r.id===c.rid)||{}).name||'他'))}：</b>${esc(c.text)}</div>`).join('')}
+      </div></div>
+      ${likes.length||cmts.length?`<div class="moment-likes">${likes.length?'❤ <span class="ht">'+esc(likes.join('、'))+'</span>':''}</div>`:''}
+      ${cmts.map(c=>`<div class="moment-com"><b>${esc(c.rid==='me'?(state.myName||'我'):((state.roles.find(r=>r.id===c.rid)||{}).name||'他'))}：</b>${esc(c.text)}</div>`).join('')}
     </div>`;
   }).join('');
+}
+function delMoment(id){
+  const m=(state.moments||[]).find(x=>x.id===id); if(!m) return;
+  if(!confirm('删掉这条朋友圈？（只删这一条，聊天和相册都不动）')) return;
+  state.moments=state.moments.filter(x=>x.id!==id);
+  save(LS.moments,state.moments); renderMomentList();
+}
+/* ★ v62：封面右上角相机 → 弹层发动态，像真朋友圈 */
+function openMomentCompose(){
+  const m=$('momentComposeMask'); if(m) m.classList.add('on');
+  const t=$('momentText'); if(t) setTimeout(()=>t.focus(),120);
+}
+function closeMomentCompose(){
+  const m=$('momentComposeMask'); if(m) m.classList.remove('on');
+}
+function momentComposeFromAlbum(){ openAlbumPick(true); }
+function openAlbumPick(forMoment){
+  const m=$('albumPickMask'); if(!m) return;
+  const keys=localPhotoKeys().filter(k=>state.images[k]);
+  $('albumPickGrid').innerHTML=keys.length?keys.map(k=>`
+    <div class="photo-tile"><div class="photo" style="background-image:url('${state.images[k]}');background-size:cover;background-position:center"
+      onclick="pickComposePhoto('${k}',${forMoment?'true':'false'})"></div>
+      <div class="photo-cap">${esc((tagInfo(tagOf(k))||{}).name||albumName(albumOf(k)))}</div></div>`).join('')
+    + `<div class="photo-tile"><div class="photo" style="background:#fff0f5;display:flex;align-items:center;justify-content:center;font-size:26px"
+      onclick="pickComposePhoto('',false)">🈚</div><div class="photo-cap">不配图</div></div>`
+    : '<div class="ph-empty" style="grid-column:1/-1">相册还空着 · 去相册上传一张吧</div>';
+  m.classList.add('on');
+}
+function closeAlbumPick(){ const m=$('albumPickMask'); if(m) m.classList.remove('on'); }
+function pickComposePhoto(key){
+  state.momentImgs=key?[key]:[];
+  state.momentImg=key||null;
+  if(key){ const sel=$('momentPhotoSel'); if(sel) sel.value='-1'; }
+  const st=$('momentImgStatus'); if(st) st.textContent=key?'已从相册选好一张，点「发表」发出去 ✔':'不配图';
+  closeAlbumPick();
 }
 function renderMoments(){
   $('momentPhotoSel').innerHTML = '<option value="-1">不配图</option>' +
     PHOTOS.map((p,i)=>`<option value="${i}">${p.emoji} ${p.cap}</option>`).join('');
   renderMomentList();
+  try{ renderOfficialNowWho(); }catch(e){}
 }
 /* ============================================================
    12b. ★ 男主的朋友圈：主动发动态 / 认出自拍 / 官宣 / 回私聊
@@ -6183,60 +6423,146 @@ async function apiText(extra, hint, role, imgUrl, kind){
   }catch(e){ return null; }
 }
 function localMomentPost(role, ev){
-  const v=(role&&role.voice)||'shy';
-  const pool=MOMENT_POSTS[v]||MOMENT_POSTS.shy;
-  let t=pick(pool);
+  let t=momentLocalLine(role,'post');
   if(ev.key==='birthday' || ev.key==='love') t+=' 🎂';
   return t;
 }
-/* 男主发一条动态：official=true 为官宣，配图直接用她的自拍 */
-async function rolePostMoment(role, ev, official, imgKey){
-  if(!role) return;
-  const log=momentLogToday();
-  if(official){
-    if(log.official===dateKey(new Date())) return;   // 一天只官宣一次，独立配额
-  }else{
-    if(log.posts.includes(role.id) || log.posts.length>=2) return;
+/* ★ v60 官宣：配额按男主分别记，配图可为合照/她的照片/内置/无图，
+   不再要求她先发一张自拍、也不用为每位男主各发一遍。 */
+function officialDone(rid){ return state.officialBy[rid]===dateKey(new Date()); }
+function markOfficial(rid){ state.officialBy[rid]=dateKey(new Date()); save(LS.officialby,state.officialBy); }
+/* ★ v61：他自己挑配图——自拍也行、合照也行、别的图也行、不配图也行 */
+function localPhotoByTag(tag){ return localPhotoKeys().filter(k=>tagOf(k)===tag && !state.onceOnly[k] && state.images[k]); }
+function officialPicFor(role, prefer){
+  const hisAlbum=albumPicsFor(role.id);
+  if(hisAlbum.length && Math.random()<0.6)
+    return {key:pick(hisAlbum),kind:'album'};
+  const selfies=localPhotoByTag('selfie'), couples=localPhotoByTag('couple');
+  const others=localPhotoKeys().filter(k=>!selfies.includes(k)&&!couples.includes(k)&&!state.onceOnly[k]&&state.images[k]);
+  if(prefer&&prefer.imgKey&&state.images[prefer.imgKey])
+    return {key:prefer.imgKey,kind:prefer.picKind||'selfie'};
+  const f=personaFlavor(role);
+  // 身份气质会影响偏好，但自拍/合照始终在候选里，不是必须
+  const bag=[];
+  if(selfies.length) bag.push({key:pick(selfies),kind:'selfie'});
+  if(couples.length) bag.push({key:pick(couples),kind:'couple'},{key:pick(couples),kind:'couple'});
+  if(others.length) bag.push({key:pick(others),kind:'photo'});
+  bag.push({key:'',kind:'builtin'},{key:'',kind:'none'});
+  if(f==='boss'||f==='law'||f==='star') bag.push({key:'',kind:'none'});
+  if(f==='campus'||f==='art') bag.push({key:'',kind:'builtin'});
+  return pick(bag);
+}
+function officialPicLabel(kind){
+  return kind==='selfie'?'她的自拍':kind==='couple'?'合照':kind==='photo'?'相册图片':kind==='album'?'他的相册':kind==='builtin'?'小图':'';
+}
+function renderOfficialNowWho(){
+  const el=$('officialNowWho'); if(!el) return;
+  const cur=el.value;
+  el.innerHTML=(state.roles||[]).map(r=>`<option value="${esc(r.id)}">${esc(r.name||'他')}${officialDone(r.id)?'（今天已官宣）':''}</option>`).join('');
+  if(cur&&(state.roles||[]).some(r=>r.id===cur)) el.value=cur;
+}
+function officialNowStatus(t,bad){ const e=$('officialNowStatus'); if(e){e.textContent=t||'';e.classList.toggle('warn',!!bad);} }
+/* 设置里收着的手动口子：不是朋友圈页的大按钮 */
+async function officialNow(){
+  const el=$('officialNowWho'), rid=el&&el.value;
+  const r=(state.roles||[]).find(x=>x.id===rid);
+  if(!r){ officialNowStatus('先去角色管理加一位男主吧',true); return; }
+  if(officialDone(r.id)){ officialNowStatus('他今天已经官宣过啦，明天再来，或换一位',true); return; }
+  const pic=officialPicFor(r);
+  const done=await rolePostMoment(r, proactiveEvent(r.id), true, pic.key||null, {picKind:pic.kind,tone:'auto'});
+  officialNowStatus(done?('「'+r.name+'」自己发了一条官宣'+(pic.kind!=='none'?'（'+officialPicLabel(pic.kind)+'）':'')
+    +(state.api.key?' · 文案 1 次请求':' · 0 请求')):'没发出去，稍后再试',!done);
+  if(done) queueMention(r.name+'在朋友圈官宣了');
+}
+async function officialAllNow(){
+  const cand=(state.roles||[]).filter(r=>!officialDone(r.id));
+  if(!cand.length){ officialNowStatus('今天每位都官宣过啦',true); return; }
+  let n=0;
+  for(const r of cand){
+    const pic=officialPicFor(r);
+    if(await rolePostMoment(r, proactiveEvent(r.id), true, pic.key||null, {picKind:pic.kind,tone:'auto'})) n++;
   }
+  officialNowStatus('让 '+n+' 位男主各发了一条官宣（各用各的人设文案、各挑各的图）');
+}
+/* 自发官宣：开关开着才按概率来，安静时段不发，每位每天各一次 */
+function maybeSelfOfficial(forceRid, opts){
+  if(!state.opts.officialAuto || inQuietHours() || !(state.roles||[]).length) return false;
+  const cand=(state.roles||[]).filter(r=>!officialDone(r.id) && (!forceRid||r.id===forceRid));
+  if(!cand.length) return false;
+  const r=pick(cand), pic=officialPicFor(r,opts);
+  rolePostMoment(r, proactiveEvent(r.id), true, pic.key||null,
+    {picKind:pic.kind,tone:'auto'});
+  return true;
+}
+/* 男主发一条动态；official 时按「每位男主每天各一次」配额，配图他自己挑 */
+async function rolePostMoment(role, ev, official, imgKey, opts){
+  if(!role) return false;
+  const log=momentLogToday();
+  opts=opts||{};
+  if(official){
+    if(officialDone(role.id)) return false;
+  }else{
+    if(log.posts.includes(role.id) || log.posts.length>=2) return false;
+  }
+  const kind=opts.picKind||(imgKey?'photo':'none');
   let text=null;
+  const tone=opts.tone==='soft'?'含蓄一点、别太张扬':opts.tone==='bold'?'直白一点、大方承认':'按你自己的人设来';
   const extra=official
-    ? '你正在朋友圈发一条「官宣」动态，配图是她的自拍。请按你的人设与说话风格写一两句自然、有代入感的中文文案，别解释任务，别提AI。'
-    : '你正在发一条朋友圈动态。请按你的人设、说话风格和今天的日期写一两句简短口语化中文，像真人随手发的，别解释任务，别提AI。';
+    ? '你正在朋友圈发一条「官宣」动态，'
+      +(kind==='selfie'?'配图是她的一张自拍。':kind==='couple'?'配图是你和她的合照。':kind==='photo'?'配图是她的一张照片。':kind==='album'?'配图来自你自己的相册（可能是你本人、你的生活环境或你的东西）。':kind==='builtin'?'配了一张小图。':'没有配图。')
+      +'请严格按你的人设里的身份、职业、说话方式写一两句自然、有代入感、像情侣官宣的中文文案（'+tone+'），让人一眼看出你们在一起、她是你的人；短、像真人随手发，别写成通稿或报告，别解释任务，别提AI。'
+    : '你正在发一条朋友圈动态。请严格按你的人设里的身份、职业与说话风格，和今天的日期，写一两句简短口语化中文，像真人随手发的、有他自己的质感；别写成商品清单、通稿或模板句，别解释任务，别提AI。';
+  // ★ 只约束「写朋友圈文案」这一路，不污染评论/私聊/安慰等共用 apiText 的场景
+  const quality='\n【朋友圈质感】像本人随手发的一条，短、有具体的小细节、带他自己的身份与说话方式；禁止商品清单、订单号、规格串、\'挑了很久…不写是谁\'这类模板腔，禁止机器人腔、禁止解释任务、禁止把括号动作写进朋友圈。';
+  const extraQ=extra+quality;
   const hint=official ? '（写一条官宣朋友圈，含蓄或直白都按你的人设来，一两句即可）'
     : (ev.strong ? '（今天是个有点特别的日子，按你的性格发一条朋友圈，一两句即可）' : '（随手发一条朋友圈，一两句即可）');
-  if(state.api.key) text=await apiText(extra,hint,role,official&&imgKey?state.images[imgKey]:null);
-  if(!text) text=official ? pick(OFFICIAL_POSTS[role.voice]||OFFICIAL_POSTS.shy) : localMomentPost(role,ev);
+  if(state.api.key) text=await apiText(extraQ,hint,role,imgKey?state.images[imgKey]:null,official?'official':null);
+  if(!text) text=official ? momentLocalLine(role,'official') : localMomentPost(role,ev);
   text=String(text).replace(/\[\[[\s\S]*?\]\]/g,'').trim().slice(0,140) || pick(MOMENT_POSTS.shy);
+  // ★ 普通动态也像真人：他偶尔从自己的相册里挑一张配图
+  let useKey=imgKey||null, usePhoto=(official&&kind==='builtin')?Math.floor(Math.random()*PHOTOS.length):-1;
+  if(!official && !useKey){
+    const ap=roleAlbumPick(role.id);
+    if(ap && Math.random()<0.5) useKey=ap;
+    else if(Math.random()<0.25) usePhoto=Math.floor(Math.random()*PHOTOS.length);
+  }
   const m={id:'m_'+Date.now()+'_'+Math.random().toString(36).slice(2,5), rid:role.id, text,
-           photo:-1, imgKey:official&&imgKey?imgKey:null, t:Date.now(),
-           likes:[], comments:[], official:!!official, event:ev.key||'idle'};
+           photo:useKey?-1:usePhoto,
+           imgKey:useKey, t:Date.now(),
+           likes:[], comments:[], official:!!official,
+           officialPic:official?officialPicLabel(kind):'',
+           event:ev.key||'idle'};
   state.moments.push(m); save(LS.moments,state.moments);
-  if(official) log.official=dateKey(new Date()); else log.posts.push(role.id);
+  if(official){ markOfficial(role.id); log.official=dateKey(new Date()); }
+  else log.posts.push(role.id);
   saveMomentLog();
+  renderOfficialNowWho();
   if(!$('momentsView').classList.contains('off')) renderMomentList();
   setTimeout(()=>roleReactMoment(m.id,true), 900+Math.random()*800);
+  return true;
 }
 /* 打开朋友圈 / 解锁 / 发自拍后调用 */
-function checkMomentPosts(forceOfficial, selfieKey, selfieMid){
+function checkMomentPosts(forceOfficial, selfieKey, selfieMid, targetRid, opts){
   if(!state.opts.momentPost || !state.roles.length || inQuietHours()) return;
   const ev=proactiveEvent(state.cur), log=momentLogToday();
-  if(forceOfficial && log.official!==dateKey(new Date())){
-    rolePostMoment(state.roles.find(r=>r.id===state.cur)||state.roles[0], ev, true, selfieKey);
+  if(forceOfficial){
+    const r=state.roles.find(x=>x.id===targetRid)||state.roles.find(x=>x.id===state.cur)||state.roles[0];
+    if(!officialDone(r.id)) rolePostMoment(r, ev, true, selfieKey||null, opts);
     return;
   }
+  // ★ v61：他自己按人设官宣（默认关），配图自己挑，自拍/合照/别的/不配图都行
+  if(state.opts.officialAuto && Math.random()<0.35 && maybeSelfOfficial()) return;
   const showable=ev.strong || Math.random()<0.4;
   if(!showable || log.posts.length>=2) return;
   const cand=state.roles.filter(r=>!log.posts.includes(r.id));
   if(!cand.length) return;
   rolePostMoment(pick(cand), ev, false, null);
 }
-/* 她在朋友圈发自拍 → 男主认出来 + 评论（接 API 真看图）+ 官宣 + 来私聊 */
+/* 她在朋友圈发自拍 → 认出来 + 评论 + 私聊；也可能拿这张自拍自己官宣（不用合照、不用她再发一遍） */
 async function selfieReaction(m){
   const role=state.roles.find(r=>r.id===state.cur)||state.roles[0];
   const log=momentLogToday();
-  // 评论已统一交给 momentTextReaction（带图 + 按原文），这里只管官宣和私聊，不重复留言
-  // 官宣 + 私聊联动（每角色每天最多一次，避免刷屏）
-  setTimeout(()=>checkMomentPosts(true, m.imgKey||null, m.id), 1600+Math.random()*900);
   if(!log.reacts.includes('selfie_'+m.id)){
     log.reacts.push('selfie_'+m.id); saveMomentLog();
     const line = state.api.key
@@ -6248,6 +6574,10 @@ async function selfieReaction(m){
     ]);
     setTimeout(()=>pushPrivateLine(role.id, (line||fallback).slice(0,90)), 2400+Math.random()*900);
   }
+  // ★ v61：拿她刚发的这张自拍官宣，不强制合照、不强制她再操作
+  const selfieKey=(m.imgKeys&&m.imgKeys[0])||m.imgKey||null;
+  if(selfieKey && state.images[selfieKey] && Math.random()<0.5 && !officialDone(role.id))
+    maybeSelfOfficial(role.id,{imgKey:selfieKey,picKind:'selfie'});
 }
 async function pushPrivateLine(roleId, text){
   if(state.opts.msgGroup!==false && String(text||'').includes('|||')){
@@ -6275,22 +6605,26 @@ function roleNoticeMyLike(roleId, kind){
 }
 
 // 朋友圈选本机图：先暂存 key，发布时写进动态
+/* ★ v60：最多 3 张本机图，像真朋友圈的九宫格 */
 function pickMomentImage(input){
-  const f=(input.files||[])[0]; input.value='';
-  if(!f) return;
-  if(!/^image\//.test(f.type)){ $('momentImgStatus').textContent='请选图片文件'; return; }
-  const key='momentimg_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
-  $('momentImgStatus').textContent='正在保存…';
-  imgPut({key,blob:f}).then(()=>{
-    state.images[key]=URL.createObjectURL(f);
-    state.momentImg=key; $('momentImgStatus').textContent='已选好本机图片，点「发布」发出去 ✔';
-  }).catch(()=>{
-    state.images[key]=URL.createObjectURL(f);
-    state.momentImg=key; $('momentImgStatus').textContent='仅本次有效（隐私模式或空间不足）';
+  const fs=Array.from(input.files||[]).filter(f=>/^image\//.test(f.type)).slice(0,3); input.value='';
+  if(!fs.length){ if((input.files||[]).length) $('momentImgStatus').textContent='请选图片文件'; return; }
+  state.momentImgs=state.momentImgs||[];
+  let left=fs.length;
+  $('momentImgStatus').textContent='正在保存 '+fs.length+' 张…';
+  fs.forEach((f,i)=>{
+    const key='momentimg_'+Date.now()+'_'+i+'_'+Math.random().toString(36).slice(2,6);
+    const done=(only)=>{
+      state.images[key]=URL.createObjectURL(f);
+      (state.momentImgs=state.momentImgs||[]).push(key);
+      state.momentImg=key;
+      if(--left===0) $('momentImgStatus').textContent='已选好 '+state.momentImgs.length+' 张，点「发布」发出去 ✔'+(only?'（仅本次有效）':'');
+    };
+    imgPut({key,blob:f}).then(()=>done(false)).catch(()=>done(true));
   });
 }
 function clearMomentImage(){
-  state.momentImg=null; $('momentImgStatus').textContent='不传图就选上面的渐变照片';
+  state.momentImg=null; state.momentImgs=[]; $('momentImgStatus').textContent='不传图就选上面的渐变照片';
 }
 /* ★ 她发了一条朋友圈 → 评论（接 API 真读原文和配图）+ 偶尔主动私聊接话 */
 /* ============================================================
@@ -6396,13 +6730,14 @@ function postMoment(){
   const text=$('momentText').value.trim(); if(!text){ alert('写点什么吧'); return; }
   const photo=parseInt($('momentPhotoSel').value,10);
   const selfieChk=$('momentSelfie');
-  const selfie = !!(selfieChk && selfieChk.checked && (state.momentImg || photo>=0));
-  const m={id:'m_'+Date.now(), rid:'me', text, photo:(isFinite(photo)?photo:-1),
-           imgKey:state.momentImg||null, selfie, t:Date.now(), likes:[], comments:[]};
+  const imgs=(state.momentImgs||[]).filter(k=>state.images[k]).slice(0,3);
+  const selfie = !!(selfieChk && selfieChk.checked && (imgs.length || photo>=0));
+  const m={id:'m_'+Date.now(), rid:'me', text, photo:(imgs.length?-1:(isFinite(photo)?photo:-1)),
+           imgKey:imgs[0]||null, imgKeys:imgs, selfie, t:Date.now(), likes:[], comments:[]};
   state.moments.push(m); save(LS.moments,state.moments);
   state.momentImg=null; clearMomentImage();
   if(selfieChk) selfieChk.checked=false;
-  $('momentText').value=''; renderMomentList();
+  $('momentText').value=''; renderMomentList(); closeMomentCompose();
   setTimeout(()=>roleReactMoment(m.id), 900+Math.random()*900);   // 角色们来点赞评论
   if(selfie && state.opts.momentPost) setTimeout(()=>selfieReaction(m), 1800+Math.random()*800);
   else if(state.opts.momentPost) setTimeout(()=>checkMomentPosts(false), 2600);
@@ -6494,7 +6829,7 @@ function renderPanelPhotos(){
           ${allTags().map(t=>`<option value="${t.id}" ${tagOf(k)===t.id?'selected':''}>${t.name}</option>`).join('')}
           <option value="__new">✎ 新建标签…</option>
           <option value="__norole">◇ 不指定男主</option>
-          ${state.roles.map(r=>`<option value="__role_${r.id}" ${photoRoleOf(k)===r.id?'selected':''}>👤 ${esc(r.name||'他')}的照片</option>`).join('')}
+          ${state.roles.map(r=>`<option value="__role_${r.id}" ${photoRoleOf(k)===r.id?'selected':''}>📁 ${esc(r.name||'他')} 的相册</option>`).join('')}
         </select></div>`).join('');
   $('panelPhotoTip').textContent = mine.length ? '点图发出去；右上角 ✕ 删掉本机这张，底下小下拉标「自拍/合照」等，他会照着认' : '选一张相册里的照片发出去';
   renderNewTagBar();
@@ -6512,6 +6847,7 @@ function delPanelPhoto(key){
 /* 一处收口：标签 / 归属 / 相册记忆 / blob / IndexedDB / 待发送，全清干净 */
 function forgetLocalImage(key){
   if(state.photoTags){ delete state.photoTags[key]; save(LS.phototags,state.photoTags); }
+  if(state.photoNote){ delete state.photoNote[key]; save(LS.photonote,state.photoNote); }
   if(state.photoRole){ delete state.photoRole[key]; save(LS.photorole,state.photoRole); }
   if(state.onceOnly){ delete state.onceOnly[key]; save(LS.onceonly,state.onceOnly); }
   if(Array.isArray(state.photoMemory)){
@@ -6527,7 +6863,7 @@ function forgetLocalImage(key){
 function tagOptions(sel){
   return '<option value="">🏷 不标记</option>' + allTags().map(t=>`<option value="${t.id}" ${sel===t.id?'selected':''}>${t.name}</option>`).join('')
     + '<option value="__new">✎ 新建标签…</option>'
-    + state.roles.map(r=>`<option value="__role_${r.id}">👤 ${esc(r.name||'他')}的照片</option>`).join('');
+    + state.roles.map(r=>`<option value="__role_${r.id}">📁 ${esc(r.name||'他')} 的相册</option>`).join('');
 }
 function renderNewTagBar(){
   const box=$('panelNewTag'); if(!box) return;
@@ -6798,10 +7134,18 @@ function tapMoney(i){
    这里补回来：单独一批、平时不进随机池、按角色过滤，点名才用。 */
 const ROLE_PIC_WORDS=/他的照片|你的照片|你的自拍|发张你的|发我张你的|给我看看你|看看你[的这那]|你长什么样|拍张你的|你以前的照片|你那张|想看你(?=[的张这那])/;
 function rolePicsFor(roleId){
+  // ★ v62：点名「他本人的照片」只给本人照；生活环境/他的东西仍留在他的相册供他发朋友圈
   return Object.keys(state.images).filter(k=>/^(chatimg_|photo_|momentimg_|giftimg_)/.test(k)
     && (tagInfo(tagOf(k))||{}).owner==='role'
+    && (tagInfo(tagOf(k))||{}).roleKind!=='life'
     && !state.onceOnly[k]
-    && (!photoRoleOf(k) || photoRoleOf(k)===roleId));
+    && (albumOf(k)==='me' || albumOf(k)===roleId));
+}
+/* ★ 他想发东西时，从「他的相册」里挑一张（本人/住处/物件/他身边的事都行） */
+function roleAlbumPick(roleId, tagId){
+  let pool=albumPicsFor(roleId);
+  if(tagId) pool=pool.filter(k=>tagOf(k)===tagId);
+  return pool.length?pick(pool):null;
 }
 function roleNoPicLine(){
   return pick(['…我好像没什么照片存着。','等我拍一张给你？现在这张不行。','相册里还没我的呢，回头补上。']);
@@ -6825,7 +7169,11 @@ function roleSendPhoto(roleId, forcedIdx, askedHisPic){
   const mine=Object.keys(state.images).filter(k=>/^(chatimg_|photo_|momentimg_|giftimg_)/.test(k)
     && tagOf(k) && tagOf(k)!=='selfie' && (tagInfo(tagOf(k))||{}).owner!=='role'
     && !state.onceOnly[k]
-    && (!photoRoleOf(k) || photoRoleOf(k)===roleId));
+    && (albumOf(k)==='me' || albumOf(k)===roleId));
+  // ★ 他的相册里有东西时，像翻自己相册一样优先发出来
+  const hisAlbum=albumPicsFor(roleId);
+  if(hisAlbum.length && Math.random()<0.45){ const k=pick(hisAlbum);
+    pushSpecial(roleId,{who:'role',type:'image',imgKey:k,tagHint:photoTagHint(k)}); return; }
   const last=chatsFor(roleId).slice(-4).map(x=>x.text||'').join(' ');
   // ★ 语境命中某个标签 → 优先翻出那类照片发给你（合照、吃火锅、自拍…）
   const recent=chatsFor(roleId).slice(-6).reverse().find(x=>x.who==='me' && x.text);
@@ -7032,6 +7380,7 @@ function snapPhoto(){
   c.toBlob(blob=>{
     if(!blob){ $('mediaStatus').textContent='拍照失败，再试一次'; return; }
     const key='photo_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
+    const tab=albumTab(); if(tab!=='me') setPhotoRole(key,tab);
     imgPut({key,blob}).then(()=>{
       state.images[key]=URL.createObjectURL(blob);
       finishMediaPhoto(key);
@@ -7860,7 +8209,8 @@ const USAGE_KIND = {chat:'💬 聊天回复', proactive:'✨ 主动消息', mome
   vision:'🖼 识图', group:'👥 群聊', asr:'🎤 语音转写', tarot:'🔮 塔罗解牌',
   call:'📞 通话剧本', diary:'📔 他的日记', game:'🎮 小游戏',
   distill:'🧠 记忆沉淀', apitest:'◎ 测试连接', tracegen:'🕘 痕迹生成', tts:'🔊 他的声音',
-  story:'🎲 文游', decide:'⚖️ 帮我选', map:'🗺 我们的地图', other:'· 其他'};
+  story:'🎲 文游', decide:'⚖️ 帮我选', map:'🗺 我们的地图', survey:'📝 问卷',
+  official:'📢 官宣', other:'· 其他'};
 const USAGE_MAX = 4000;
 function usageLog(kind, approxChars, data, outText){
   try{
@@ -10168,7 +10518,7 @@ function storyShowLog(){
   alert(txt.slice(0,3500)||'还没有日志');
 }
 
-const BUILD_TAG = 'v58 · 马卡龙图标与桌面安装';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
+const BUILD_TAG = 'v64 · 封面头像不再被裁';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
 function freeCardKey(kind,id){ return kind+':'+id; }
 function freeAppList(){ return iconCfg().filter(i=>!(i.app==='weather'&&state.wx.hidden)); }
 function freeWdgList(){ return (state.widgets||[]).slice(0,3).filter(id=>WIDGETS.some(w=>w.id===id)); }
@@ -10874,7 +11224,7 @@ function gsCollect(q){
     (c.dialog||[]).forEach(d=>push('通话字幕',(d.who==='me'?'我':(c.name||'他'))+'：'+(d.text||''),'app|chat'));
   });
   (state.tarotLog||[]).forEach(t=>push('塔罗记录',(t.q||'')+' · '+(t.read||t.interpret||''),'app|tarot'));
-  (state.traces||[]).forEach(x=>push('他的痕迹','['+traceTypeName(x.type)+'] '+(x.text||'')+' · '+(x.note||''),'app|browser'));
+  tracesAll().forEach(x=>push('他的痕迹','['+traceTypeName(x.type)+'] '+(x.text||'')+' · '+(x.note||''),'app|browser'));
   return out;
 }
 function gsMark(s,q){
@@ -11279,6 +11629,362 @@ function mentionContext(){
   if(!t||!state.opts.mentionNew||inQuietHours()) return '';
   state.mentionPending=''; save('macaron_mention_pending','');
   return '【她最近的一件小事（轻轻提一句就好，别追问、别像在查）】'+t;
+}
+
+/* ============================================================
+   ★ v59 我们的问卷：我问他 / 他问我
+   题库与答案全在本机；AI 只写「整份答案」或「整份题目」，每份最多 1 次请求。
+   默认 0 请求，不假装 AI；不进聊天提示词、不进小金库、不进文游。
+   ============================================================ */
+const SURVEY_BANK = [
+  // 日常
+  {c:'日常',q:'今天有没有一件小事，是你特别想讲给我听的？'},
+  {c:'日常',q:'如果现在能立刻见到我，你第一句会说什么？'},
+  {c:'日常',q:'你今天最放松的一刻是什么时候？'},
+  {c:'日常',q:'晚饭想和我一起吃点什么？'},
+  {c:'日常',q:'忙完之后你最想怎么消磨这一晚上？'},
+  // 回忆
+  {c:'回忆',q:'你记得我们第一次聊到很晚是哪天吗？'},
+  {c:'回忆',q:'我讲过的哪件小事，你到现在还记得？'},
+  {c:'回忆',q:'回头看，你是什么时候开始在意我的？'},
+  {c:'回忆',q:'我们之间哪一刻，你偷偷回放过很多次？'},
+  {c:'回忆',q:'有哪句我说过的话，你一直没忘？'},
+  // 偏好
+  {c:'偏好',q:'我身上哪种样子，你最招架不住？'},
+  {c:'偏好',q:'如果只准选一首歌当我们的歌，你选哪首？'},
+  {c:'偏好',q:'你其实不太喜欢我哪一点？说实话。'},
+  {c:'偏好',q:'下雨天和晴天，你更想和我待在哪一种里？'},
+  {c:'偏好',q:'被我忽然黏着，和各自安静待着，你更爱哪种？'},
+  // 恋爱感
+  {c:'恋爱感',q:'我不回消息的时候，你脑子里第一句是什么？'},
+  {c:'恋爱感',q:'你有没有因为我，偷偷高兴过一整天？'},
+  {c:'恋爱感',q:'要是能把我的一句话存起来反复听，你要哪句？'},
+  {c:'恋爱感',q:'你最想对我撒的一次娇是什么样的？'},
+  {c:'恋爱感',q:'你说"想你"的时候，其实是想我做什么？'},
+  // 假如
+  {c:'假如',q:'如果明天什么都不用做，你会怎么安排我们的一天？'},
+  {c:'假如',q:'要是我们哪天吵了架，你会先怎么开口？'},
+  {c:'假如',q:'如果能替我实现一个小心愿，你想给什么？'},
+  {c:'假如',q:'下辈子还遇到我，你会不会还是先心软的那个？'},
+  {c:'假如',q:'要是只能用一个词形容我，你写哪个？'},
+  // 深夜
+  {c:'深夜',q:'睡不着的时候，你最想听我说什么？'},
+  {c:'深夜',q:'你最近梦见过我吗？梦见了什么？'},
+  {c:'深夜',q:'半夜忽然想找我，又怕吵醒我的话，你会怎么办？'},
+  {c:'深夜',q:'有没有一句话，你只敢在很晚的时候说？'},
+  {c:'深夜',q:'如果我说明天就走，你今晚会跟我说什么？'}
+];
+const SURVEY_CATS = ['日常','回忆','偏好','恋爱感','假如','深夜'];
+const SURVEY_LEAD = {
+  日常:['今天的话，','嗯…','说起来，','就刚刚，'],
+  回忆:['记得啊，','这个我记得，','怎么会忘，','翻回去想的话，'],
+  偏好:['要说的话，','我偏，','大概，','不用想，'],
+  恋爱感:['…其实，','跟你说实话，','这个嘛，','你别笑我，'],
+  假如:['那我肯定，','如果真有那天，','我会，','想都不用想，'],
+  深夜:['很晚的时候…','小声说，','嗯，','关了灯才敢讲，']
+};
+const SURVEY_LOCAL = {
+  shy:['想你的时候比较多，别的不太敢多说。','会把你随口提过的那件小事又想一遍，然后耳朵有点热。','就想安安静静待在一块儿，你不用讲太多话也行。','我大概会先看你一眼，再把想说的咽回去一半。','你一叫我名字，我就什么都答应了，这算不算答案。','会记很久，久到连自己都觉得有点傻。'],
+  cool:['你在就行，别的没那么要紧。','我会记着，但不拿出来反复讲。','不是最热闹的那种，是最稳的那种。','先确认你没累着，再说别的。','我嘴上不提，但那件事一直放在最上面。','不用选，我已经站你这边了。'],
+  sun:['当然是和你一起啦，去哪都好玩！','我会第一个冲过去，然后回头等你慢慢走～','你笑的那一下吧，我每次都中招。','想立刻讲给你听，憋不住的那种！','一整天都会蹦着过，连买水都顺手买你那款。','那就再来一次，我还没玩够呢～'],
+  tsun:['…哼，也就一点点在意，别得意。','才不是特意记的，刚好没忘而已。','你要是不在，我大概会嫌太安静。','随便啦，反正最后都是我陪着。','别问了，问就是有点想。','早记得了，只是懒得说。'],
+  gentle:['慢慢来，我陪你把这件小事说完。','会先替你把累的那部分接过来，再讲别的。','你不用解释太多，我听得懂那半句。','不急着要答案，你什么时候想说都好。','我一直都在，这件事不会变。','会把那天收得很软，留着以后慢慢看。'],
+  playful:['闭眼一猜——肯定是我赢，因为你又心软了。','我要把这题记下来，以后拿来逗你。','那我假装想很久，其实第一秒就选好了。','你一问我就忍不住笑，答案早写脸上了。','给我三秒…好啦，答案还是"跟你有关"。','这题我要留着，等哪天你嘴硬时翻出来。']
+};
+function svStatus(t,bad){ const e=$('svStatus'); if(e){ e.textContent=t||''; e.classList.toggle('warn',!!bad); } }
+function svRole(){ return state.roles.find(x=>x.id===state.cur)||state.roles[0]||{id:'',name:'他',persona:'',voice:'shy'}; }
+function svPool(){ return SURVEY_LOCAL[svRole().voice]||SURVEY_LOCAL.shy; }
+function svBank(){ return SURVEY_BANK.concat((state.surveyCustom||[]).map(q=>({c:'我加的',q}))); }
+function svLocalAnswer(c, used){
+  const lead=pick(SURVEY_LEAD[c]||SURVEY_LEAD['日常']);
+  let pool=svPool().filter(x=>!used.has(x));
+  if(!pool.length){ pool=svPool(); used.clear(); }
+  const v=pick(pool); used.add(v);
+  return lead+v;
+}
+function svPickQs(cat,n){
+  let bank=svBank().filter(x=>!cat||x.c===cat);
+  if(bank.length<2) bank=svBank();
+  // 洗牌后取，避开上一份用过的题
+  const recent=new Set((state.surveys[0]&&state.surveys[0].qs||[]).map(x=>x.q));
+  let arr=bank.slice().sort(()=>Math.random()-0.5);
+  const fresh=arr.filter(x=>!recent.has(x.q));
+  if(fresh.length>=n) arr=fresh;
+  return arr.slice(0,Math.min(n,arr.length)).map(x=>({q:x.q,c:x.c||'我加的',a:''}));
+}
+let svTabCur='toHim';
+function svTab(t){
+  svTabCur=t; svStatus('');
+  $('svTabToHim').classList.toggle('on',t==='toHim');
+  $('svTabToMe').classList.toggle('on',t==='toMe');
+  $('svNewTitle').textContent=t==='toHim'?'✍️ 出一份问卷发给他':'🎤 让他出几道题问我';
+  $('svMakeBtn').style.display=t==='toHim'?'':'none';
+  $('svAskMeBtn').style.display=t==='toMe'?'':'none';
+  $('svAskAIBtn').style.display=(t==='toMe'&&state.opts.surveyAI&&state.api.key)?'':'none';
+  $('svNewHint').innerHTML=t==='toHim'
+    ? '★ 默认<b>本机模拟 · 0 请求</b>，答案按他的人设语气从话术池抽，绝不假装有 AI。想让模型真答，去设置开「他真的答 / 真的出题」（<b>每份最多 1 次请求</b>）。'
+    : '★ 他问我默认从<b>预设题库＋我加的题</b>里随机抽，<b>0 请求</b>；开了设置里那个开关，也能让他真的出几道（1 次请求）。我逐题写完点交卷，可存回忆、发到聊天，也是 0 请求。';
+  renderSurvey();
+}
+function svOpenCustom(){
+  const c=$('svCustomCard'); c.style.display=c.style.display==='none'?'':'none';
+  renderSurveyCustom();
+}
+function renderSurveyCustom(){
+  const box=$('svCustomList'); if(!box) return;
+  const arr=state.surveyCustom||[];
+  box.innerHTML=arr.length?arr.map((q,i)=>`
+    <div class="row" style="margin-bottom:6px">
+      <div style="flex:1;font-size:12px;line-height:1.6">${esc(q)}</div>
+      <button class="btn ghost mini" onclick="svDelCustom(${i})">✕</button>
+    </div>`).join('') : '<div class="hint" style="padding:8px">还没加过题，上面「自己加问题」写一行就会存进来 🗂</div>';
+}
+function svDelCustom(i){
+  state.surveyCustom.splice(i,1); save(LS.surveycustom,state.surveyCustom); renderSurveyCustom();
+}
+function svMake(dir){
+  const cat=$('svCat').value, n=+( $('svN').value||5 );
+  const who=$('svWho').value||state.cur;
+  // 先收自定义题
+  const cs=($('svCustom').value||'').split(/[\n]/).map(x=>x.trim()).filter(Boolean).slice(0,8);
+  if(cs.length){
+    cs.forEach(q=>{ if(!state.surveyCustom.includes(q)&&q.length<=100) state.surveyCustom.push(q); });
+    save(LS.surveycustom,state.surveyCustom); $('svCustom').value=''; renderSurveyCustom();
+  }
+  const qs=n>0?svPickQs(cat||'',n):[];
+  if(n>0&&!qs.length){ svStatus('题库空了，先自己写一道题吧',true); return; }
+  const r=state.roles.find(x=>x.id===who)||svRole();
+  const title=($('svTitle').value||'').trim()|| (dir==='toHim'?'给他的小问卷':'他问我的几句话');
+  const sv={id:'sv_'+Date.now(),date:dateKey(new Date()),roleId:r.id,dir,
+    title:title.slice(0,40),qs,
+    source:dir==='toMe'?'本机抽题 · 0 请求（预设题库＋我加的题里随机）':'',
+    sent:false,asked:false,done:false,react:''};
+  state.surveys.unshift(sv); save(LS.surveys,state.surveys);
+  $('svTitle').value='';
+  svTabCur=dir; svTab(dir);
+  svStatus(dir==='toHim'?(qs.length?'问卷出好啦 · 可改题/加题，再「📨 发给他」':'空白问卷 · 用「＋ 加一题」自己写，再发给他')
+    :'他出了 '+qs.length+' 道题 · 逐题写完点交卷，0 请求');
+  queueMention(dir==='toHim'?('她出了份「'+sv.title+'」的小问卷'):('他问了她几道题，她认真答了'));
+  renderSurvey();
+}
+/* ★ v60：把问卷真的发给他——落到那位男主的聊天里，0 请求、不改提示词 */
+function svSent(sv){ return sv.sent!==false; }   // 旧存档没这字段，视为已发
+function svChatText(sv){
+  return '📝 '+sv.title+'\n'+sv.qs.map((x,i)=>(i+1)+'. '+x.q).join('\n');
+}
+function svSend(id){
+  const sv=state.surveys.find(x=>x.id===id); if(!sv||sv.dir!=='toHim') return;
+  if(!sv.qs.length){ svStatus('先加至少一道题再发',true); return; }
+  const r=state.roles.find(x=>x.id===sv.roleId)||svRole(); if(!r.id) return;
+  chatsFor(r.id).push({who:'me',text:svChatText(sv),t:Date.now()});
+  saveChats(); try{ if(state.cur===r.id) renderChat(); }catch(e){}
+  sv.sent=true; save(LS.surveys,state.surveys);
+  svStatus('已发到「'+r.name+'」的聊天里 · 0 请求，等他答');
+  renderSurvey();
+}
+/* 答案回填聊天：他按人设一条条回，0 请求（AI 那份的 1 次请求只花在文案上） */
+function svAnswerToChat(sv){
+  const r=state.roles.find(x=>x.id===sv.roleId)||svRole(); if(!r.id) return;
+  const lines=sv.qs.filter(x=>x.a).map((x,i)=>(i+1)+'. '+x.q.slice(0,26)+'\n'+x.a.slice(0,110));
+  if(!lines.length) return;
+  chatsFor(r.id).push({who:'role',text:'📝 我答好了\n'+lines.join('\n'),t:Date.now()});
+  saveChats(); try{ if(state.cur===r.id) renderChat(); }catch(e){}
+}
+/* ★ 自由编辑：改题、删题、加题、换题（只在没答之前） */
+function svEditable(sv){ return sv && !sv.done; }
+function svEditQ(id,i){
+  const sv=state.surveys.find(x=>x.id===id); if(!svEditable(sv)) return;
+  const v=(prompt('改一下这道题：',sv.qs[i].q)||'').trim().slice(0,100);
+  if(!v) return; sv.qs[i].q=v; save(LS.surveys,state.surveys); renderSurvey();
+}
+function svDelQ(id,i){
+  const sv=state.surveys.find(x=>x.id===id); if(!svEditable(sv)) return;
+  sv.qs.splice(i,1); save(LS.surveys,state.surveys); renderSurvey();
+}
+function svAddQ(id){
+  const sv=state.surveys.find(x=>x.id===id); if(!svEditable(sv)) return;
+  const v=(prompt('写一道题：')||'').trim().slice(0,100); if(!v) return;
+  sv.qs.push({q:v,c:'我加的',a:''}); save(LS.surveys,state.surveys);
+  svStatus('加好啦 · 现在 '+sv.qs.length+' 题，发之前还能改'); renderSurvey();
+}
+function svSwapQ(id,i){
+  const sv=state.surveys.find(x=>x.id===id); if(!svEditable(sv)) return;
+  const bank=svBank().filter(x=>!sv.qs.some(q=>q.q===x.q));
+  if(!bank.length){ svStatus('题库里没有没用过的题了',true); return; }
+  const x=pick(bank); sv.qs[i]={q:x.q,c:x.c||'我加的',a:''};
+  save(LS.surveys,state.surveys); svStatus('换了一题 · 0 请求'); renderSurvey();
+}
+/* ★ 本机模拟整份答案：0 请求、按人设语气、同份内不重复 */
+function svAnswerLocal(id){
+  const sv=state.surveys.find(x=>x.id===id); if(!sv||sv.dir!=='toHim') return;
+  const used=new Set();
+  sv.qs.forEach(x=>{ x.a=svLocalAnswer(x.c,used); });
+  sv.source='本机模拟 · 0 请求（答案按他的人设语气抽，不是 AI 写的）';
+  sv.done=true; save(LS.surveys,state.surveys); svAnswerToChat(sv); renderSurvey();
+}
+/* ★ 独立短提示词：整份问卷 1 次请求，不套聊天/文游/决策那套 */
+async function svAnswerAI(id){
+  const sv=state.surveys.find(x=>x.id===id); if(!sv||sv.dir!=='toHim'||sv.asked||!state.api.key) return;
+  const r=state.roles.find(x=>x.id===sv.roleId)||svRole();
+  sv.asked=true; save(LS.surveys,state.surveys); renderSurvey();
+  const sys='【角色】你现在扮演「'+(r.name||'他')+'」。'+(r.persona||'')+'\n'
+    +'【关系】你们一直很亲密、很笃定；他始终热、始终主动、始终在意她，绝不冷淡、不赌气、不阴阳怪气。\n'
+    +'【任务】她给你发了一份小问卷。请完全按这个角色的人设与说话风格，逐题认真回答：像发消息那样口语、带一点具体的小细节或情绪，别写成报告、别用括号动作、别提 AI、别解释任务、别反客为主向她提问。\n'
+    +'【输出格式】严格按题号输出，每题一行形如「数字|答案」，题与题之间用 ||| 分隔，例如 1|答案一|||2|答案二。每题 1~3 句、不超过 80 字，只输出这些答案，不要标题、不要多余的话。';
+  const usr='问卷名：'+sv.title+'\n题目：\n'+sv.qs.map((x,i)=>(i+1)+'. '+x.q).join('\n');
+  try{
+    const base=(state.api.base||API_DEFAULT.base).replace(/\/+$/,'');
+    const res=await fetch(base+'/chat/completions',{method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+state.api.key},
+      body:JSON.stringify({model:state.api.model||API_DEFAULT.model,
+        messages:[{role:'system',content:sys},{role:'user',content:usr}],temperature:0.8})});
+    const d=await res.json();
+    const out=((d.choices&&d.choices[0]&&d.choices[0].message.content)||'').trim().slice(0,2000);
+    usageLog('survey',JSON.stringify({sys,usr}).length,d,out);
+    const map={};
+    out.split('|||').forEach(part=>{
+      const m=part.trim().match(/^(\d+)\s*\|\s*([\s\S]+)$/);
+      if(m) map[+m[1]]=m[2].trim().slice(0,200);
+    });
+    const used=new Set(); let miss=0;
+    sv.qs.forEach((x,i)=>{ if(map[i+1]) x.a=map[i+1]; else { x.a=svLocalAnswer(x.c,used); miss++; } });
+    sv.source=out?('他真的答了 · 1 次请求'+(miss?('（'+miss+' 题没按格式出来，本机补上）'):''))
+      :'没写出来，已回退本机模拟 · 0 额外请求';
+    sv.done=true;
+  }catch(e){
+    const used=new Set(); sv.qs.forEach(x=>{x.a=svLocalAnswer(x.c,used);});
+    sv.source='没接上，已回退本机模拟 · 0 额外请求'; sv.done=true;
+  }
+  save(LS.surveys,state.surveys); svAnswerToChat(sv); renderSurvey();
+}
+/* ★ 他真的出题：1 次请求，失败回退本机抽题 */
+async function svAskHimToMake(){
+  const who=$('svWho').value||state.cur;
+  const r=state.roles.find(x=>x.id===who)||svRole(), n=+($('svN').value||5), cat=$('svCat').value;
+  if(!state.api.key||!state.opts.surveyAI){ svMake('toMe'); return; }
+  const sys='【角色】你现在扮演「'+(r.name||'他')+'」。'+(r.persona||'')+'\n'
+    +'【关系】你们一直很亲密、很笃定；他始终热、始终主动、始终在意她，绝不冷淡、不赌气、不阴阳怪气。\n'
+    +'【任务】你想问她 '+n+' 个小问题，像两个人窝在一起随口聊那样，可以关于日常、回忆、偏好、假如、深夜悄悄话'+(cat?('，这次偏向「'+cat+'」'):'')+'。问题要具体、轻、带点你们的私感，不要考试腔、不要心理测评腔、不要重复。\n'
+    +'【输出格式】严格输出「数字|问题」，题与题之间用 ||| 分隔，例如 1|问题一|||2|问题二。每题不超过 40 字，只输出这些题目，不要标题、不要多余的话。';
+  try{
+    const base=(state.api.base||API_DEFAULT.base).replace(/\/+$/,'');
+    const res=await fetch(base+'/chat/completions',{method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+state.api.key},
+      body:JSON.stringify({model:state.api.model||API_DEFAULT.model,
+        messages:[{role:'system',content:sys},{role:'user',content:'请出 '+n+' 道题。'}],temperature:0.85})});
+    const d=await res.json();
+    const out=((d.choices&&d.choices[0]&&d.choices[0].message.content)||'').trim().slice(0,1200);
+    usageLog('survey',JSON.stringify({sys}).length,d,out);
+    const qs=out.split('|||').map(p=>p.trim().match(/^\d+\s*\|\s*([\s\S]+)$/)).filter(Boolean)
+      .map(m=>m[1].trim().slice(0,100)).filter(Boolean).slice(0,n).map(q=>({q,c:cat||'他出的',a:''}));
+    if(qs.length>=2){
+      const sv={id:'sv_'+Date.now(),date:dateKey(new Date()),roleId:r.id,dir:'toMe',
+        title:($('svTitle').value||'').trim().slice(0,40)||'他出的几道题',qs,
+        source:'他真的出题了 · 1 次请求',asked:true,done:false,react:''};
+      state.surveys.unshift(sv); save(LS.surveys,state.surveys);
+      $('svTitle').value=''; svTab('toMe');
+      svStatus('他出了 '+qs.length+' 道题 · 逐题写完点交卷');
+      return;
+    }
+  }catch(e){}
+  svMake('toMe');   // 明确回退本机抽题，不空发、不假装是 AI 出的
+}
+function svSetAns(id,i,v){
+  const sv=state.surveys.find(x=>x.id===id); if(!sv||sv.dir!=='toMe') return;
+  sv.qs[i].a=String(v||'').slice(0,300); save(LS.surveys,state.surveys);
+}
+function svSubmit(id){
+  const sv=state.surveys.find(x=>x.id===id); if(!sv||sv.dir!=='toMe') return;
+  if(!sv.qs.some(x=>x.a&&x.a.trim())){ svStatus('至少写一道题的答案吧',true); return; }
+  sv.done=true; sv.source=sv.source||'我答的 · 0 请求';
+  save(LS.surveys,state.surveys);
+  queueMention('他问的「'+sv.qs[0].q.slice(0,20)+'」，她认真答了');
+  svStatus('交卷啦 · 0 请求，可存回忆或发到聊天'); renderSurvey();
+}
+function svReact(id){
+  const sv=state.surveys.find(x=>x.id===id); if(!sv||sv.dir!=='toMe'||!sv.done) return;
+  const r=state.roles.find(x=>x.id===sv.roleId)||svRole();
+  const tail=pick(svPool());
+  sv.react=(r.name?r.name+'：':'')+tail;
+  save(LS.surveys,state.surveys); renderSurvey();
+}
+function svMemory(id){
+  const sv=state.surveys.find(x=>x.id===id); if(!sv) return;
+  const r=state.roles.find(x=>x.id===sv.roleId)||svRole();
+  const lines=sv.qs.filter(x=>x.a).slice(0,4).map((x,i)=>(i+1)+'. '+x.q.slice(0,28)+' → '+x.a.slice(0,40));
+  const t='「'+sv.title+'」'+(r.name?(' · '+r.name):'')+(sv.dir==='toMe'?' · 我答的':' · 他答的')
+    +(lines.length?('\n'+lines.join('\n')):'');
+  state.memories.unshift({id:'m_'+Date.now(),date:dateKey(new Date()),text:t.slice(0,500),imgKey:''});
+  save(LS.memories,state.memories); try{ renderUs(); renderDeskWidgets(); }catch(e){}
+  svStatus('整份问卷存进回忆卡啦 💌'); renderSurvey();
+}
+/* ★ 发到聊天：只落一条本机消息，0 请求、不改提示词、不合成语音 */
+function svToChat(id){
+  const sv=state.surveys.find(x=>x.id===id); if(!sv) return;
+  const r=state.roles.find(x=>x.id===sv.roleId)||svRole();
+  if(!r.id) return;
+  const lines=sv.qs.filter(x=>x.a).slice(0,6).map((x,i)=>(i+1)+'. '+x.q.slice(0,30)+'\n'+x.a.slice(0,90));
+  const text='📝 '+sv.title+'\n'+lines.join('\n');
+  if(sv.dir==='toHim') chatsFor(r.id).push({who:'he',text,t:Date.now()});
+  else chatsFor(r.id).push({who:'me',text,t:Date.now()});
+  saveChats(); try{ renderChat(); }catch(e){}
+  svStatus('发到「'+(r.name||'他')+'」的聊天里啦 · 0 请求'); renderSurvey();
+}
+function svDel(id){
+  state.surveys=state.surveys.filter(x=>x.id!==id);
+  save(LS.surveys,state.surveys); renderSurvey();
+}
+function renderSurvey(){
+  const who=$('svWho'); if(who){
+    const cur=who.value;
+    who.innerHTML=(state.roles||[]).map(r=>`<option value="${esc(r.id)}" ${r.id===state.cur?'selected':''}>发给 ${esc(r.name||'他')}</option>`).join('');
+    if(cur && (state.roles||[]).some(r=>r.id===cur)) who.value=cur;
+  }
+  const cat=$('svCat'); if(cat && cat.options.length<=1){
+    cat.innerHTML='<option value="">全部题目</option>'+SURVEY_CATS.map(c=>`<option value="${c}">${c}</option>`).join('')+((state.surveyCustom||[]).length?'<option value="我加的">我加的</option>':'');
+  }else if(cat && (state.surveyCustom||[]).length && !Array.from(cat.options).some(o=>o.value==='我加的')){
+    cat.insertAdjacentHTML('beforeend','<option value="我加的">我加的</option>');
+  }
+  if($('svCustomCard') && $('svCustomCard').style.display!=='none') renderSurveyCustom();
+  const box=$('svList'); if(!box) return;
+  const list=state.surveys.filter(x=>x.dir===svTabCur);
+  const aiOn=!!state.opts.surveyAI;
+  $('svAskAIBtn').style.display=(svTabCur==='toMe'&&aiOn&&state.api.key)?'':'none';
+  box.innerHTML=list.length?list.map(sv=>{
+    const r=state.roles.find(x=>x.id===sv.roleId)||{name:'他'};
+    return `<div class="card sv-card">
+      <div class="row" style="justify-content:space-between;align-items:flex-start;gap:8px">
+        <div style="flex:1"><b style="font-size:13.5px">${esc(sv.title)}</b>
+          <div class="hint">${esc(sv.date)} · ${esc(r.name||'他')} · ${sv.qs.length} 题${sv.dir==='toHim'&&!svSent(sv)?' · 待发':''}${sv.done?' · 已完成':''}</div></div>
+        <button class="btn ghost mini" onclick="svDel('${sv.id}')">✕</button>
+      </div>
+      ${sv.source?`<div class="sv-src">${esc(sv.source)}</div>`:''}
+      <div style="margin-top:8px">${sv.qs.map((x,i)=>`
+        <div class="sv-q">
+          <div><span class="n">${i+1}</span><span class="t">${esc(x.q)}</span>
+            ${svEditable(sv)?`<button class="btn ghost mini" style="float:right;padding:2px 6px;font-size:10px" onclick="svEditQ('${sv.id}',${i})">✎</button>
+            <button class="btn ghost mini" style="float:right;padding:2px 6px;font-size:10px" onclick="svSwapQ('${sv.id}',${i})">🎲</button>
+            <button class="btn ghost mini" style="float:right;padding:2px 6px;font-size:10px" onclick="svDelQ('${sv.id}',${i})">✕</button>`:''}</div>
+          ${sv.dir==='toMe'&&!sv.done
+            ? `<input class="inp" style="margin-top:8px" placeholder="我的答案…" value="${esc(x.a)}" onchange="svSetAns('${sv.id}',${i},this.value)">`
+            : `<div class="a ${x.a?'':'empty'}">${x.a?esc(x.a):(sv.dir==='toHim'?'等他答…':'（这题没写）')}</div>`}
+        </div>`).join('')}</div>
+      ${sv.react?`<div class="dc-verdict"><span class="who">他看完说 · 本机模拟 0 请求</span>${esc(sv.react)}</div>`:''}
+      <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">
+        ${sv.dir==='toHim'?`
+          ${!svSent(sv)?`<button class="btn" onclick="svSend('${sv.id}')">📨 发给他</button>`:''}
+          ${svSent(sv)?`<button class="btn ghost mini" onclick="svAnswerLocal('${sv.id}')">💬 听他答（本机）</button>`:''}
+          ${(svSent(sv)&&aiOn&&state.api.key)?`<button class="btn ghost mini" onclick="svAnswerAI('${sv.id}')" ${sv.asked?'disabled':''}>${sv.asked?'✎ 已真的答过':'✎ 让他真的答'}</button>`:''}
+        `:`
+          ${sv.done?'':`<button class="btn" onclick="svSubmit('${sv.id}')">交卷</button>`}
+          ${sv.done?`<button class="btn ghost mini" onclick="svReact('${sv.id}')">💬 他看完说一句</button>`:''}
+        `}
+        ${svEditable(sv)?`<button class="btn ghost mini" onclick="svAddQ('${sv.id}')">＋ 加一题</button>`:''}
+        ${sv.done?`<button class="btn ghost mini" onclick="svMemory('${sv.id}')">💌 存回忆</button>
+                   <button class="btn ghost mini" onclick="svToChat('${sv.id}')">📨 发到聊天</button>`:''}
+      </div>
+    </div>`;}).join('') : `<div class="hint" style="text-align:center;padding:16px">${svTabCur==='toHim'?'还没出过问卷，上面挑个分类点「📝 生成问卷」就好 💌':'他还没问过我，上面点「🎤 让他问我」就行 🎤'}</div>`;
+  const st=$('svStatus'); if(st&&!st.textContent) st.textContent='默认本机模拟 · 0 请求；想让他真答/真出题，去设置开「他真的答 / 真的出题」';
 }
 
 /* ============================================================

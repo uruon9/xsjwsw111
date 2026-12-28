@@ -609,6 +609,8 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 /* 相册本机照片 / 朋友圈本机配图 */
 .photo-del{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:none;background:#ff8fa8;color:#fff;font-size:12px;line-height:20px;cursor:pointer;box-shadow:0 2px 6px rgba(180,90,120,.3)}
 .photo-tile{position:relative}
+.photo-note-inp{display:block;width:100%;margin-top:4px;font-size:9px;padding:4px 5px;border:1px solid rgba(160,130,145,.3);
+  border-radius:8px;background:rgba(255,255,255,.9);color:var(--ink);font-family:inherit}
 .photo-tag-sel{display:block;width:100%;margin-top:4px;font-size:9px;padding:3px 4px;border:1px solid rgba(160,130,145,.3);
   border-radius:8px;background:rgba(255,255,255,.85);color:var(--ink);cursor:pointer}
 .panel-photo{position:relative}
@@ -618,7 +620,68 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .panel-photo .photo-owner-badge{font-size:7px;padding:1px 3px;top:2px;left:2px}
 .panel-photo .p-tag{position:absolute;bottom:2px;left:2px;right:2px;font-size:8px;text-align:center;
   background:rgba(255,255,255,.82);border-radius:6px;color:#a8587a;overflow:hidden;white-space:nowrap}
+/* ★ v60：更像真实朋友圈——封面、昵称色、相对时间、九宫格、点赞评论分层 */
+.moment-cover{position:relative;height:150px;border-radius:20px;overflow:visible;margin-bottom:34px;
+  background:linear-gradient(150deg,var(--w1,#ffe3ec),var(--w2,#f4e6ff) 55%,var(--w3,#e3f0ff));
+  box-shadow:0 6px 18px rgba(160,120,140,.14)}
+/* ★ v64：头像压在封面下沿时不能被裁掉；波点自己留圆角，不靠 overflow:hidden */
+.moment-cover::after{content:'';position:absolute;inset:0;border-radius:20px;pointer-events:none;
+  background-image:radial-gradient(rgba(255,255,255,.55) 1px,transparent 1px);background-size:18px 18px;opacity:.5}
+.moment-cover-in{position:absolute;right:14px;bottom:-22px;z-index:3;display:flex;align-items:flex-end;gap:10px}
+.moment-cover-nm{font-size:14px;font-weight:700;color:#a8587a;text-shadow:0 1px 2px rgba(255,255,255,.8);padding-bottom:30px}
+.moment-cover-av{width:62px;height:62px;border-radius:14px;border:3px solid #fff;background:#ffe1ea;
+  display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 4px 12px rgba(120,80,110,.2)}
+.moment-card{background:#fff;border-radius:16px;padding:13px;margin-bottom:10px;box-shadow:0 3px 12px rgba(150,110,130,.08)}
+.moment-head{align-items:flex-start}
+.moment-nm{color:#5b6b95;font-size:13px;font-weight:700}
+.moment-time{font-size:10px;color:#b0a8b0;margin-top:3px}
+.moment-text{font-size:13px;line-height:1.7;margin:7px 0;white-space:pre-wrap;word-break:break-word}
+/* ★ v63：图片格固定小高度，绝不靠 aspect-ratio 撑出一大片白；图失效也不留大白块 */
+.moment-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:8px 0}
+.moment-grid.one{grid-template-columns:1fr}
+.moment-grid.two{grid-template-columns:repeat(2,1fr)}
+.moment-grid .moment-photo{height:96px;aspect-ratio:auto;margin:0;border-radius:8px;font-size:30px;overflow:hidden;position:relative}
+.moment-grid.one .moment-photo{height:150px;font-size:46px}
+.moment-grid.two .moment-photo{height:112px}
+.moment-grid .moment-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.moment-grid .moment-photo.dead{height:34px!important;background:#fff3f7;font-size:11px;color:#c29aab}
+.moment-grid .moment-photo.dead img{display:none}
+.moment-grid .moment-photo.dead::after{content:'图片已失效';position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.moment-loc{font-size:10px;color:#7b93c9;margin:5px 0}
+.moment-foot{display:flex;align-items:center;justify-content:space-between;margin-top:7px}
+.moment-likes{font-size:11px;color:#7b6f7a;background:#f7f7fb;border-radius:8px;padding:5px 9px;flex:1;
+  border-bottom:1px solid #f0f0f5;white-space:pre-wrap;line-height:1.6}
+.moment-likes .ht{color:#5b6b95;font-weight:600}
+.moment-com{font-size:11.5px;color:var(--ink);background:#f7f7fb;border-radius:0;padding:5px 9px;margin:0;line-height:1.65}
+.moment-com:last-of-type{border-radius:0 0 8px 8px}
+.moment-com b{color:#5b6b95}
+.moment-acts{gap:7px;margin:7px 0 0}
+.moment-del{font-size:10px;color:#c0b4be;background:none;border:0;padding:4px}
 .moment-photo.pic{background-size:cover;background-position:center;cursor:pointer}
+.moment-compose{background:#fff}
+/* ★ v62 真朋友圈：封面右上角相机 + 发布弹层 */
+.moment-cam{position:absolute;right:14px;top:10px;z-index:3;width:36px;height:36px;border:0;border-radius:12px;
+  background:rgba(255,255,255,.82);box-shadow:0 2px 8px rgba(120,80,110,.18);font-size:18px;cursor:pointer}
+.moment-compose-mask,.album-pick-mask{position:absolute;inset:0;z-index:60;background:rgba(60,40,55,.32);display:none}
+.moment-compose-mask.on,.album-pick-mask.on{display:flex;align-items:flex-end}
+.moment-compose-sheet{width:100%;max-height:86%;overflow:auto;background:var(--w1,#fff6f8);border-radius:22px 22px 0 0;padding:14px 14px 20px}
+.moment-compose-sheet .moment-compose{border-radius:16px;box-shadow:none}
+.album-pick-mask{align-items:flex-end}
+.album-pick-sheet{width:100%;max-height:70%;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:14px}
+.album-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px}
+.album-tabs button{flex:none;padding:7px 12px;border:0;border-radius:14px;background:rgba(255,255,255,.72);
+  font-size:12px;color:var(--sub);white-space:nowrap;box-shadow:0 2px 8px rgba(160,120,140,.08)}
+.album-tabs button.on{background:linear-gradient(135deg,#ffb6cd,#f78fae);color:#fff;font-weight:700}
+.album-hint{font-size:10px;color:var(--sub);line-height:1.6;margin:2px 2px 8px}
+/* 官宣卡 */
+.official-card{background:linear-gradient(155deg,#fff0f5,#f6f0ff);border-radius:18px;padding:14px;margin-bottom:12px;
+  box-shadow:0 4px 14px rgba(160,120,140,.1)}
+.official-pics{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0}
+.official-pic{width:58px;height:58px;border-radius:10px;background-size:cover;background-position:center;
+  border:2px solid transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:22px;background-color:#ffe9f0}
+.official-pic.on{border-color:var(--accent);box-shadow:0 0 0 2px #fff}
+.official-pic.no{background:#fff;font-size:10px;color:var(--sub);text-align:center}
 /* 聊天内朋友圈视图 */
 .contacts-view.off{display:none}
 /* ========== 摄像头 / 麦克风 / 语音气泡 ========== */
@@ -1529,6 +1592,26 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
   border-radius:15px;margin-bottom:8px;box-shadow:0 3px 10px rgba(160,120,140,.1)}
 .mp-row.sel{box-shadow:0 0 0 2px #f0a8c0,0 3px 10px rgba(160,120,140,.1)}
 .mp-row .mp-ico{font-size:20px;flex:none}
+/* ★ v59 我们的问卷：题卡与答案气泡，沿用本机轻量卡片 */
+.sv-tabs{display:flex;gap:6px;margin-bottom:10px}
+.sv-tabs button{flex:1;padding:8px 4px;border:0;border-radius:14px;background:rgba(255,255,255,.7);
+  font-size:12px;color:var(--sub);box-shadow:0 2px 8px rgba(160,120,140,.08)}
+.sv-tabs button.on{background:linear-gradient(135deg,#ffb6cd,#f78fae);color:#fff;font-weight:700}
+.sv-q{border-radius:16px;background:rgba(255,255,255,.92);padding:11px 12px;margin-bottom:8px;
+  box-shadow:0 3px 10px rgba(160,120,140,.1)}
+.sv-q .n{display:inline-block;min-width:19px;height:19px;line-height:19px;text-align:center;border-radius:50%;
+  background:#ffe0ea;color:#d46a88;font-size:10px;font-weight:700;margin-right:6px}
+.sv-q .t{font-size:12.5px;font-weight:600;line-height:1.6}
+.sv-q .a{margin-top:8px;padding:9px 11px;border-radius:12px;background:#fff4f8;
+  font-size:12px;line-height:1.75;white-space:pre-wrap;color:#7a5563}
+.sv-q .a.empty{background:rgba(255,255,255,.6);color:var(--sub);font-style:normal}
+.sv-src{font-size:10px;color:var(--sub);margin:6px 0 9px}
+.br-who{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:11px;color:var(--sub)}
+.br-who select{flex:1;font-size:12px;padding:7px 9px}
+.br-tag-who{background:#f3e8ff;color:#8a6bb1;border-radius:8px;padding:2px 6px;font-size:10px;font-weight:600}
+.sv-card{margin-bottom:12px}
+.sv-acts{gap:8px}
+#svStatus{font-size:11px;color:#c06a88;font-weight:600;line-height:1.6}
 /* ---- 批次7：通话 / 通讯录 / 他的日记 ---- */
 #callView{position:absolute;inset:0;z-index:62;display:none;flex-direction:column;align-items:center;
   background:radial-gradient(circle at 50% 32%,#5a4a62,#2c2333 72%);color:#fff;overflow:hidden}
@@ -1821,22 +1904,36 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
           <div class="head-box right"><button class="back-btn" onclick="showContacts()">联系人</button></div>
         </div>
       <div class="app-body">
-          <div class="card">
+          <div class="moment-cover">
+            <button class="moment-cam" onclick="openMomentCompose()" title="发一条动态">📷</button>
+            <div class="moment-cover-in"><div class="moment-cover-nm" id="momentCoverName">我</div><div class="moment-cover-av">🌷</div></div>
+          </div>
+          <!-- ★ v62：像真朋友圈——封面右上角相机点开才发，列表第一屏就是动态流 -->
+          <div class="moment-compose-mask" id="momentComposeMask" onclick="if(event.target.id==='momentComposeMask')closeMomentCompose()">
+            <div class="moment-compose-sheet">
+              <div class="row" style="justify-content:space-between">
+                <b style="font-size:13px">发一条动态</b>
+                <button class="btn ghost mini" onclick="closeMomentCompose()">取消</button>
+              </div>
+              <div class="card moment-compose" style="margin-top:8px">
             <h3>发一条动态</h3>
             <textarea class="inp" id="momentText" rows="2" placeholder="这一刻的想法…"></textarea>
             <div class="row" style="margin-top:8px;flex-wrap:wrap">
               <select class="inp" id="momentPhotoSel" style="width:auto;flex:1"></select>
-              <button class="btn mini" onclick="postMoment()">发布</button>
             </div>
-            <div class="row" style="margin-top:8px">
-              <label class="btn ghost mini" for="momentImgFile">＋ 本机图片</label>
-              <input type="file" id="momentImgFile" accept="image/*" class="hidden-file" onchange="pickMomentImage(this)" oncancel="onFileCancel()">
-              <span class="img-status" id="momentImgStatus" style="margin:0">不传图就选上面的渐变照片</span>
+            <div class="row" style="margin-top:8px;gap:6px">
+              <label class="btn ghost mini" for="momentImgFile">＋ 本机图片（可多选）</label>
+              <input type="file" id="momentImgFile" accept="image/*" multiple class="hidden-file" onchange="pickMomentImage(this)" oncancel="onFileCancel()">
               <button class="btn ghost mini" onclick="clearMomentImage()">清除</button>
             </div>
+            <div class="img-status" id="momentImgStatus" style="margin:6px 0 2px">不传图就选上面的渐变照片</div>
             <label class="save-check" style="margin-top:8px"><input type="checkbox" id="momentSelfie"> 📷 这是我的自拍</label>
-            <div class="hint" id="momentSelfieHint">勾上并发本机图片：他会认出是你、来点赞评论，还可能用这张图发一条官宣，再来私聊找你。接了 API 且开了识图会真的「看到」照片再回；不接 API 也有按各人说话风格写的认出/官宣话术。</div>
-          </div>
+            <div class="hint" id="momentSelfieHint">他照样会认出你、来点赞评论、来私聊；开了设置里的「他偶尔自己官宣」，他也可能<b>拿这张自拍</b>自己去发一条官宣，不用你再操作、也不用非得合照。</div>
+              <div class="row" style="margin-top:10px;gap:7px;flex-wrap:wrap">
+                <button class="btn" onclick="postMoment()">发表</button>
+                <button class="btn ghost mini" onclick="momentComposeFromAlbum()">🖼 从相册选</button>
+              </div>
+            </div></div></div>
           <div id="momentList"></div>
         </div>
       </div>
@@ -1959,9 +2056,17 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
           <input type="file" id="photoFile" accept="image/*" class="hidden-file" onchange="uploadPhoto(this)" oncancel="onFileCancel()">
         </div>
       </div>
-      <div class="app-body"><div class="photo-grid" id="photoGrid"></div>
-        <div class="hint" style="text-align:center;margin-top:12px">上传 / 拍的照片存在浏览器里，刷新还在；男主也可能拿来发给你 🖼️（拍照需 https 或 localhost）</div>
+      <div class="app-body">
+        <div class="album-tabs" id="albumTabs"></div>
+        <div class="album-hint" id="albumHint"></div>
+        <div class="photo-grid" id="photoGrid"></div>
+        <div class="hint" style="text-align:center;margin-top:12px">每本相册只是<b>「谁会拿它去发」</b>：<b>他的相册</b>里可以放你想让他发的任何图——他本人、合照、你的照片、随手拍都行，不限画面里是谁。每张可写一句「这张是什么」（可不写），他会照着认。上传/拍照进当前这本；下拉可随时换本 🖼️</div>
       </div>
+    </div>
+    <!-- ★ v62：从相册选图发朋友圈 -->
+    <div class="album-pick-mask" id="albumPickMask" onclick="if(event.target.id==='albumPickMask')closeAlbumPick()">
+      <div class="album-pick-sheet"><div class="row" style="justify-content:space-between"><b style="font-size:13px">从相册选一张</b><button class="btn ghost mini" onclick="closeAlbumPick()">✕</button></div>
+        <div class="photo-grid" id="albumPickGrid" style="margin-top:10px"></div></div>
     </div>
     <div id="lightbox" onclick="closePhoto()">
       <div class="lb-photo" id="lbPhoto"></div><div class="lb-cap" id="lbCap"></div>
@@ -2320,6 +2425,48 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
           <div class="hint">★ 这是一张<b>本机地点本 + 示意画布</b>，不是真地图、不能导航、不查实时客流。坐标只在你手机里，永不出设备；开了共享也<b>只有一句城市名</b>进本轮补充段，他拿不到你精确位置。删地点、关共享、导出不带地点都能随时收回来。</div>
         </div>
         <div id="mpList"></div>
+      </div>
+    </div>
+
+    <!-- ============ ★ v59：我们的问卷 ============ -->
+    <div class="layer" id="app-survey">
+      <div class="app-head">
+        <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
+        <div class="app-title">我们的问卷</div><div class="head-box right"></div>
+      </div>
+      <div class="app-body">
+        <div class="sv-tabs">
+          <button id="svTabToHim" class="on" onclick="svTab('toHim')">💌 我问他</button>
+          <button id="svTabToMe" onclick="svTab('toMe')">🎤 他问我</button>
+        </div>
+        <div class="card">
+          <b style="font-size:13px" id="svNewTitle">✍️ 出一份问卷发给他</b>
+          <span class="label" style="margin-top:8px">标题（选填）</span>
+          <input class="inp" id="svTitle" placeholder="例：睡前十问">
+          <div class="row" style="margin-top:8px">
+            <select class="inp" id="svWho" style="flex:1;min-width:0"></select>
+            <select class="inp" id="svN" style="width:104px;flex:none"><option value="0">空白问卷</option><option value="3">3 题</option><option value="5" selected>5 题</option><option value="8">8 题</option></select>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <select class="inp" id="svCat" style="flex:1;min-width:0"><option value="">全部题目</option></select>
+          </div>
+          <span class="label" style="margin-top:8px">自己加问题（一行一个，会存进我的题库）</span>
+          <textarea class="inp" id="svCustom" rows="2" placeholder="例：第一次注意到我是什么时候？"></textarea>
+          <div class="row sv-acts" style="margin-top:10px;flex-wrap:wrap">
+            <button class="btn" id="svMakeBtn" onclick="svMake('toHim')">📝 生成问卷</button>
+            <button class="btn" id="svAskMeBtn" style="display:none" onclick="svMake('toMe')">🎤 让他问我</button>
+            <button class="btn ghost mini" id="svAskAIBtn" style="display:none" onclick="svAskHimToMake()">✎ 他真的出题</button>
+            <button class="btn ghost mini" onclick="svOpenCustom()">🗂 我的题库</button>
+          </div>
+          <div class="img-status" id="svStatus" style="margin:8px 0 2px"></div>
+          <div class="hint" id="svNewHint">★ 生成后先「📨 发给他」，问卷会落到<b>那位男主的聊天</b>里；他答完答案也回到聊天、同时回填这张卡。发之前能随便改题、删题、加题、换题，也能建一份空白问卷自己写。<b>本机模拟 0 请求</b>，绝不假装有 AI；想让模型真答去设置开开关（每份最多 1 次请求）。</div>
+        </div>
+        <div class="card" id="svCustomCard" style="display:none">
+          <b style="font-size:13px">🗂 我加过的问题</b>
+          <div id="svCustomList" style="margin-top:8px"></div>
+          <div class="hint">自定义题只存本机、随存读档走；生成问卷时会和预设题一起抽。</div>
+        </div>
+        <div id="svList"></div>
       </div>
     </div>
 
@@ -3059,6 +3206,26 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
             <button class="btn ghost mini" onclick="openApp('map')">🗺 去地图</button>
           </div>
           <div class="hint">· 两个默认都是关：不偷偷发请求、不偷偷报位置。位置共享开了也<b>只注入城市名</b>，坐标永不出设备；决策卡和地点卡都随存读档走，导出可选不带。<br>· 「偶尔提起」不发消息、不进小金库、不进每轮提示词，只在下一轮以一句状态注入，说完就清。</div>
+        </div>
+        <div class="card" data-cat="chat api">
+          <h3>📢 官宣 · 朋友圈</h3>
+          <label class="save-check"><input type="checkbox" id="optOfficialAuto" onchange="saveOpts()"> 他偶尔自己官宣（默认关；开了才在打开朋友圈 / 她发自拍后按概率自发一条，<b>不用你点、不用先发一遍自拍</b>）</label>
+          <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap">
+            <select class="inp" id="officialNowWho" style="flex:1;min-width:120px"></select>
+            <button class="btn ghost mini" onclick="officialNow()">✦ 现在让他官宣</button>
+            <button class="btn ghost mini" onclick="officialAllNow()">✦ 每位各一条</button>
+          </div>
+          <div class="img-status" id="officialNowStatus" style="margin:6px 0 2px"></div>
+          <div class="hint">· 朋友圈页<b>没有「让他官宣」按钮了</b>：他按自己的人设在合适的时候自己发，文案像本人写的，不套模板、不拼商品清单。<br>· 配图<b>由他自己挑</b>：她的自拍、我们的合照、别的相册图、内置小图、或不配图都行，<b>不是非得合照</b>，也不用为每位男主各发一张自拍。<br>· 文案默认按「人设身份＋说话风格」的本机话术，0 请求；接了 API 才由模型按人设写（每条 1 次请求，归「📢 官宣」看板）。每位男主每天各一次，互不占额度。</div>
+        </div>
+        <div class="card" data-cat="chat api">
+          <h3>📝 我们的问卷</h3>
+          <label class="save-check"><input type="checkbox" id="optSurveyAI" onchange="saveOpts()"> 他真的答 / 真的出题（默认关；<b>每份最多 1 次请求</b>，独立短提示词，不套聊天/文游那套）</label>
+          <div class="row" style="margin-top:6px">
+            <button class="btn ghost mini" onclick="openApp('survey')">📝 去问卷</button>
+            <button class="btn ghost mini" onclick="openApp('decide')">⚖️ 去帮我选</button>
+          </div>
+          <div class="hint">· 默认全是本机模拟：<b>0 请求、不假装 AI</b>。开了这个勾，问卷卡里才出现「✎ 让他真的答」/「✎ 让他真的出题」，每份<strong>只发 1 次</strong>，重复点不再发；没接 API / 跨域 / 失败一律明确回退本机话术，不空发。<br>· 问卷和自定义题随存读档走，答案可存回忆卡、发到聊天、可让他之后偶尔提起（共用那个开关与配额）；不进每轮提示词、不进小金库。</div>
         </div>
         <div class="card" data-cat="chat api">
           <h3>🔊 他的声音 · 让文字真的读出来</h3>
