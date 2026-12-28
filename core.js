@@ -39,30 +39,32 @@ const ICONS = [
   {app:'fortune',  emoji:'🎀', name:'抽签',   bg:'#ffe0f0'},
   {app:'timer',    emoji:'🍅', name:'番茄钟', bg:'#ffdfd9'},
   {app:'bills',    emoji:'🪙', name:'小金库', bg:'#fff0cf'},
+  {app:'bank',     emoji:'🏦', name:'小银行', bg:'#e6f0ff'},
   {app:'settings', emoji:'⚙️', name:'设置',   bg:'#ececef'},
   {app:'period',   emoji:'🌸', name:'花期',   bg:'#ffe3ec'},
   {app:'novel',    emoji:'📖', name:'小说',   bg:'#e9e4ff'},
   {app:'us',       emoji:'💞', name:'我们的', bg:'#ffe0ea'},
   {app:'tarot',    emoji:'🔮', name:'塔罗',   bg:'#e8ddff'},
-  {app:'games',    emoji:'🎮', name:'小游戏', bg:'#e3f0ff'}];
+  {app:'games',    emoji:'🎮', name:'小游戏', bg:'#e3f0ff'},
+  {app:'story',    emoji:'🎲', name:'文游',   bg:'#efe6ff'}];
 /* ★ 桌面图标风格预设：一键换整套图案/底色/圆角，再叠加单格自定义 */
 const ICON_PRESETS = [
   {id:'macaron', name:'马卡龙（默认）', radius:20, emoji:{}, bg:{}},
   {id:'jelly',   name:'果冻圆', radius:31,
-   emoji:{chat:'🫧',photos:'🪞',notes:'✏️',music:'🎧',calendar:'🗓️',weather:'🌤️',todo:'🌱',calc:'➗',fortune:'🍀',timer:'⏳',bills:'🪙',settings:'🛠️',period:'🌺',novel:'📚',us:'💗',tarot:'🪄',games:'🕹️',phone:'☎️',browser:'🧭'},
+   emoji:{chat:'🫧',photos:'🪞',notes:'✏️',music:'🎧',calendar:'🗓️',weather:'🌤️',todo:'🌱',calc:'➗',fortune:'🍀',timer:'⏳',bills:'🪙',settings:'🛠️',period:'🌺',novel:'📚',us:'💗',tarot:'🪄',games:'🕹️',browser:'🧭',story:'🎞️',phone:'☎️'},
    bg:{chat:'#ffc9dc',photos:'#bfe3ff',notes:'#ffe6a8',music:'#dcc9ff',calendar:'#c6f0d3',weather:'#ffdcb4',
-       todo:'#cdf0c9',calc:'#ffd4c9',fortune:'#ffcfe8',timer:'#ffcdc4',bills:'#ffe6ad',settings:'#dedee4',period:'#ffc2d8',novel:'#d5caff',us:'#ffc0d8',tarot:'#e2d0ff',games:'#c5e4ff',phone:'#c8f0dc',browser:'#cfe9ff'}},
+       todo:'#cdf0c9',calc:'#ffd4c9',fortune:'#ffcfe8',timer:'#ffcdc4',bills:'#ffe6ad',settings:'#dedee4',period:'#ffc2d8',novel:'#d5caff',us:'#ffc0d8',tarot:'#e2d0ff',games:'#c5e4ff',phone:'#c8f0dc',browser:'#cfe9ff',story:'#dccbff'}},
   {id:'kawaii',  name:'可爱小物', radius:22,
-   emoji:{chat:'🧸',photos:'🌷',notes:'🍮',music:'🎠',calendar:'🎀',weather:'☁️',todo:'🍒',calc:'🧁',fortune:'🌟',timer:'🍓',bills:'💰',settings:'🔮',period:'🌸',novel:'📔',us:'💌',tarot:'🃏',games:'🍬',phone:'☎️',browser:'🧺'},
+   emoji:{chat:'🧸',photos:'🌷',notes:'🍮',music:'🎠',calendar:'🎀',weather:'☁️',todo:'🍒',calc:'🧁',fortune:'🌟',timer:'🍓',bills:'💰',settings:'🔮',period:'🌸',novel:'📔',us:'💌',tarot:'🃏',games:'🍬',phone:'☎️',browser:'🧺',story:'📜'},
    bg:{chat:'#ffe0ea',photos:'#e6f0ff',notes:'#fff0d0',music:'#f0e2ff',calendar:'#e2f7e6',weather:'#fff0e0',
-       todo:'#e6f7dd',calc:'#ffeae4',fortune:'#ffe2f2',timer:'#ffe4e0',bills:'#fff2d6',settings:'#eeecf5',period:'#ffdce9',novel:'#e9e2ff',us:'#ffd7e7',tarot:'#efe4ff',games:'#e6f0ff',phone:'#d9f5e4',browser:'#dceeff'}},
+       todo:'#e6f7dd',calc:'#ffeae4',fortune:'#ffe2f2',timer:'#ffe4e0',bills:'#fff2d6',settings:'#eeecf5',period:'#ffdce9',novel:'#e9e2ff',us:'#ffc0d8',tarot:'#e2d0ff',games:'#e6f0ff',phone:'#d9f5e4',browser:'#dceeff',story:'#f0e6ff'}},
   {id:'minimal', name:'极简灰', radius:16,
-   emoji:{chat:'💬',photos:'▣',notes:'✎',music:'♪',calendar:'▦',weather:'☼',todo:'✓',calc:'×',fortune:'✧',timer:'◔',bills:'¥',settings:'⚙',period:'✿',novel:'▤',us:'♡',tarot:'✦',games:'✕',phone:'☎',browser:'◈'},
+   emoji:{chat:'💬',photos:'▣',notes:'✎',music:'♪',calendar:'▦',weather:'☼',todo:'✓',calc:'×',fortune:'✧',timer:'◔',bills:'¥',settings:'⚙',period:'✿',novel:'▤',us:'♡',tarot:'✦',games:'✕',phone:'☎',browser:'◈',story:'❖'},
    bg:{}},  // bg 留空 = 统一低饱和底色，下面 bgOf 生成
   {id:'night',   name:'夜色', radius:20,
-   emoji:{chat:'🌙',photos:'✨',notes:'🖋️',music:'🌌',calendar:'🗓️',weather:'🌤️',todo:'✅',calc:'🧮',fortune:'🔮',timer:'🍅',bills:'🪙',settings:'⚙️',period:'🌸',novel:'📖',us:'💞',tarot:'🌠',games:'🎲',phone:'📞',browser:'🌐'},
+   emoji:{chat:'🌙',photos:'✨',notes:'🖋️',music:'🌌',calendar:'🗓️',weather:'🌤️',todo:'✅',calc:'🧮',fortune:'🔮',timer:'🍅',bills:'🪙',settings:'⚙️',period:'🌸',novel:'📖',us:'💞',tarot:'🌠',games:'🎲',phone:'📞',browser:'🌐',story:'📖'},
    bg:{chat:'#4a3b58',photos:'#3c4c68',notes:'#5a4a42',music:'#453b68',calendar:'#3d5a50',weather:'#6b5040',
-       todo:'#405a48',calc:'#64434a',fortune:'#584166',timer:'#664544',bills:'#5c5240',settings:'#464450',period:'#5c3e50',novel:'#4a4468',us:'#5c3a4c',tarot:'#4d3f66',games:'#3c4a66',phone:'#3a5a4c',browser:'#3b5570'}}
+       todo:'#405a48',calc:'#64434a',fortune:'#584166',timer:'#664544',bills:'#5c5240',settings:'#464450',period:'#5c3e50',novel:'#4a4468',us:'#5c3a4c',tarot:'#4d3f66',games:'#3c4a66',phone:'#3a5a4c',browser:'#3b5570',story:'#4a3c66'}}
 ];
 function presetOf(){ return ICON_PRESETS.find(x=>x.id===state.iconPreset)||ICON_PRESETS[0]; }
 function presetBg(p, app){
@@ -167,11 +169,11 @@ const DEFAULT_TODOS = [
    想加世界观：照格式往 DEFAULT_WORLDS 里加一项，或在设置里新建。
    ------------------------------------------------------------------ */
 const DEFAULT_WORLDS = [
-  {id:'w_campus', name:'奶油校园', always:true, keys:'图书馆,奶茶,操场,考试',
+  {id:'w_campus', name:'奶油校园', always:false, keys:'图书馆,奶茶,操场,考试',
    content:'现代中国大学校园，秋天，梧桐道、图书馆三楼靠窗位置、校门口的奶茶店。我们是同校学生，没有魔法、没有超自然力量。日常是上课、社团、晚自习和一起走回宿舍的路。他记得我少糖去冰的口味。'},
-  {id:'w_rain', name:'雨夜都市', always:true, keys:'雨,夜,公交,唱片,花店',
+  {id:'w_rain', name:'雨夜都市', always:false, keys:'雨,夜,公交,唱片,花店',
    content:'一座总在下小雨的沿海城市，末班公交 23:10 发车，旧唱片店开到凌晨。他在街角花店打工，收工后会绕远路送我到站台。城市安静、路灯昏黄，手机信号偶尔不好。'},
-  {id:'w_star', name:'星港巡航', always:true, keys:'星港,飞船,宇宙,巡航,通讯',
+  {id:'w_star', name:'星港巡航', always:false, keys:'星港,飞船,宇宙,巡航,通讯',
    content:'23 世纪的星港空间站，人类在轨道间航行。他是巡航舰的导航员，我在地面通讯台，通讯有 3 秒延迟、偶尔只剩文字。窗外是缓慢转动的星环，站内永远有淡淡的臭氧味和循环风声。'}
 ];
 // 朋友圈预置动态（模拟角色们已经发过的内容）
@@ -451,6 +453,9 @@ const OPTS_DEFAULT = {roleSendPhoto:true, roleSendMoney:true, vision:true, proac
   quietHours:true, quietFrom:'23:00', quietTo:'07:30', chatRead:true, novelTell:true,
   groupReply:true, groupRival:true, groupCtxN:20, tarotApi:true,
   lockNotice:true, usageTell:false, callApi:true, diaryAuto:false, diaryTell:false, callMaxTurns:6,
+  callVoiceMode:'native', callFullDefault:true, callFirst:'role',
+  callIn:true, callInRand:1, callInWho:'cur', callInCtx:true, callInCtxN:2,
+  callInMode:'card', callInManual:true,
   freeDesk:false, realFull:false};
 /* ★ 每轮带上多少条聊天历史（条数越多越记得住，但每次请求的 input token 也越多） */
 const CTX_CHOICES = [
@@ -464,7 +469,7 @@ function ctxN(){ const n=+(state.opts&&state.opts.ctxN)||40; return Math.min(150
 const DISTILL_EVERY = 12;   // 累计这么多条新消息，才自动沉淀一次（默认关，开了才花这次钱）
 // 预设角色：暗恋我的帅哥，内向但很温柔
 const DEFAULT_ROLES = [{
-  id:'r_shenyu', name:'沈屿', avatar:'🌙', theme:'shy', voice:'shy', bubble:'#ffffff', world:'w_campus',
+  id:'r_shenyu', name:'沈屿', avatar:'🌙', theme:'shy', voice:'shy', bubble:'#ffffff', world:'',
   persona:'沈屿，22岁，和我同校的男生，身高183，清瘦，黑发，常穿白衬衫和浅灰针织衫。暗恋我很久却从没说破。性格内向慢热、话不多，容易紧张，紧张时耳尖会红、说话轻微结巴；但对我极其温柔细心：记得我随口提过的每一件小事，会悄悄带少糖去冰的热奶茶，会等我关灯后再走。表达心意的方式是细碎的关心和小心的试探，不会直白告白。说话轻声、简短、带一点犹豫和省略号，偶尔笨拙地认真，从不油腻，不提自己是AI。',
   greeting:'（把还温着的奶茶轻轻放到你桌角，声音放得很轻）…今天降温了，你上次说喜欢少糖的，我、我刚好路过就买了。'
 }];
@@ -630,7 +635,7 @@ const LS = {
   groupchit:'macaron_group_chit', tarotlog:'macaron_tarot_log',
   lastactive:'macaron_last_active', notice:'macaron_lock_notice',
   usage:'macaron_usage_log', usagecfg:'macaron_usage_cfg',
-  calls:'macaron_calls', hisdiary:'macaron_his_diary', games:'macaron_games', desklayout:'macaron_desk_layout',
+  calls:'macaron_calls', callinlog:'macaron_call_in_log', hisdiary:'macaron_his_diary', games:'macaron_games', desklayout:'macaron_desk_layout',
   playlists:'macaron_playlists', freepage:'macaron_free_page', theme:'macaron_theme',
   phonetab:'macaron_phone_tab',
   me:'macaron_me', wxtab:'macaron_wx_tab', cllogin:'macaron_cl_login',
@@ -638,7 +643,9 @@ const LS = {
   browsercart:'macaron_browser_cart',
   tracelinks:'macaron_trace_links',
   customtags:'macaron_custom_photo_tags', photomem:'macaron_photo_memory',
-  photorole:'macaron_photo_role'
+  photorole:'macaron_photo_role', ttsroles:'macaron_tts_roles',
+  storyscripts:'macaron_story_scripts', storystate:'macaron_story_state',
+  bank:'macaron_bank_bills', onceonly:'macaron_once_only'
 };
 function load(k, fallback){ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):fallback; }catch(e){ return fallback; } }
 function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -745,6 +752,11 @@ const state = {
   customTags: load(LS.customtags,[]),         // ★ 自定义照片标签：{id,name,hint,owner}
   photoMemory: load(LS.photomem,[]),          // ★ 他"记住"的照片说明（本机轻量记录，不是模型存图）
   photoRole: load(LS.photorole,{}),           // ★ 照片归属哪个男主：key -> roleId
+  ttsRoles: load(LS.ttsroles,{}),             // ★ 每个男主的声音：rid -> {voice,model,engine,rate,pitch}
+  storyScripts: load(LS.storyscripts,[]),     // ★ 文游剧本本：世界观/规则/视角/开场/输出格式/变量
+  storyState: load(LS.storystate,null),       // ★ 文游进度本：回合/变量/日志/存档点（本机算，不花模型钱）
+  bank: load(LS.bank,[]),                     // ★ 小银行「游戏账」：剧情钱流水，与真实账分开
+  onceOnly: load(LS.onceonly,{}),             // ★ 仅本次可见：key -> true，不进照片池/相册记忆/面板
   browserSite: 'home',                    // 运行时：当前站点
   appStack: [],                         // App 间返回历史（运行时，不落盘）
   chatStack: [],                        // 聊天子视图返回历史（运行时）
@@ -762,7 +774,9 @@ if(!Array.isArray(state.roles)||!state.roles.length) state.roles = DEFAULT_ROLES
 // 兼容旧版数据：没有 theme 的角色按序号分配一套立绘
 state.roles.forEach((r,i)=>{
   if(!r.theme) r.theme = PORTRAIT_THEMES[i % PORTRAIT_THEMES.length].id;
-  if(!r.world) r.world = DEFAULT_WORLDS[0].id;   // 老版本角色默认归到奶油校园
+  // ★ v47：只有「从来没写过 world 字段」的真·老存档才补一次，而且补的是空值（无世界观）。
+  // 用户主动选的「无世界观」存的是 world:''，有这个字段，绝不再被回填成奶油校园。
+  if(r.world===undefined) r.world = '';
   if(!r.voice){                                  // 老版本数据：从人设猜风格，尽量不撞款
     const used = state.roles.map(x=>x.voice).filter(Boolean);
     let g = guessVoice(r.persona);
@@ -776,6 +790,7 @@ state.roles.forEach((r,i)=>{
 /* 批次7 运行时状态（不落盘）：当前通话 / 拨号盘数字 */
 let callNow=null, dialNum='';
 save(LS.roles, state.roles);   // 把补全的字段写回去
+try{ migrateBankOnce(); }catch(e){}   // ★ v50：旧存档里混进小金库的剧情账，一次性挪进小银行
 if(!state.roles.some(r=>r.id===state.cur)) state.cur = state.roles[0].id;
 try{ state.wx.hidden = localStorage.getItem('macaron_wx_hidden')==='1'; }catch(e){}
 /* ★ 旧存档清理：每个男主只跟「我」有关系，彼此互不相识，不会去对方朋友圈点赞评论。
@@ -885,6 +900,7 @@ function openApp(name, record){
     pushRecent(name);
   }
   if(name==='chat'){ showChatListView(); setTimeout(checkProactive,900); }  // ★ 从桌面/最近任务进入先到会话列表
+  if(name==='chat'||name==='phone') setTimeout(tryRandomCall, 6000);   // ★ v48：切回前台/打开聊天电话时才判，仍要在线
   if(name==='photos') renderPhotos();
   if(name==='notes') renderNotes();
   if(name==='music') renderMusic();
@@ -895,6 +911,7 @@ function openApp(name, record){
   if(name==='fortune') renderFortune();
   if(name==='timer') renderTimer();
   if(name==='bills') renderBills();
+  if(name==='bank') renderBank();
   if(name==='period') renderPeriod();
   if(name==='novel') renderNovel();
   if(name==='us') renderUs();
@@ -903,6 +920,7 @@ function openApp(name, record){
   if(name==='settings') renderSettings();
   if(name==='phone') renderPhone();
   if(name==='browser') renderBrowser();
+  if(name==='story') renderStory();
   if(name==='browser'||name==='chat') traceLinkTick(name);
 }
 /* ============================================================
@@ -1500,7 +1518,15 @@ function renderThemeCfg(){
 function renderLock(){
   // 默认通知内容取「今天的小记」；开了锁屏通知就换成"他来消息了"的卡（本地生成，0 请求）
   const n=state.notice, on=state.opts.lockNotice!==false;
-  if(on && n && n.text && (Date.now()-(n.t||0))<7*86400000){
+  if(on && n && n.kind==='missedcall' && (Date.now()-(n.t||0))<86400000){
+    $('lockNotice').classList.add('msg');
+    $('lockNoticeIcon').textContent=n.video?'📹':'📞';
+    $('lockNoticeFrom').textContent=(n.name||'他')+' · 未接来电';
+    $('lockNoticeBody').textContent='想了想，还是想听听你的声音。';
+    $('lockNoticeTime').textContent='刚刚 · 点开回拨';
+    $('lockNoticeAway').textContent='';
+    $('lockCallBtn').style.display='';
+  }else if(on && n && n.text && (Date.now()-(n.t||0))<7*86400000){
     $('lockNotice').classList.add('msg');
     $('lockNoticeIcon').textContent='💬';
     $('lockNoticeFrom').textContent=n.name||'他';
@@ -1524,6 +1550,7 @@ function renderLock(){
 function unlock(){
   $('lockscreen').classList.add('unlocked');
   setTimeout(checkProactive, 2200);   // ★ 解锁后男主可能主动发来消息
+  setTimeout(tryRandomCall, 8000+Math.random()*12000);  // ★ v48：解锁后 8~20 秒，在线才响
   setTimeout(()=>checkMomentPosts(false), 3500);  // ★ 也可能发一条朋友圈
   setTimeout(checkDiaryAuto, 5200);               // ★ 开了自动日记才会在夜里写一篇
   setTimeout(traceLinkTick, 4300);                  // ★ 开了痕迹联动才会漏到私聊/朋友圈/回忆
@@ -2134,6 +2161,7 @@ async function deliverRoleReply(roleId, text){
     pushSpecial(roleId,{who:'role', text:parts[i]});
   }
   await ttsForReply(roleId, parts);
+  ctxCallScan(parts.join(' '),'role');   // ★ v48：他刚回的话里出现「我打给你」也顺势来
   return parts.length;
 }
 async function flushPending(){
@@ -2162,6 +2190,9 @@ function bubbleHTML(m,i,r){
              : m.type==='voice' ? `<div class="bubble voice" onclick="playVoice('${m.voiceKey}')"><span class="vwave">🎤</span><span class="vdur">${m.dur||1}″ 语音${m.asrText?`<br><span style="font-size:10px">「${esc(m.asrText.slice(0,40))}」</span>`:''}</span></div>`
              : m.type==='share' ? shareBubbleHTML(m)
              : m.type==='call' ? `<div class="bubble callmsg" onclick="openCallLog('${esc(m.callId||'')}')"><div class="cm-t">${m.video?'📹 视频通话':'📞 语音通话'}</div><div class="cm-s">${fmtDur(m.dur||0)} · 点开看字幕</div></div>`
+             : m.type==='callask' ? (m.done
+                 ? '<div class="sys-line">他打来的那通'+(m.later?'稍后再说':'已接听')+'</div>'
+                 : `<div class="bubble callmsg" style="min-width:170px"><div class="cm-t">${m.callVideo?'📹 他想视频':'📞 他想打给你'}</div><div class="cm-s">刚聊到这儿，顺势拨一个</div><div class="row" style="margin-top:7px;gap:6px"><button class="btn mini" onclick="callAskAnswer(${i})">接听</button><button class="btn ghost mini" onclick="callAskDismiss(${i})">稍后</button></div></div>`)
              : (m.type==='redpacket'||m.type==='transfer') ? moneyBubbleHTML(m,i)
              : `<div class="bubble">${quoteHTML(m)}${esc(m.text||'')}</div>`;
   const cls = (m.type==='redpacket'||m.type==='transfer') ? ' money-row'
@@ -2175,6 +2206,7 @@ function imageBubbleHTML(m,i){
     return `<div class="bubble img" onclick="viewChatImage('${m.imgKey}',${i})">
       <div class="chat-img" style="background-image:url('${state.images[m.imgKey]}')"></div></div>`;
   }
+  if(m.imgKey) return `<div class="bubble img"><div class="chat-img gone">这张本机图已删掉</div></div>`;
   const p = PHOTOS[m.photo] || PHOTOS[0];
   return `<div class="bubble img" onclick="viewChatImage(null,${i})">
     <div class="chat-img" style="background:${p.g}">${p.emoji}</div></div>`;
@@ -2396,6 +2428,7 @@ function subBrowserCart(site,i){
 function checkoutBrowserCart(site){
   const picked=cartItems(site);
   if(!picked.length){ setBrowserStatus('模拟购物车是空的，先点商品加几件'); return; }
+  const total=cartTotal(site);   // ★ 必须在清空购物车之前算
   const items=site==='shop'?SHOP_ITEMS:FOOD_ITEMS;
   const names=picked.map(x=>items[x.i].n+(x.qty>1?' ×'+x.qty:''));
   const trace={id:'tr_order_'+Date.now(), type:site==='shop'?'order':'takeout', about:'me',
@@ -2405,8 +2438,11 @@ function checkoutBrowserCart(site){
   state.traces=(state.traces||[]).concat([trace]); save(LS.traces,state.traces);
   state.browserCart=(state.browserCart||[]).filter(x=>x.site!==site);
   save(LS.browsercart,state.browserCart);
+  // ★ v50：模拟订单从「小银行」的游戏账扣，真实账一分不动
+  addBillAuto((site==='shop'?'小店 · ':'外卖 · ')+names.join('、').slice(0,24), -total);
   renderBrowser();
-  setBrowserStatus('模拟订单已生成，落进「他的痕迹」✔ 不扣钱、不真下单、不进小金库');
+  const short=bankBalance()<0?' ｜ 游戏账余额不够啦（本机模拟，不透支真钱）':'';
+  setBrowserStatus('模拟订单已生成，落进「他的痕迹」+ 小银行扣 ¥'+fmtMoney(total)+' ✔ 不真下单、不进小金库'+short);
   try{ traceLinkTick('browser'); }catch(e){}
 }
 
@@ -3131,6 +3167,7 @@ function sendMsg(){
   const q=takeQuote();
   const msg={who:'me', text, t:Date.now()}; if(q) msg.q=q;
   chatsFor(state.cur).push(msg); saveChats(); renderChat();
+  ctxCallScan(text,'me');            // ★ v48：刚发的这句里有没有「打给我 / 听你声音」
   queueTextReply(text, msg);
 }
 /* ★ 统一的"让男主回一轮"：文字和图片都走这里
@@ -3694,19 +3731,27 @@ function photoMemoryContext(roleId){
   return '\n【她发给你的图片（本机替你记的说明，不是你真的存了图；可以自然提起，别编画面里没有的细节）】'
     + list.map(x=>'· '+x.text).join('\n');
 }
+function setOnceOnly(key, on){
+  if(!state.onceOnly) state.onceOnly={};
+  if(on){ state.onceOnly[key]=true; if(Array.isArray(state.photoMemory)){ state.photoMemory=state.photoMemory.filter(x=>x.key!==key); save(LS.photomem,state.photoMemory); } }
+  else delete state.onceOnly[key];
+  save(LS.onceonly,state.onceOnly);
+  renderPanelPhotos(); renderPhotos();
+}
 function setPhotoTag(key, id){
   if(id==='__new'){ openTagEditor(); return; }
   if(id==='__norole'){ setPhotoRole(key,''); renderPhotos(); panelPickPhoto(); return; }
   if(id && id.indexOf('__role_')===0){ setPhotoRole(key,id.slice(7)); renderPhotos(); panelPickPhoto(); return; }
   if(id) state.photoTags[key]=id; else delete state.photoTags[key];
+  if(id && state.onceOnly[key]){ delete state.onceOnly[key]; save(LS.onceonly,state.onceOnly); }  // ★ 后来标了标签 = 愿意让它进池
   save(LS.phototags,state.photoTags);
   renderPhotos(); panelPickPhoto();
 }
 function delLocalPhoto(key){
-  if(!confirm('删除这张本机照片？（聊天里已经发过的图片不受影响）')) return;
-  delete state.photoTags[key]; save(LS.phototags,state.photoTags);
-  if(state.images[key]){ URL.revokeObjectURL(state.images[key]); delete state.images[key]; }
-  imgDel(key).catch(()=>{}); renderPhotos();
+  if(!confirm('删除这张本机照片？（聊天里已发出的消息还在，那张图会显示成「已删掉」占位）')) return;
+  forgetLocalImage(key);
+  renderPhotos(); renderPanelPhotos(); refreshImagesUI();
+  if($('app-settings') && $('app-settings').classList.contains('active')) renderLocalFiles();
 }
 function closePhoto(){ $('lightbox').classList.remove('on'); }
 
@@ -4866,6 +4911,7 @@ function toggleBillType(){
   $('billType').textContent = billIncome ? '＋ 收入' : '− 支出';
 }
 function renderBills(){
+  try{ migrateBankOnce(); }catch(e){}
   const sum=state.bills.reduce((a,b)=>a+b.amt,0);
   $('billSum').textContent = (sum<0?'−':'')+'¥'+fmtMoney(Math.abs(sum));
   $('billList').innerHTML = state.bills.length ? state.bills.map((b,i)=>`
@@ -4887,6 +4933,72 @@ function addBill(){
   $('billName').value=''; $('billAmt').value=''; renderBills();
 }
 function delBill(i){ state.bills.splice(i,1); save(LS.bills,state.bills); renderBills(); }
+
+/* ============================================================
+   ★ v50 小银行：两本账分开
+   · 小金库 = 你手填的真实账；小银行 = 剧情钱（游戏账）
+   · 红包/转账/礼物/小店/外卖自动写游戏账；不真支付、不联网、0 请求
+   ============================================================ */
+function migrateBankOnce(){
+  if(!Array.isArray(state.bills)) state.bills=[];
+  if(!Array.isArray(state.bank)) state.bank=[];
+  try{ if(localStorage.getItem('macaron_bank_migrated')==='1') return; }catch(e){ return; }
+  const auto=/^(收红包 · |收转账 · |发红包给|转账给|小店 · |外卖 · |礼物 · )/;
+  const moved=state.bills.filter(b=>auto.test(b.name||''));
+  if(moved.length){
+    state.bank=moved.concat(state.bank);
+    state.bills=state.bills.filter(b=>!auto.test(b.name||''));
+    save(LS.bank,state.bank); save(LS.bills,state.bills);
+  }
+  try{ localStorage.setItem('macaron_bank_migrated','1'); }catch(e){}
+}
+function bankBalance(){ return (state.bank||[]).reduce((a,b)=>a+(b.amt||0),0); }
+function renderBank(){
+  migrateBankOnce();
+  const sum=bankBalance();
+  $('bankSum').textContent=(sum<0?'−':'')+'¥'+fmtMoney(Math.abs(sum));
+  const list=state.bank||[];
+  $('bankList').innerHTML=list.length?list.map((b,i)=>`
+    <div class="bill-row">
+      <div class="bill-emo" style="background:${b.amt>=0?'#e8f7e4':'#ffe9e4'}">${b.amt>=0?'💰':'🧾'}</div>
+      <div class="bill-info"><div class="bill-name">${esc(b.name)}</div><div class="bill-date">${esc(b.date||'')}${b.src==='auto'?' · 剧情自动':''}</div></div>
+      <div class="bill-amt" style="color:${b.amt>=0?'#6fae82':'#d98a8a'}">${b.amt>=0?'+':'−'}¥${fmtMoney(Math.abs(b.amt))}</div>
+      <button class="btn ghost mini" onclick="delBank(${i})">✕</button>
+    </div>`).join('') : '<div class="hint" style="text-align:center;padding:16px">还没有剧情账，他发个红包或去小店结算就有了 🏦</div>';
+}
+function addBankRow(name,amt,src){
+  if(!Array.isArray(state.bank)) state.bank=[];
+  const d=new Date();
+  state.bank.unshift({name, amt:Math.round(amt*100)/100,
+    date:(d.getMonth()+1)+'/'+d.getDate()+' '+two(d.getHours())+':'+two(d.getMinutes()), src:src||'manual'});
+  save(LS.bank,state.bank);
+  if($('app-bank') && $('app-bank').classList.contains('active')) renderBank();
+}
+function delBank(i){ state.bank.splice(i,1); save(LS.bank,state.bank); renderBank(); }
+function clearBank(){
+  if(!confirm('清空小银行里所有剧情账？（只动游戏账，小金库的真实账、聊天记录都不动）')) return;
+  state.bank=[]; save(LS.bank,state.bank); renderBank();
+}
+let bankIncome=true;
+function toggleBankType(){ bankIncome=!bankIncome; $('bankType').textContent=bankIncome?'＋ 进账':'− 花钱'; }
+function addBankManual(){
+  const name=($('bankName').value||'').trim()||'一笔剧情钱';
+  const n=parseFloat($('bankAmt').value);
+  if(!isFinite(n)||n<=0){ alert('填个金额吧'); return; }
+  addBankRow(name,(bankIncome?1:-1)*n,'manual');
+  $('bankName').value=''; $('bankAmt').value='';
+}
+/* 小金库「全部转入小银行」：连真实账一起清，点之前必须确认 */
+function moveAllBillsToBank(){
+  if(!confirm('把小金库里剩下的账全部转入小银行？这会清空真实账，点完不可撤销。')) return;
+  const rest=(state.bills||[]).slice();
+  if(!rest.length){ alert('小金库已经是空的啦'); return; }
+  state.bank=rest.concat(state.bank||[]);
+  state.bills=[];
+  save(LS.bank,state.bank); save(LS.bills,state.bills);
+  renderBills(); openApp('bank');
+}
+
 
 /* ============================================================
    12. 自定义图片（全局聊天背景兜底 / 角色头像 / 角色立绘 / 角色专属聊天背景）
@@ -4952,7 +5064,7 @@ function stickerInfo(stk){
   return state.stickerImgs[stk] ? {name:'自定义表情', url:state.stickerImgs[stk], mood:'', builtin:false} : null;
 }
 function stickerFaceHTML(stk, cls){
-  const f=stickerInfo(stk); if(!f) return '';
+  const f=stickerInfo(stk); if(!f) return `<div class="${cls} gone">表情已删</div>`;
   if(f.url) return `<div class="${cls} pic"><img src="${f.url}" alt="表情包"></div>`;
   return `<div class="${cls}" style="background:${f.grad}">${f.emoji}<span>${esc(f.name)}</span></div>`;
 }
@@ -5073,6 +5185,7 @@ function refreshImagesUI(){
   renderChatHead(); renderChat(); renderContacts(); renderRolePickerList();
   renderRoleList(); renderThemePreview();
   renderIcons(); renderIconCfg(); renderRecents();   // ★ 异步恢复的小图标也刷出来
+  renderPanelPhotos(); renderStickerGrid();          // ★ 只填内容，不改加号面板的开合
 }
 
 /* ---- 选图 / 清除 ---- */
@@ -5298,7 +5411,7 @@ function renderSettings(){
   $('rfTheme').innerHTML = PORTRAIT_THEMES.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
   $('rfVoice').innerHTML = VOICE_PRESETS.map(v=>`<option value="${v.id}">${v.name}</option>`).join('');
   renderSwatches(); renderThemeCfg(); renderRoleList(); renderDots(); renderThemePreview(); renderVoiceDesc(); updateImageCard();
-  renderWorldList(); renderWorldOptions(); renderOpts(); renderIconPresetUI(); renderIconCfg(); renderWdgCfg(); renderCustomTags();
+  renderWorldList(); renderWorldOptions(); renderOpts(); renderTtsRoles(); renderIconPresetUI(); renderIconCfg(); renderWdgCfg(); renderCustomTags();
   $('wxRestoreBtn').style.display = state.wx.hidden ? 'inline-block' : 'none';
   applySetTab();
 }
@@ -5398,6 +5511,7 @@ function renderRoleList(){
       <button class="btn ghost mini" onclick="openRoleForm('${r.id}')">编辑</button>
       <button class="btn ghost mini" onclick="deleteRole('${r.id}')">删除</button>
     </div>`).join('');
+  if($('ttsRoleList')) renderTtsRoles();   // ★ 新增/删角色后，每位声音的行跟着变
 }
 function renderDots(){
   $('rfDots').innerHTML = BUBBLE_COLORS.map(c=>`<div class="dot ${c===state.roleBubble?'on':''}" style="background:${c}" onclick="pickBubble('${c}')"></div>`).join('');
@@ -5430,7 +5544,8 @@ function openRoleForm(id){
   $('rfName').value = r?r.name:'';
   $('rfTel').value = r ? telOf(r) : nextTelNum();
   $('rfAvatar').value = r?(r.avatar||''):'🌙';
-  $('rfWorld').value = r ? (r.world||'') : (state.worlds.length?state.worlds[state.roles.length%state.worlds.length].id:'');
+  // ★ v47：新建角色默认「无世界观」，不再按序号自动预选一套奶油校园/雨夜都市
+  $('rfWorld').value = r ? (r.world||'') : '';
   showWealthDesc();
   $('rfPersona').value = r?(r.persona||''):'';
   $('rfWealth').value = r?(r.wealth||''):'';
@@ -5489,6 +5604,7 @@ function deleteRole(id){
   if(state.roles.length<=1){ alert('至少保留一个角色哦'); return; }
   if(!confirm('确定删除这个角色？该角色的聊天记录也会一起删除。')) return;
   state.roles = state.roles.filter(r=>r.id!==id); delete state.chats[id];
+  if(state.ttsRoles){ delete state.ttsRoles[id]; save(LS.ttsroles,state.ttsRoles); }
   ['avatar','portrait','rolebg'].forEach(k=>{          // 顺手删掉该角色的自定义图片
     const key=k+'_'+id;
     if(state.images[key]){ URL.revokeObjectURL(state.images[key]); delete state.images[key]; }
@@ -5584,7 +5700,10 @@ async function exportSave(){
       [LS.theme]:state.theme, [LS.me]:state.me, [LS.wxtab]:state.wxTab, [LS.phonetab]:state.phoneTab,
       [LS.cllogin]:load(LS.cllogin,false),
       [LS.traces]:state.traces, [LS.browsertab]:state.browserTab, [LS.tracelinks]:state.traceLinks,
-      [LS.browsercart]:state.browserCart, [LS.customtags]:state.customTags, [LS.photomem]:state.photoMemory, [LS.photorole]:state.photoRole
+      [LS.browsercart]:state.browserCart, [LS.customtags]:state.customTags, [LS.photomem]:state.photoMemory,
+      [LS.photorole]:state.photoRole, [LS.ttsroles]:state.ttsRoles,
+      [LS.storyscripts]:state.storyScripts, [LS.storystate]:state.storyState,
+      [LS.bank]:state.bank, [LS.onceonly]:state.onceOnly
     };
     Object.keys(snap).forEach(k=>{ if(!(k in pack.ls)) pack.ls[k]=JSON.stringify(snap[k]); });
     if(!includeApi) delete pack.ls[LS.api];   // 不勾就完全不带 Key，也不删新设备已有配置
@@ -5684,8 +5803,10 @@ function worldContextParts(role, userText, histories){
   };
   if(bound && bound.always) put(stable,bound);
   else if(bound && keysHit(bound,scan)) put(dynamic,bound);
-  (state.worlds||[]).forEach(w=>{
-    if(bound && w.id===bound.id) return;
+  // ★ v47：角色没绑定世界观（无世界观＝无世界书）时，一个字的世界观都不进 system。
+  // 别套世界书只在你明确绑定了一套、且聊天里提到它关键词时，才作为「被提及的背景」补一段。
+  if(bound) (state.worlds||[]).forEach(w=>{
+    if(w.id===bound.id) return;
     if(!w.always && keysHit(w,scan)) put(dynamic,w,w.name+'·被提及');
   });
   return {stable:stable.join('\n'), dynamic:dynamic.join('\n')};
@@ -5749,6 +5870,18 @@ function deleteWorld(id){
   save(LS.worlds,state.worlds); save(LS.roles,state.roles);
   renderWorldList(); renderWorldOptions(); renderRoleList();
 }
+/* ★ v47：老版本被强制回填成奶油校园的角色，一键全改回「无世界观」。
+   只清角色绑定，不删世界书、不动聊天记录、不进提示词、0 请求。 */
+function clearAllRoleWorlds(){
+  const n=(state.roles||[]).filter(r=>r.world).length;
+  if(!n){ const st=$('worldFileStatus'); if(st) st.textContent='所有角色本来就是「无世界观」，没东西要清'; return; }
+  if(!confirm('把 '+n+' 位男主都改成「无世界观」？世界书本身不删，聊天记录不动。')) return;
+  (state.roles||[]).forEach(r=>{ r.world=''; });
+  save(LS.roles,state.roles);
+  renderWorldList(); renderWorldOptions(); renderRoleList();
+  if($('app-chat').classList.contains('active')) renderChat();
+  const st=$('worldFileStatus'); if(st) st.textContent='已把 '+n+' 位改回「无世界观」；以后保存/刷新都不会再被回填成奶油校园';
+}
 function renderOpts(){
   $('optRoleSticker').checked = state.opts.roleSendSticker!==false;
   $('optRolePhoto').checked = !!state.opts.roleSendPhoto;
@@ -5797,6 +5930,11 @@ function renderOpts(){
     const el=$(id); if(el && document.activeElement!==el) el.value=v; });
   const tb=$('setTtsBurst'); if(tb) tb.value=state.opts.ttsBurst||'merge';
   const te=$('setTtsEngine'); if(te) te.value=state.opts.ttsEngine||'api';
+  const cv=$('setCallVoice'); if(cv) cv.value=state.opts.callVoiceMode||'native';
+  const cf=$('setCallFull'); if(cf) cf.checked=state.opts.callFullDefault!==false;
+  const cfi=$('setCallFirst'); if(cfi) cfi.value=state.opts.callFirst||'role';
+  renderCallFirst(); renderCallInOpts();
+  renderTtsRoles();
   const tp=$('setTtsPath'); if(tp && document.activeElement!==tp) tp.value=state.opts.ttsPath||'/audio/speech';
   const af=$('setActFreq'); if(af) af.value=state.opts.actFreq||'sometimes';
   $('optAutoDistill').checked = !!state.opts.autoDistill;
@@ -5849,6 +5987,13 @@ function saveOpts(){
               diaryAuto:$('optDiaryAuto')?!!$('optDiaryAuto').checked:!!state.opts.diaryAuto,
               diaryTell:$('optDiaryTell')?!!$('optDiaryTell').checked:!!state.opts.diaryTell,
               callMaxTurns:callMaxTurns(),
+              callVoiceMode:state.opts.callVoiceMode||'native',
+              callFullDefault:state.opts.callFullDefault!==false,
+              callFirst:($('setCallFirst')?($('setCallFirst').value||'role'):(state.opts.callFirst||'role')),
+              callIn:state.opts.callIn!==false, callInRand:state.opts.callInRand===undefined?1:state.opts.callInRand,
+              callInWho:state.opts.callInWho||'cur', callInCtx:state.opts.callInCtx!==false,
+              callInCtxN:state.opts.callInCtxN||2, callInMode:state.opts.callInMode||'card',
+              callInCtxVideo:state.opts.callInCtxVideo||'auto', callInManual:state.opts.callInManual!==false,
               freeDesk:state.opts.freeDesk===true, realFull:state.opts.realFull===true,
               ctxN:ctxN(), autoDistill:$('optAutoDistill').checked, replyLen:replyLen(),
               traceAI:$('optTraceAI')?!!$('optTraceAI').checked:!!state.opts.traceAI,
@@ -6304,10 +6449,17 @@ function toggleStickerFoot(){
 function panelPickPhoto(){
   ['panelMoney','panelSticker','panelGift','panelShare'].forEach(id=>{ const e=$(id); if(e) e.style.display='none'; });
   $('panelPhoto').style.display='block';
-  const mine=Object.keys(state.images).filter(k=>/^(photo_|momentimg_|chatimg_)/.test(k)).sort();
+  renderPanelPhotos();
+}
+/* ★ 刚从加号上传的图：就地给一行「这张是什么」，可跳过、以后再发 */
+let pendingPhotoKey=null;
+/* 只重填内容、不切 display：本机文件卡 / 删除后也能安全调用 */
+function renderPanelPhotos(){
+  const mine=Object.keys(state.images).filter(k=>/^(photo_|momentimg_|chatimg_)/.test(k) && !state.onceOnly[k]).sort();
   $('panelPhotos').innerHTML = PHOTOS.map((x,i)=>
     `<div class="panel-photo" style="background:${x.g}" title="${x.cap}" onclick="sendPhotoMsg(${i})">${x.emoji}</div>`).join('')
     + mine.map(k=>`<div class="panel-photo" style="background:url('${state.images[k]}') center/cover;background-size:cover" title="点一下发给他" onclick="sendMyPhoto('${k}')">
+        <button class="panel-del" onclick="event.stopPropagation();delPanelPhoto('${k}')" title="从本机删掉这张">✕</button>
         ${photoRoleOf(k)&&roleName(photoRoleOf(k))?`<div class="photo-owner-badge">${esc(roleName(photoRoleOf(k)))}</div>`:''}
         <select class="panel-tag-sel" onclick="event.stopPropagation()" onchange="setPhotoTag('${k}',this.value);event.stopPropagation()" title="这张是什么？他会照着认">
           <option value="">🏷 标记</option>
@@ -6316,11 +6468,34 @@ function panelPickPhoto(){
           <option value="__norole">◇ 不指定男主</option>
           ${state.roles.map(r=>`<option value="__role_${r.id}" ${photoRoleOf(k)===r.id?'selected':''}>👤 ${esc(r.name||'他')}的照片</option>`).join('')}
         </select></div>`).join('');
-  $('panelPhotoTip').textContent = mine.length ? '点图发出去；每张底下的小下拉可以标「自拍/合照」等，他会照着认' : '选一张相册里的照片发出去';
+  $('panelPhotoTip').textContent = mine.length ? '点图发出去；右上角 ✕ 删掉本机这张，底下小下拉标「自拍/合照」等，他会照着认' : '选一张相册里的照片发出去';
   renderNewTagBar();
 }
-/* ★ 刚从加号上传的图：就地给一行「这张是什么」，可跳过、以后再发 */
-let pendingPhotoKey=null;
+/* ★ 加号里传的 chatimg_ 图，以前相册只列 photo_、加号面板又没删键，等于存了删不掉。
+   这里跟相册删除同一口径：只删本机这份，聊天里已经发出去的消息不动。 */
+function delPanelPhoto(key){
+  if(!state.images[key]) return;
+  if(!confirm('从本机删掉这张？（聊天里已发出的消息还在，那张图会显示成「已删掉」占位）')) return;
+  forgetLocalImage(key);
+  renderPanelPhotos(); renderPhotos(); refreshImagesUI();
+  if($('app-settings') && $('app-settings').classList.contains('active')) renderLocalFiles();
+  setImgStatus('已删掉这张本机图片');
+}
+/* 一处收口：标签 / 归属 / 相册记忆 / blob / IndexedDB / 待发送，全清干净 */
+function forgetLocalImage(key){
+  if(state.photoTags){ delete state.photoTags[key]; save(LS.phototags,state.photoTags); }
+  if(state.photoRole){ delete state.photoRole[key]; save(LS.photorole,state.photoRole); }
+  if(state.onceOnly){ delete state.onceOnly[key]; save(LS.onceonly,state.onceOnly); }
+  if(Array.isArray(state.photoMemory)){
+    state.photoMemory=state.photoMemory.filter(x=>x.key!==key);
+    save(LS.photomem,state.photoMemory);
+  }
+  if(pendingPhotoKey===key){ pendingPhotoKey=null; renderNewTagBar(); }
+  const u=state.images[key];
+  if(u){ delete state.images[key];
+    if(String(u).startsWith('blob:')) setTimeout(()=>{ try{URL.revokeObjectURL(u);}catch(e){} },0); }
+  imgDel(key).catch(()=>{});
+}
 function tagOptions(sel){
   return '<option value="">🏷 不标记</option>' + allTags().map(t=>`<option value="${t.id}" ${sel===t.id?'selected':''}>${t.name}</option>`).join('')
     + '<option value="__new">✎ 新建标签…</option>'
@@ -6332,7 +6507,8 @@ function renderNewTagBar(){
   box.innerHTML=`<div class="panel-newtag">
     <img src="${state.images[pendingPhotoKey]}" alt="刚选的图">
     <div style="flex:1;min-width:0"><div class="hint" style="margin:0">刚选的这张是什么？（可跳过）</div>
-      <select id="newTagSel" class="inp" style="padding:3px 5px;font-size:11px;margin-top:3px">${tagOptions('')}</select></div>
+      <select id="newTagSel" class="inp" style="padding:3px 5px;font-size:11px;margin-top:3px">${tagOptions('')}</select>
+      <label style="display:flex;align-items:center;gap:4px;margin-top:3px;font-size:10px;color:var(--sub);cursor:pointer"><input type="checkbox" id="onceChk" style="width:auto;margin:0"> 仅本次可见 · 不进相册池</label></div>
     <button class="btn mini" onclick="confirmPendingPhoto()">发送给他</button>
     <button class="btn ghost mini" onclick="skipPendingPhoto()">先不发</button>
   </div>`;
@@ -6342,8 +6518,10 @@ function confirmPendingPhoto(){
   const id=sel?sel.value:'';
   if(id==='__new'){ openTagEditor(); return; }
   if(id==='__norole' || (id&&id.indexOf('__role_')===0)){ setPhotoTag(k,id); return; }
+  const once=!!($('onceChk') && $('onceChk').checked);
   pendingPhotoKey=null;
   if(id) setPhotoTag(k,id); else renderNewTagBar();
+  if(once) setOnceOnly(k,true);
   sendMyPhoto(k);
 }
 function skipPendingPhoto(){
@@ -6352,8 +6530,8 @@ function skipPendingPhoto(){
 }
 function sendMyPhoto(key){
   const rid=state.cur;
-  recordPhotoMemory(key,rid);
-  pushSpecial(rid,{who:'me', type:'image', imgKey:key, tagHint:photoTagHint(key), roleId:rid});
+  if(!state.onceOnly[key]) recordPhotoMemory(key,rid);   // ★ 仅本次可见：不写相册记忆，过后不留痕
+  pushSpecial(rid,{who:'me', type:'image', imgKey:key, tagHint:photoTagHint(key), roleId:rid, once:!!state.onceOnly[key]});
   closeChatPanel(); askRole('', key, photoTagHint(key));
 }
 function panelSticker(){
@@ -6367,17 +6545,11 @@ function renderStickerGrid(){
   box.innerHTML = STICKERS.map((x,i)=>
     `<div class="sticker-item" style="background:${x.g}" title="${esc(x.n)}" onclick="sendSticker('b${i}')">${x.e}<div class="st-name">${esc(x.n)}</div></div>`).join('')
     + custom.map(k=>
-    `<div class="sticker-item pic" title="自定义表情（长按/右键可删）" onclick="sendSticker('${k}')" data-stk="${k}">
-       <img src="${state.stickerImgs[k]}" alt="表情"><button class="st-del" onclick="event.stopPropagation();removeSticker('${k}')">✕</button></div>`).join('');
-  $('stickerStatus').textContent = custom.length ? ('内置 '+STICKERS.length+' 个 + 你的 '+custom.length+' 个（跟相册分开存）') : ('内置 '+STICKERS.length+' 个，也可以传自己的');
-  // 长按 / 右键自定义项显示删除
-  const items=box.querySelectorAll('[data-stk]');
-  items.forEach(el=>{
-    let tm=null; const k=el.dataset.stk;
-    el.addEventListener('contextmenu',e=>{e.preventDefault(); if(confirm('删除这个表情包？')) removeSticker(k);});
-    el.addEventListener('touchstart',()=>{ tm=setTimeout(()=>el.classList.add('long'),520); },{passive:true});
-    ['touchend','touchmove','touchcancel'].forEach(ev=>el.addEventListener(ev,()=>{clearTimeout(tm);setTimeout(()=>el.classList.remove('long'),1500);},{passive:true}));
-  });
+    `<div class="sticker-item pic" title="自定义表情（点右上角 ✕ 删）" onclick="sendSticker('${k}')" data-stk="${k}">
+       <img src="${state.stickerImgs[k]}" alt="表情"><button class="st-del" onclick="event.stopPropagation();removeSticker('${k}')" title="删掉这个表情">✕</button></div>`).join('');
+  $('stickerStatus').textContent = custom.length
+    ? ('内置 '+STICKERS.length+' 个 + 你的 '+custom.length+' 个（点右上角 ✕ 就能删，跟相册分开存）')
+    : ('内置 '+STICKERS.length+' 个，也可以传自己的');
 }
 function uploadSticker(input){
   const f=(input.files||[])[0]; input.value='';
@@ -6395,9 +6567,14 @@ function uploadSticker(input){
 }
 function removeSticker(key){
   if(!state.stickerImgs[key]) return;
-  if(state.stickerImgs[key].startsWith('blob:')) URL.revokeObjectURL(state.stickerImgs[key]);
-  delete state.stickerImgs[key]; stkDel(key).catch(()=>{});
-  renderStickerGrid(); $('stickerStatus').textContent='删掉了';
+  if(!confirm('删掉这个表情包？（聊天里已发出的消息还在，表情会显示成「已删」占位）')) return;
+  const u=state.stickerImgs[key];
+  delete state.stickerImgs[key];
+  if(String(u).startsWith('blob:')) setTimeout(()=>{ try{URL.revokeObjectURL(u);}catch(e){} },0);
+  stkDel(key).catch(()=>{});
+  renderStickerGrid(); refreshImagesUI();
+  if($('app-settings') && $('app-settings').classList.contains('active')) renderLocalFiles();
+  $('stickerStatus').textContent='删掉了';
 }
 function sendSticker(stk){
   if(!stickerInfo(stk)) return;
@@ -6556,11 +6733,8 @@ function viewChatImage(imgKey, idx){
   $('portraitView').classList.add('on');
 }
 function addBillAuto(name, amt){
-  const d=new Date();
-  state.bills.unshift({name, amt:Math.round(amt*100)/100,
-    date:(d.getMonth()+1)+'/'+d.getDate()+' '+two(d.getHours())+':'+two(d.getMinutes())});
-  save(LS.bills,state.bills);
-  if($('app-bills').classList.contains('active')) renderBills();
+  // ★ v50：剧情里的钱一律写小银行，不再污染小金库的真实账
+  addBankRow(name, amt, 'auto');
 }
 function sendMoney(){
   const amt=parseFloat($('moneyAmt').value);
@@ -6590,14 +6764,39 @@ function tapMoney(i){
     alert('等对方领取呀～');
   }
 }
+/* ★ v49：他本人的照片，只有「被点名要看」才从这批里挑。
+   v35/v37 为防「她的自拍 / 别的男主的照片被他乱发」，把 owner=role 的图整个踢出了发图池；
+   矫枉过正的结果是：你说「想看他的照片」时这批图也翻不出来，只能塞一张内置风景糊弄。
+   这里补回来：单独一批、平时不进随机池、按角色过滤，点名才用。 */
+const ROLE_PIC_WORDS=/他的照片|你的照片|你的自拍|发张你的|发我张你的|给我看看你|看看你[的这那]|你长什么样|拍张你的|你以前的照片|你那张|想看你(?=[的张这那])/;
+function rolePicsFor(roleId){
+  return Object.keys(state.images).filter(k=>/^(chatimg_|photo_|momentimg_|giftimg_)/.test(k)
+    && (tagInfo(tagOf(k))||{}).owner==='role'
+    && !state.onceOnly[k]
+    && (!photoRoleOf(k) || photoRoleOf(k)===roleId));
+}
+function roleNoPicLine(){
+  return pick(['…我好像没什么照片存着。','等我拍一张给你？现在这张不行。','相册里还没我的呢，回头补上。']);
+}
 // 男主发图片给我：从相册照片池挑一张（★ 不是 AI 生成，接不接 API 都一样）
-function roleSendPhoto(roleId, forcedIdx){
+// askedHisPic 由「这一句明确点名要看他照片」传进来：一次性的，不靠翻历史猜，
+// 否则聊过一次之后，之后戳一下 / 随机发图会一直误判成还在点名。
+function roleSendPhoto(roleId, forcedIdx, askedHisPic){
   if(forcedIdx!=null){ pushSpecial(roleId,{who:'role', type:'image', photo:forcedIdx}); return; }
+  // ★ v49：被点名要看「他本人的照片」→ 只从这批里挑，塞内置风景/别的标签图都算答非所问
+  if(askedHisPic){
+    const his=rolePicsFor(roleId);
+    if(his.length){ const k=pick(his); pushSpecial(roleId,{who:'role', type:'image', imgKey:k}); return; }
+    // 没存过他的照片就明说，不假装有、也不空发请求
+    pushSpecial(roleId,{who:'role', text:roleNoPicLine()});
+    return;
+  }
   // 你本机导入过的聊天图/相册照/朋友圈图也放进他的可选池
   // ★ 只有明确标了「可共享类型」的图才能由他发回来；
   //   她从加号传的、没标签的图、以及标了「我的自拍」的图，一律不进他的池子
   const mine=Object.keys(state.images).filter(k=>/^(chatimg_|photo_|momentimg_|giftimg_)/.test(k)
     && tagOf(k) && tagOf(k)!=='selfie' && (tagInfo(tagOf(k))||{}).owner!=='role'
+    && !state.onceOnly[k]
     && (!photoRoleOf(k) || photoRoleOf(k)===roleId));
   const last=chatsFor(roleId).slice(-4).map(x=>x.text||'').join(' ');
   // ★ 语境命中某个标签 → 优先翻出那类照片发给你（合照、吃火锅、自拍…）
@@ -6669,7 +6868,7 @@ function applyAction(roleId, a){
     }else if(a.kind==='photo'){
       if(!state.opts.roleSendPhoto) return;
       if(a.key && state.images[a.key]){ pushSpecial(roleId,{who:'role', type:'image', imgKey:a.key}); return; }
-      roleSendPhoto(roleId, a.idx);   // idx=null 时按语境从相册 / 本机标签照片里挑
+      roleSendPhoto(roleId, a.idx, a.askedHisPic);   // idx=null 时按语境从相册 / 本机标签照片里挑
     }else if(a.kind==='next'||a.kind==='play'){
       if(a.kind==='next') changeSong(1);
       else if(a.n!=null && a.n>=0 && a.n<SONGS.length) selectSong(a.n);
@@ -6699,6 +6898,12 @@ function roleSendSticker(roleId, forced){
 }
 
 function autoRoleActions(roleId, userText, fromApi, actions){
+  // ★ v49：这一句明确点名要看「他的照片」→ 直接给那张，接没接 API 都一致，不多发请求
+  if(ROLE_PIC_WORDS.test(userText||'')){
+    if(rolePicsFor(roleId).length) applyAction(roleId,{kind:'photo', askedHisPic:true});
+    else if(!fromApi) pushSpecial(roleId,{who:'role', text:roleNoPicLine()});  // 接了 API 就让模型那句自然回，不叠第二条
+    return;
+  }
   // 1) API 真给了动作标记 → 直接执行（这就是"接 API 后更聪明"的部分）
   if(fromApi && actions && actions.length){
     applyAction(roleId, actions[0]); return;
@@ -6854,20 +7059,41 @@ function mediaMain(){
    ASR（听） → LLM（想，主模型不变） → TTS（说）
    独立地址 / Key 可留空（复用聊天 API）；失败只留文字气泡，不卡死、不假装成功。
    ============================================================ */
-function speakNative(text){
+/* ★ v45：音色按男主分开。没单独配的回退全局；浏览器本机朗读用「语速/音高」做可听的区分。
+   系统音源本质只有一个嗓子，API 合成才是真的换音色——这点在设置里如实写明。 */
+const TTS_VOICE_PRESETS=['alloy','echo','fable','onyx','nova','shimmer','female','male'];
+const NATIVE_TONES=[{rate:0.92,pitch:0.86},{rate:1.02,pitch:1.12},{rate:0.86,pitch:1.0},
+  {rate:1.08,pitch:0.94},{rate:0.96,pitch:1.2},{rate:1.12,pitch:1.06}];
+function ttsRoleCfg(rid){
+  const own=(state.ttsRoles||{})[rid]||{};
+  const idx=Math.max(0,(state.roles||[]).findIndex(r=>r.id===rid));
+  const tone=NATIVE_TONES[idx%NATIVE_TONES.length];
+  return {
+    voice: own.voice || state.opts.ttsVoice || 'alloy',
+    model: own.model || state.opts.ttsModel || 'tts-1',
+    engine: own.engine || state.opts.ttsEngine || 'api',
+    rate: own.rate!=null ? +own.rate : tone.rate,
+    pitch: own.pitch!=null ? +own.pitch : tone.pitch,
+    custom: !!(own.voice||own.model||own.engine||own.rate!=null||own.pitch!=null)
+  };
+}
+function speakNative(text,rid,done){
   try{
-    if(!('speechSynthesis' in window)) return false;
+    if(!('speechSynthesis' in window)){ if(done) done(false); return false; }
+    const c=ttsRoleCfg(rid||state.cur);
     window.speechSynthesis.cancel();
     const u=new SpeechSynthesisUtterance(String(text||'').slice(0,600));
-    u.lang='zh-CN'; u.rate=0.95; u.pitch=1.0;
+    u.lang='zh-CN'; u.rate=Math.min(2,Math.max(.5,c.rate)); u.pitch=Math.min(2,Math.max(0,c.pitch));
+    if(done){ let fired=false; const fin=ok=>{ if(fired) return; fired=true; done(ok); };
+      u.onend=()=>fin(true); u.onerror=()=>fin(false); }
     window.speechSynthesis.speak(u); return true;
-  }catch(e){ return false; }
+  }catch(e){ if(done) done(false); return false; }
 }
-async function ttsSpeak(text){
-  const cfg=ttsCfg(); if(!cfg.key || !text) return null;
+async function ttsSpeak(text,rid){
+  const cfg=ttsCfg(), c=ttsRoleCfg(rid); if(!cfg.key || !text) return null;
   try{
-    const body=JSON.stringify({model:state.opts.ttsModel||'tts-1',
-      input:String(text).slice(0,900), voice:state.opts.ttsVoice||'alloy'});
+    const body=JSON.stringify({model:c.model,
+      input:String(text).slice(0,900), voice:c.voice});
     const path=(state.opts.ttsPath||'/audio/speech').trim();
     const url=cfg.base.replace(/\/+$/,'')+(path.charAt(0)==='/'?path:'/'+path);
     const res=await fetch(url,{method:'POST',
@@ -6885,10 +7111,10 @@ async function ttsForReply(roleId, parts){
   const list = (state.opts.ttsBurst||'merge')==='merge' ? [parts.join(' ')] : parts.slice(0,4);
   let n=0;
   // 浏览器本机朗读：0 请求、0 Key，落一条可重播的语音气泡，声音由系统音源决定
-  if((state.opts.ttsEngine||'api')==='browser'){
+  if(ttsRoleCfg(roleId).engine==='browser'){
     for(const txt of list){
       const clean=String(txt||'').trim(); if(!clean) continue;
-      speakNative(clean);
+      speakNative(clean,roleId);
       pushSpecial(roleId,{who:'role', type:'voice', voiceKey:'native',
         dur:Math.max(1,Math.round(clean.length/4)), asrText:clean.slice(0,120)});
       n++;
@@ -6898,7 +7124,7 @@ async function ttsForReply(roleId, parts){
   if(!cfg.key) return 0;
   for(const txt of list){
     const clean=String(txt||'').trim(); if(!clean) continue;
-    const blob=await ttsSpeak(clean);
+    const blob=await ttsSpeak(clean,roleId);
     if(!blob) break;
     const key='tts_'+Date.now()+'_'+Math.random().toString(36).slice(2,7);
     state.images[key]=URL.createObjectURL(blob);
@@ -6909,18 +7135,108 @@ async function ttsForReply(roleId, parts){
   }
   return n;
 }
-async function testTts(){
-  const st=$('ttsStatus');
-  if((state.opts.ttsEngine||'api')==='browser'){
-    const ok=speakNative('你好，我在。');
-    if(st) st.textContent=ok?'正在用浏览器本机音源试听 🔊（0 请求）':'这个浏览器不支持本机朗读，换个浏览器或改用 API 合成';
+async function testTts(rid){
+  const st=$('ttsStatus'), who=rid||state.cur, c=ttsRoleCfg(who);
+  if(c.engine==='browser'){
+    const ok=speakNative('你好，我在。',who);
+    if(st) st.textContent=ok?('正在用「'+(roleName(who)||'他')+'」的本机朗读试听（0 请求，语速 '+c.rate+' / 音高 '+c.pitch+'）'):'这个浏览器不支持本机朗读，换个浏览器或改用 API 合成';
     return;
   }
-  if(st) st.textContent='正在合成一句…（1 次请求）';
-  const blob=await ttsSpeak('你好，我在。');
+  if(st) st.textContent='正在合成「'+(roleName(who)||'他')+'」的一句…（1 次请求，音色 '+c.voice+'）';
+  const blob=await ttsSpeak('你好，我在。',who);
   if(!blob){ if(st) st.textContent='没合成成功：地址 / Key / 模型名 / 音色 / 跨域都检查一下，文字聊天不受影响'; return; }
   const a=new Audio(URL.createObjectURL(blob)); a.play().catch(()=>{});
-  if(st) st.textContent='试听中 🔊（用的就是你填的地址与音色）';
+  if(st) st.textContent='试听中（'+(roleName(who)||'他')+' 的音色 '+c.voice+'）🔊';
+}
+/* ★ 每个男主的声音：一行一人，独立音色 / 模型 / 发音方式 / 本机朗读语速音高 */
+function renderTtsRoles(){
+  const box=$('ttsRoleList'); if(!box) return;
+  const roles=state.roles||[];
+  if(!roles.length){ box.innerHTML='<div class="hint">还没有角色，去「API 与角色 → 角色管理」加一个就能各配音色。</div>'; return; }
+  box.innerHTML=roles.map((r,i)=>{
+    const o=(state.ttsRoles||{})[r.id]||{}, c=ttsRoleCfg(r.id);
+    return `<div class="tts-role" data-rid="${esc(r.id)}">
+      <div class="ttr-hd"><b>${esc(r.name||'他')}</b><span class="hint">${c.custom?'单独配过':'跟随全局默认'} · 现在用 ${esc(c.engine==='browser'?('本机朗读 '+c.rate+'/'+c.pitch):c.voice)}</span></div>
+      <div class="row"><input class="inp ttr-voice" list="ttsVoicePresets" placeholder="音色，留空＝全局 ${esc(state.opts.ttsVoice||'alloy')}" value="${esc(o.voice||'')}">
+        <input class="inp ttr-model" placeholder="模型，留空＝全局" value="${esc(o.model||'')}"></div>
+      <div class="row" style="margin-top:5px">
+        <select class="inp ttr-engine"><option value="" ${!o.engine?'selected':''}>发音方式：跟随全局</option>
+          <option value="api" ${o.engine==='api'?'selected':''}>API 合成</option>
+          <option value="browser" ${o.engine==='browser'?'selected':''}>浏览器本机朗读</option></select>
+        <select class="inp ttr-tone"><option value="" ${o.rate==null?'selected':''}>本机朗读：自动区分</option>
+          ${NATIVE_TONES.map((t,k)=>`<option value="${k}" ${+o.rate===t.rate&&+o.pitch===t.pitch?'selected':''}>档 ${k+1}（语速 ${t.rate} / 音高 ${t.pitch}）</option>`).join('')}</select></div>
+      <div class="row" style="margin-top:5px"><button class="btn ghost mini" onclick="saveTtsRole('${esc(r.id)}')">保存这行的声音</button>
+        <button class="btn ghost mini" onclick="testTts('${esc(r.id)}')">试听一句</button>
+        <button class="btn ghost mini" onclick="clearTtsRole('${esc(r.id)}')">跟随全局</button></div>
+    </div>`;
+  }).join('');
+}
+function saveTtsRole(rid){
+  const row=document.querySelector('.tts-role[data-rid="'+rid+'"]'); if(!row) return;
+  const voice=(row.querySelector('.ttr-voice').value||'').trim(),
+        model=(row.querySelector('.ttr-model').value||'').trim(),
+        engine=row.querySelector('.ttr-engine').value||'',
+        tone=row.querySelector('.ttr-tone').value;
+  const o={}; if(voice)o.voice=voice; if(model)o.model=model; if(engine)o.engine=engine;
+  if(tone!==''){ const t=NATIVE_TONES[+tone]; if(t){o.rate=t.rate;o.pitch=t.pitch;} }
+  if(!state.ttsRoles) state.ttsRoles={};
+  if(Object.keys(o).length) state.ttsRoles[rid]=o; else delete state.ttsRoles[rid];
+  save(LS.ttsroles,state.ttsRoles); renderTtsRoles();
+  const st=$('ttsRoleStatus');
+  if(st) st.textContent='「'+(roleName(rid)||'他')+'」的声音存好了：'+(Object.keys(o).length?(o.voice||'跟随全局音色')+(o.engine?' · '+o.engine:''):'跟随全局默认');
+}
+function clearTtsRole(rid){
+  if(!state.ttsRoles) state.ttsRoles={};
+  delete state.ttsRoles[rid]; save(LS.ttsroles,state.ttsRoles); renderTtsRoles();
+  const st=$('ttsRoleStatus'); if(st) st.textContent='「'+(roleName(rid)||'他')+'」改回跟随全局默认';
+}
+function autoTtsVoices(){
+  const roles=state.roles||[]; if(!roles.length) return;
+  if(!state.ttsRoles) state.ttsRoles={};
+  roles.forEach((r,i)=>{
+    state.ttsRoles[r.id]=Object.assign({},state.ttsRoles[r.id]||{},{voice:TTS_VOICE_PRESETS[i%TTS_VOICE_PRESETS.length]});
+  });
+  save(LS.ttsroles,state.ttsRoles); renderTtsRoles();
+  const st=$('ttsRoleStatus');
+  if(st) st.textContent='已给 '+roles.length+' 位各分一个不同音色（仅发音方式为 API 合成时生效；OpenAI 风格预设，别家服务商按它文档把音色名改掉再用）';
+}
+function saveCallOpts(){
+  state.opts.callVoiceMode=$('setCallVoice').value||'native';
+  state.opts.callFullDefault=!!$('setCallFull').checked;
+  state.opts.callFirst=$('setCallFirst')?($('setCallFirst').value||'role'):(state.opts.callFirst||'role');
+  syncCallInOpts();
+  save(LS.opts,state.opts); renderCallFirst();
+  const st=$('callOptStatus');
+  if(st) st.textContent='已保存：'+(state.opts.callVoiceMode==='tts'?'跟随他的声音（会按字符计费）':state.opts.callVoiceMode==='off'?'只落字幕':'本机朗读 · 0 请求')
+    +' · 视频'+(state.opts.callFullDefault?'默认全屏':'默认小头像')
+    +' · '+(state.opts.callFirst==='me'?'我先开口（省 1 次请求）':'他先开口')
+    +' · 主动来电'+(state.opts.callIn===false?'关':'开');
+}
+/* ★ v48：设置卡里那排主动来电控件，统一读写一次，saveOpts / saveCallOpts 共用 */
+function syncCallInOpts(){
+  const g=id=>$(id);
+  if(g('setCallIn')) state.opts.callIn=!!g('setCallIn').checked;
+  if(g('setCallInRand')) state.opts.callInRand=+g('setCallInRand').value;
+  if(g('setCallInWho')) state.opts.callInWho=g('setCallInWho').value||'cur';
+  if(g('setCallInCtx')) state.opts.callInCtx=!!g('setCallInCtx').checked;
+  if(g('setCallInCtxN')) state.opts.callInCtxN=+g('setCallInCtxN').value;
+  if(g('setCallInMode')) state.opts.callInMode=g('setCallInMode').value||'card';
+  if(g('setCallInCtxVideo')) state.opts.callInCtxVideo=g('setCallInCtxVideo').value||'auto';
+  if(g('setCallInManual')) state.opts.callInManual=!!g('setCallInManual').checked;
+}
+function renderCallInOpts(){
+  const set=(id,v)=>{ const e=$(id); if(e) e.value=v; };
+  const ck=(id,v)=>{ const e=$(id); if(e) e.checked=!!v; };
+  ck('setCallIn',state.opts.callIn!==false);
+  set('setCallInRand',String(state.opts.callInRand===undefined?1:state.opts.callInRand));
+  set('setCallInWho',state.opts.callInWho||'cur');
+  ck('setCallInCtx',state.opts.callInCtx!==false);
+  set('setCallInCtxN',String(state.opts.callInCtxN||2));
+  set('setCallInMode',state.opts.callInMode||'card');
+  set('setCallInCtxVideo',state.opts.callInCtxVideo||'auto');
+  ck('setCallInManual',state.opts.callInManual!==false);
+  const b=$('manualCallBtns'); if(b) b.style.display=(state.opts.callInManual===false)?'none':'';
+  const c=$('manualCallCard'); if(c) c.style.display=(state.opts.callInManual===false)?'none':'';
 }
 function saveAsrCfg(){
   state.api=Object.assign({},state.api,{
@@ -6937,8 +7253,9 @@ function saveTtsCfg(){
   state.api=Object.assign({},state.api,{
     ttsBase:($('setTtsBase').value||'').trim(), ttsKey:($('setTtsKey').value||'').trim()});
   save(LS.opts,state.opts); save(LS.api,state.api);
-  $('ttsStatus').textContent='已保存：'+(state.opts.tts?'开':'关')+' · '+state.opts.ttsModel+' / '+state.opts.ttsVoice
-    +(state.api.ttsKey?' · 独立 Key':' · 复用聊天 API');
+  $('ttsStatus').textContent='已保存：'+(state.opts.tts?'开':'关')+' · 全局默认 '+state.opts.ttsModel+' / '+state.opts.ttsVoice
+    +(state.api.ttsKey?' · 独立 Key':' · 复用聊天 API')+'（每位男主可在下面单独覆盖）。';
+  renderTtsRoles();
 }
 /* ============================================================
    13d. ★ 语音听懂：接了 API 就把录音转成文字，男主按"说的内容"回复
@@ -7067,7 +7384,7 @@ function saveVoice(){
 function playVoice(key){
   if(key==='native'){
     const m=(state.chats[state.cur]||[]).slice(-30).find(x=>x.type==='voice'&&x.voiceKey==='native');
-    if(!speakNative(m?m.asrText:'你好，我在。')) alert('这个浏览器不支持本机朗读');
+    if(!speakNative(m?m.asrText:'你好，我在。',state.cur)) alert('这个浏览器不支持本机朗读');
     return;
   }
   const u=state.images[key];
@@ -7499,7 +7816,8 @@ function clearTarotLog(){
 const USAGE_KIND = {chat:'💬 聊天回复', proactive:'✨ 主动消息', moment:'💬 朋友圈文案/评论',
   vision:'🖼 识图', group:'👥 群聊', asr:'🎤 语音转写', tarot:'🔮 塔罗解牌',
   call:'📞 通话剧本', diary:'📔 他的日记', game:'🎮 小游戏',
-  distill:'🧠 记忆沉淀', apitest:'◎ 测试连接', tracegen:'🕘 痕迹生成', tts:'🔊 他的声音', other:'· 其他'};
+  distill:'🧠 记忆沉淀', apitest:'◎ 测试连接', tracegen:'🕘 痕迹生成', tts:'🔊 他的声音',
+  story:'🎲 文游', other:'· 其他'};
 const USAGE_MAX = 4000;
 function usageLog(kind, approxChars, data, outText){
   try{
@@ -7691,6 +8009,9 @@ function noticeRid(){
   return byName?byName.id:undefined;
 }
 function openNoticeChat(){
+  if(state.opts.lockNotice!==false && state.notice && state.notice.kind==='missedcall'){
+    noticeCallBack(); return;
+  }
   if(state.opts.lockNotice!==false && state.notice){
     unlock(); setTimeout(()=>{ openChatDirect(noticeRid()); },260);
   }else{
@@ -7760,7 +8081,7 @@ async function renderLocalFiles(){
     imgAll().catch(()=>[]), stkAll().catch(()=>[]), idbAll().catch(()=>[]), novelAll().catch(()=>[])
   ]); }catch(e){}
   const groups=[
-    {id:'img', name:'🖼 图片 / 背景 / 照片 / 语音', list:(imgs||[]).map(r=>({k:r.key, label:imgRecLabel(r.key), size:(r.blob&&r.blob.size)||0}))},
+    {id:'img', name:'🖼 图片 / 背景 / 照片 / 语音', list:(imgs||[]).map(r=>({k:r.key, label:(state.onceOnly[r.key]?'[仅本次] ':'')+imgRecLabel(r.key), size:(r.blob&&r.blob.size)||0}))},
     {id:'stk', name:'😊 自定义表情包', list:(stks||[]).map(r=>({k:r.key, label:'表情', size:(r.blob&&r.blob.size)||0}))},
     {id:'song',name:'🎵 我的音乐', list:(songs||[]).map(r=>({k:r.id, label:r.title||r.name||'歌曲', size:(r.blob&&r.blob.size)||0}))},
     {id:'novel',name:'📖 小说正文', list:(novels||[]).map(r=>({k:r.id, label:r.name||'小说', size:String(r.text||'').length}))}
@@ -7786,23 +8107,33 @@ async function renderLocalFiles(){
 async function delFile(gid,k){
   if(!confirm('从本机删掉这一项？正在被引用的地方会显示不出图。')) return;
   try{
-    if(gid==='img'){ await imgDel(k); const u=state.images[k]; if(u&&u.startsWith('blob:'))URL.revokeObjectURL(u); delete state.images[k]; }
-    if(gid==='stk'){ await stkDel(k); const u=state.stickerImgs[k]; if(u&&u.startsWith('blob:'))URL.revokeObjectURL(u); delete state.stickerImgs[k]; }
+    if(gid==='img'){ await imgDel(k); const u=state.images[k]; delete state.images[k];
+      if(u&&u.startsWith('blob:')) setTimeout(()=>{try{URL.revokeObjectURL(u);}catch(e){}},0); }
+    if(gid==='stk'){ await stkDel(k); const u=state.stickerImgs[k]; delete state.stickerImgs[k];
+      if(u&&u.startsWith('blob:')) setTimeout(()=>{try{URL.revokeObjectURL(u);}catch(e){}},0); }
     if(gid==='song'){ await idbDel(k); }
     if(gid==='novel'){ await novelTx('readwrite',st=>st.delete(k)); }
   }catch(e){}
   renderLocalFiles();
+  if(gid==='img'){ renderPanelPhotos(); renderPhotos(); }
+  if(gid==='stk') renderStickerGrid();
   if(gid==='img'||gid==='stk') refreshImagesUI && refreshImagesUI();
 }
 async function clearFileGroup(gid){
   if(!confirm('清空这一组的全部本机文件？')) return;
   try{
-    if(gid==='img'){ await imgTx('readwrite',st=>st.clear()); Object.keys(state.images).forEach(k=>{const u=state.images[k];if(u&&u.startsWith('blob:'))URL.revokeObjectURL(u);delete state.images[k];}); }
-    if(gid==='stk'){ await stkTx('readwrite',st=>st.clear()); Object.keys(state.stickerImgs).forEach(k=>{const u=state.stickerImgs[k];if(u&&u.startsWith('blob:'))URL.revokeObjectURL(u);delete state.stickerImgs[k];}); }
+    if(gid==='img'){ await imgTx('readwrite',st=>st.clear()); const us=[];
+      Object.keys(state.images).forEach(k=>{const u=state.images[k];if(u&&u.startsWith('blob:'))us.push(u);delete state.images[k];});
+      setTimeout(()=>us.forEach(u=>{try{URL.revokeObjectURL(u);}catch(e){}}),0); }
+    if(gid==='stk'){ await stkTx('readwrite',st=>st.clear()); const us=[];
+      Object.keys(state.stickerImgs).forEach(k=>{const u=state.stickerImgs[k];if(u&&u.startsWith('blob:'))us.push(u);delete state.stickerImgs[k];});
+      setTimeout(()=>us.forEach(u=>{try{URL.revokeObjectURL(u);}catch(e){}}),0); }
     if(gid==='song') await idbClear();
     if(gid==='novel'){ await novelTx('readwrite',st=>st.clear()); state.novels=[];save(LS.novels,[]);state.curNovel='';save(LS.curnovel,''); }
   }catch(e){}
   renderLocalFiles();
+  if(gid==='img'){ renderPanelPhotos(); renderPhotos(); }
+  if(gid==='stk') renderStickerGrid();
   if(gid==='img'||gid==='stk') refreshImagesUI && refreshImagesUI();
 }
 
@@ -7830,11 +8161,12 @@ function ringOnce(){
     setTimeout(()=>{ try{ ac.close(); }catch(e){} },1100);
   }catch(e){}
 }
-function startCall(rid, video){
+function startCall(rid, video, inSrc){
   const r=state.roles.find(x=>x.id===rid); if(!r) return;
   if(callNow) hangupCall();
   state.cur=rid; save(LS.cur,rid); ensureGreeting(rid);
-  callNow={rid, video:!!video, phase:'incoming', lines:[], source:'', timers:[], tick:null, start:0, stream:null, camUrl:''};
+  callNow={rid, video:!!video, phase:'incoming', inSrc:inSrc||'', lines:[], source:'', timers:[], tick:null, start:0, stream:null, camUrl:'',
+    voiceQueue:[], speaking:false, voiceToken:0, openLines:[], openDone:false};
   $('callIncoming').style.display='flex'; $('callActive').style.display='none';
   $('callFace').innerHTML=avatarHTML(r,132);
   $('callName').textContent=r.name||'他';
@@ -7842,9 +8174,44 @@ function startCall(rid, video){
   $('callSrc').textContent='纯前端模拟 · 不拨真号 · 接通后可说话';
   $('callView').classList.add('on');
   $('callLogView').classList.remove('on');
+  renderCallFirst();
   ringOnce();
 }
-function noticeCallBack(){ unlock(); setTimeout(()=>startCall(state.cur,false),520); }  // 等锁屏上滑动画走完，来电页才不被半透明锁屏盖住
+function noticeCallBack(){
+  const n=state.notice||{};
+  unlock();
+  setTimeout(()=>startCall(noticeRid()||state.cur, n.kind==='missedcall' ? !!n.video : false, 'callback'),520);
+}  // 等锁屏上滑动画走完，来电页才不被半透明锁屏盖住
+/* ★ v46 视频通话：立绘铺满整屏，像真的视频画面；关掉立刻回到原来的小头像布局。
+   自定义立绘用本机 blob URL，SVG 立绘转 data URL，全程不联网、不动存档。 */
+function callPortraitBg(r){
+  const u=imgUrl('portrait',r);
+  if(u) return u;
+  try{ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(portraitSVG(r,600)); }catch(e){ return ''; }
+}
+function callVideoFull(on){
+  const v=$('callView'); if(!v) return;
+  let layer=$('callFullArt');
+  if(!layer){
+    layer=document.createElement('div'); layer.id='callFullArt'; layer.className='call-fullart';
+    v.insertBefore(layer,v.firstChild);
+  }
+  const show=!!on && !!callNow && !!callNow.video;
+  if(show){
+    const r=state.roles.find(x=>x.id===callNow.rid)||state.roles[0];
+    layer.style.backgroundImage='url("'+callPortraitBg(r)+'")';
+    layer.style.display='block'; v.classList.add('videofull');
+  }else{
+    layer.style.display='none'; v.classList.remove('videofull');
+  }
+  $('callFullBtn') && ($('callFullBtn').textContent=show?'🖼 还原小头像':'🖼 全屏立绘');
+}
+function callToggleFull(){
+  if(!callNow) return;
+  const on=!($('callView').classList.contains('videofull'));
+  callNow.full=on; callVideoFull(on);
+  $('callSrc').textContent=on?'立绘铺满全屏 · 字幕与通话控件都在，点「还原」可回原样':'已还原原来的通话界面';
+}
 function renderCallActive(){
   if(!callNow) return;
   const r=state.roles.find(x=>x.id===callNow.rid)||state.roles[0];
@@ -7859,6 +8226,7 @@ function renderCallActive(){
   $('callTypeBtn').textContent='⌨️';
   $('callMute').classList.remove('on'); $('callSpeaker').classList.remove('on');
   $('callCamTools').style.display=callNow.video?'flex':'none';
+  callVideoFull(callNow.full!==undefined ? callNow.full : (state.opts.callFullDefault!==false));
   $('callCamBox').style.display='none';
   callNow.dialog=[]; callNow.myTurns=0; callNow.busy=false;
   $('callCost').textContent='你说一句 ≈ 1 次请求（按住说话再多一次转写）· '+callTurnLimitText(callMaxTurns());
@@ -7893,21 +8261,171 @@ async function callScript(role, video){
 async function answerCall(){
   if(!callNow || callNow.phase!=='incoming') return;
   callNow.phase='active'; callNow.start=Date.now();
-  renderCallActive();
+  renderCallActive(); renderCallFirst();
   callNow.tick=setInterval(()=>{
     if(callNow && callNow.phase==='active') $('callTimer').textContent=fmtClock((Date.now()-callNow.start)/1000);
   },1000);
+  // ★ v47：选「我先开口」就不生成开场白，接了 API 时省掉这 1 次请求
+  if(callFirst()==='me'){
+    $('callSrc').textContent='等你先说 · 这次不生成开场白（0 请求）';
+    $('callCost').textContent='按 🎤 按住说话 / 🎙 说一句 / ⌨️ 打字，说第一句他就接 · '+callTurnLimitText(callMaxTurns());
+    return;
+  }
+  answerOpening();
+}
+async function answerOpening(){
+  if(!callNow || callNow.phase!=='active' || callNow.openingStarted || callNow.dialog.length) return;
+  callNow.openingStarted=true;
   const r=state.roles.find(x=>x.id===callNow.rid)||state.roles[0];
   const s=await callScript(r,callNow.video);
   if(!callNow || callNow.phase!=='active') return;   // 等剧本时挂断了，就别再落字幕
   callNow.lines=s.lines; callNow.source=s.source;
+  callNow.openLines=s.lines.slice(); callNow.openDone=false;
   $('callSrc').textContent=s.source==='AI 剧本'?'AI 剧本 · 一次请求':'本地模拟 · 本地话术';
-  let delay=850;
-  s.lines.forEach(line=>{
-    const id=setTimeout(()=>{
-      if(callNow && callNow.phase==='active') callPushLine('role',line,r.name||'他');
-    },delay);
-    callNow.timers.push(id); delay+=2600;
+  // ★ v51：不再按固定 2.6 秒硬落——落一句、念完、再落下一句
+  const id=setTimeout(()=>{ if(callNow && callNow.phase==='active') callOpenPump(); },850);
+  callNow.timers.push(id);
+}
+function callOpenPump(){
+  if(!callNow || callNow.phase!=='active' || callNow.openDone) return;
+  const n=callNow.openLines.length;
+  if(!n){ callNow.openDone=true; return; }
+  const line=callNow.openLines.shift();
+  if(n<=1) callNow.openDone=true;
+  const r=state.roles.find(x=>x.id===callNow.rid)||state.roles[0];
+  callPushLine('role',line,r.name||'他');
+}
+/* ============================================================
+   ★ v48 他主动打来：随机来电 / 语境来电 / 手动「想听他打」/ 未接来电
+   纯前端没有后台常驻，所以「找你在线」= 亮屏 + 页面可见 + 最近有操作 + 不在安静时段。
+   判定、响铃、轻卡、未接卡全部 0 请求；接通后才按原有通话链计费。
+   ============================================================ */
+let lastInteract = Date.now();
+['pointerdown','touchstart','keydown'].forEach(ev=>{
+  document.addEventListener(ev,()=>{ lastInteract=Date.now(); },{passive:true});
+});
+function callOnline(){
+  try{
+    return typeof unlocked!=='undefined' && unlocked
+      && document.visibilityState==='visible'
+      && !inQuietHours()
+      && (Date.now()-lastInteract)<120000
+      && !callNow && (state.roles||[]).length>0;
+  }catch(e){ return false; }
+}
+function callInLog(){
+  const d=dateKey(new Date());
+  let l=load(LS.callinlog,null);
+  if(!l || l.d!==d){ l={d:d,rand:0,ctx:0,lastRand:0,lastCtx:0}; save(LS.callinlog,l); }
+  return l;
+}
+function saveCallInLog(l){ save(LS.callinlog,l); }
+/* 本机触发词：不是模型读气氛，是扫你刚发的 / 他刚回的那句话，0 请求、不进提示词 */
+const CALL_CTX_WORDS = ['打电话','打给我','打个电话','语音通话','听你声音','想听你说','想听你的声音',
+  '现在方便吗','方便接吗','接电话','通个电话','聊语音','视频通话','看看你','想见你','开视频'];
+const CALL_CTX_VIDEO = ['视频通话','看看你','想见你','开视频','视频'];
+const CALL_CTX_NO = ['别打','不方便','算了','先不打','在开会','不打了','不用打','别打电话','挂了','没空'];
+const CALL_CTX_ROLE = ['我打给你','打给你好吗','要听听我声音吗','我给你打','想听听你的声音','我拨过去'];
+function callInWho(){
+  if(state.opts.callInWho==='random' && (state.roles||[]).length>1)
+    return pick(state.roles).id;
+  return state.cur;
+}
+/* 真正弹来电页（响铃）；src 只用来区分未接卡要不要写 */
+function fireCall(rid, video, src){
+  if(!callOnline()) return false;
+  startCall(rid, !!video, src);
+  $('callSrc').textContent = src==='rand' ? '他想你了，主动打来 · 0 请求'
+    : src==='ctx' ? '刚聊到这儿，他顺势打来 · 0 请求'
+    : '想听他打 · 0 请求';
+  return true;
+}
+/* 随机来电：解锁后 8~20 秒、或进聊天/电话后一小会儿才判；安静时段与后台一律不打 */
+function tryRandomCall(){
+  if(state.opts.callIn===false || state.opts.callInCtx===false && state.opts.callInRand===0) return;
+  const max=+(state.opts.callInRand||0); if(!max) return;
+  const l=callInLog();
+  if(l.rand>=max) return;
+  if(l.lastRand && Date.now()-l.lastRand < 3*3600000) return;   // 两次至少隔 3 小时
+  // 和主动消息共用「今天联系过没」：刚发过私聊就不再打，不会又发又打
+  const pl=state.proLog;
+  if(pl && pl.date===l.d && (pl.done||[]).length) return;
+  if(!callOnline()) return;
+  l.rand++; l.lastRand=Date.now(); saveCallInLog(l);
+  fireCall(callInWho(), false, 'rand');   // ★ 随机来电默认语音：像他随手拨的一个，不糊你一脸全屏
+}
+/* 语境来电：扫一条消息，命中明显通话意图就顺势打来 */
+function ctxCallScan(text, who){
+  if(state.opts.callIn===false || state.opts.callInCtx===false) return;
+  const t=String(text||'').slice(0,160); if(!t) return;
+  const bank = who==='role' ? CALL_CTX_ROLE : CALL_CTX_WORDS;
+  if(!bank.some(w=>t.indexOf(w)>=0)) return;
+  if(CALL_CTX_NO.some(w=>t.indexOf(w)>=0)) return;
+  if(!callOnline()) return;
+  if(activeApp()!=='chat' || callNow) return;
+  const l=callInLog(), n=+(state.opts.callInCtxN||2);
+  if(l.ctx>=n) return;
+  // 轻卡靠「最近几条里有没有未处理的卡」防堆积；直接响铃才用 30 秒冷却，免得连着响
+  if(state.opts.callInMode==='ring' && Date.now()-l.lastCtx<30*60000) return;
+  const video = state.opts.callInCtxVideo!=='voice' && CALL_CTX_VIDEO.some(w=>t.indexOf(w)>=0);
+  const rid=state.cur;
+  if(state.opts.callInMode==='ring'){
+    l.ctx++; l.lastCtx=Date.now(); saveCallInLog(l);
+    fireCall(rid,video,'ctx'); return;
+  }
+  // 默认轻卡：先在你俩聊天里递一张「他想打给你」，不打断合批与连发
+  const arr=chatsFor(rid);
+  if(arr.slice(-6).some(m=>m.type==='callask' && !m.done)) return;   // 不连着塞
+  arr.push({who:'role', type:'callask', callRid:rid, callVideo:!!video, t:Date.now()});
+  saveChats(); renderChat();
+  l.ctx++; l.lastCtx=Date.now(); saveCallInLog(l);
+}
+function callAskAnswer(i){
+  const m=chatsFor(state.cur)[i];
+  if(!m || m.type!=='callask') return;
+  m.done=true; saveChats(); renderChat();
+  if(callOnline()){ startCall(m.callRid||state.cur, !!m.callVideo, 'ctx');
+    $('callSrc').textContent='刚聊到这儿，他顺势打来 · 0 请求'; }
+}
+function callAskDismiss(i){
+  const m=chatsFor(state.cur)[i];
+  if(!m || m.type!=='callask') return;
+  m.done=true; m.later=true; saveChats(); renderChat();
+  // 「稍后」什么都不做：不追问、不补打、不阴阳怪气
+}
+function manualCall(video){
+  if(state.opts.callInManual===false) return;
+  if(!callOnline()) return;
+  fireCall(state.cur, !!video, 'manual');
+}
+function missedCallNotice(rid, video){
+  const r=state.roles.find(x=>x.id===rid)||state.roles[0]; if(!r) return;
+  state.notice={rid:rid, name:r.name||'他', text:(video?'📹 未接视频来电':'📞 未接来电')+' · 点一下回拨给他',
+    t:Date.now(), kind:'missedcall', video:!!video, away:''};
+  save(LS.notice,state.notice); renderLock();
+}
+
+/* ---------- ★ v47 接通后谁先开口 ----------
+   设置里那档是默认值；通话界面右上角那条只改「本次」，同时记住为下次默认。
+   「我先开口」不生成开场白，接了 API 时连写剧本那 1 次请求都省掉。 */
+function callFirst(){
+  return (callNow && callNow.first) || state.opts.callFirst || 'role';
+}
+function setCallFirst(v){
+  v = v==='me' ? 'me' : 'role';
+  state.opts.callFirst = v; save(LS.opts,state.opts);
+  if(callNow) callNow.first = v;
+  const sel=$('setCallFirst'); if(sel) sel.value=v;
+  renderCallFirst();
+  if(callNow && callNow.phase==='active' && !callNow.dialog.length){
+    $('callSrc').textContent = v==='me' ? '等你先说 · 这次不生成开场白（0 请求）' : '正在生成通话台词…';
+    if(v==='role') answerOpening();   // 接通后临时从「我先」切回「他先」，补一次开场白
+  }
+}
+function renderCallFirst(){
+  const v=callFirst();
+  document.querySelectorAll('.call-first .cf-btn').forEach(b=>{
+    b.classList.toggle('on', b.getAttribute('data-first')===v);
   });
 }
 /* ---------- 通话里的来回对话 ---------- */
@@ -7941,21 +8459,100 @@ const CALL_REPLY_LOCAL = {
   gentle:['嗯，慢慢来。','我记下了。','别急，我在。','说得对。'],
   playful:['哦？然后呢～','这句我记下了。','猜你还有下半句。','说得认真起来了？']
 };
+/* 他每说一句自动念出来。默认「浏览器本机朗读」= 0 请求 0 Key，不偷偷花钱；
+   想用按男主分好的真实音色，切到「跟随他的声音」才会按字符计费。 */
+function callVoiceMode(){ return state.opts.callVoiceMode||'native'; }
+function stopCallVoice(){
+  try{ if('speechSynthesis' in window) window.speechSynthesis.cancel(); }catch(e){}
+  if(callNow){
+    callNow.voiceToken=(callNow.voiceToken||0)+1;      // 让旧音频/朗读的结束回调全部作废
+    callNow.voiceQueue=[]; callNow.speaking=false;
+    callNow.openLines=[]; callNow.openDone=true;        // 你一开口，剩下的开场白不再落
+    (callNow.timers||[]).forEach(t=>clearTimeout(t)); callNow.timers=[];
+    if(callNow.voiceAudios){
+      callNow.voiceAudios.forEach(a=>{ try{ a.pause(); a.src=''; }catch(e){} });
+      callNow.voiceAudios=[];
+    }
+  }
+}
+/* ★ v51：像真实通话那样一句句说——上一句播完才落下一句。
+   字幕、⌨️ 打字、🎤 按住、谁先开口、主动来电、视频全屏都不变；0 新增请求。 */
+function callSpeakLine(text){
+  if(!callNow || callNow.phase!=='active') return;
+  const mode=callVoiceMode(), clean=String(text||'').trim().slice(0,300);
+  if(mode==='off' || !clean){
+    // 只落字幕时没有播报事件，按接近说话的间隔把开场白逐句递出来，不刷屏
+    if(callNow.openLines.length && !callNow.openDone){
+      const id=setTimeout(()=>{ if(callNow && callNow.phase==='active' && callNow.openLines.length && !callNow.openDone) callOpenPump(); },1600);
+      callNow.timers.push(id);
+    }
+    return;
+  }
+  callNow.voiceQueue.push(clean);
+  callVoicePump();
+}
+async function callVoicePump(){
+  if(!callNow || callNow.phase!=='active' || callNow.speaking) return;
+  if(!callNow.voiceQueue.length) return;
+  const text=callNow.voiceQueue.shift();
+  const tok=callNow.voiceToken=(callNow.voiceToken||0)+1;
+  callNow.speaking=true;
+  const finish=(spoken)=>{
+    if(!callNow || callNow.voiceToken!==tok || callNow.phase!=='active') return;
+    callNow.speaking=false;
+    // 播完稍作换气再落下一句；只落字幕 / 朗读不可用时按接近说话的间隔兜底，不刷屏也不卡死
+    const gap=spoken?320:900;
+    if(callNow.openLines && callNow.openLines.length && !callNow.openDone){
+      const id=setTimeout(()=>{ if(callNow && callNow.phase==='active' && callNow.openLines.length && !callNow.openDone) callOpenPump(); },gap);
+      callNow.timers.push(id);
+    }
+    callVoicePump();   // 队列里还有接话也顺着念
+  };
+  const mode=callVoiceMode();
+  if(mode==='native'){
+    // 个别浏览器朗读后既不 onend 也不 onerror，给一个偏宽松的兜底，绝不把通话卡死
+    const cap=Math.min(6000, 800 + text.length*160);
+    const guard=setTimeout(()=>{ if(callNow && callNow.voiceToken===tok) finish(false); },cap);
+    callNow.timers.push(guard);
+    const ok=speakNative(text,callNow.rid,spoken=>{
+      clearTimeout(guard);
+      if(callNow && callNow.voiceToken===tok) finish(spoken);
+    });
+    if(!ok) finish(false);
+    return;
+  }
+  const blob=await ttsSpeak(text,callNow.rid);
+  if(!blob || !callNow || callNow.voiceToken!==tok || callNow.phase!=='active'){ finish(false); return; }
+  const url=URL.createObjectURL(blob), a=new Audio(url);
+  if(!callNow.voiceAudios) callNow.voiceAudios=[];
+  callNow.voiceAudios.push(a);
+  let ended=false;
+  const fin=ok=>{ if(ended) return; ended=true; try{ URL.revokeObjectURL(url); }catch(e){} finish(ok); };
+  const guard=setTimeout(()=>{ if(callNow && callNow.voiceToken===tok) fin(false); },Math.min(12000,2000+text.length*180));
+  callNow.timers.push(guard);
+  const fin2=ok=>{ clearTimeout(guard); fin(ok); };
+  a.onended=()=>fin2(true); a.onerror=()=>fin2(false);
+  a.play().catch(()=>fin2(false));
+}
 function callPushLine(who, text, name){
   if(!callNow || callNow.phase!=='active') return;
-  callNow.dialog.push({who, text:String(text||'').slice(0,200)});
+  callNow.dialog.push({who, text:String(text||'').slice(0,200), t:Date.now()});
   if(callNow.dialog.length>40) callNow.dialog=callNow.dialog.slice(-40);
   renderCallLines(name);
+  if(who==='role') callSpeakLine(text);      // ★ 不用点播，落字幕就开口
 }
 function renderCallLines(name){
   const box=$('callLines'); if(!box || !callNow) return;
   const r=state.roles.find(x=>x.id===callNow.rid)||state.roles[0];
-  box.innerHTML=callNow.dialog.slice(-8).map(d=>
-    `<div class="cl-line ${d.who==='me'?'me':''}"><span class="cl-w">${esc(d.who==='me'?'我':(name||r.name||'他'))}</span>${esc(d.text)}</div>`).join('');
+  box.innerHTML=callNow.dialog.slice(-8).map(d=>{
+    const tm=d.t?new Date(d.t).toTimeString().slice(0,5):'';
+    return `<div class="cl-line ${d.who==='me'?'me':''}"><span class="cl-w">${esc(d.who==='me'?'我':(name||r.name||'他'))}${tm?(' · '+tm):''}</span>${esc(d.text)}</div>`;
+  }).join('');
   box.scrollTop=box.scrollHeight;
 }
 function callClearOpening(){
   if(!callNow) return;
+  stopCallVoice();                      // ★ 你一开口就停播，不跟他抢话
   (callNow.timers||[]).forEach(t=>clearTimeout(t));
   callNow.timers=[];
 }
@@ -7969,6 +8566,7 @@ function callToggleType(){
 function callSendText(){
   const t=($('callInput').value||'').trim();
   if(!t) return;
+  stopCallVoice();
   $('callInput').value='';
   callSay(t,'text');
 }
@@ -8010,6 +8608,7 @@ async function callSay(text, from){
 /* 按住说话：独立录音，不碰聊天的 mediaView；松开走已有转写接口 */
 async function callTalkStart(){
   if(!callNow || callNow.phase!=='active' || callNow.busy) return;
+  stopCallVoice();
   const ok = location.protocol==='https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder || !ok){
     $('callSrc').textContent='这里用不了麦克风；点 ⌨️ 打字说一句也行'; return;
@@ -8057,6 +8656,73 @@ async function callTalkFinish(){
   if(!callNow || callNow.phase!=='active') return;
   if(txt) callSay(txt,'voice');
   else $('callSrc').textContent=(asrMode()==='browser'?'没听清，':'没转写出来，')+'点 ⌨️ 打字说一句也行';
+}
+/* ★ 自动断句：不用按住，说完停一下就自动交给转写并接话。
+   音量检测本机跑，0 请求；浏览器听写同样 0 请求，切到兼容 API 才多一次转写。 */
+function callAutoMonitor(stream, done){
+  let ac=null, raf=null, quiet=0, last=Date.now();
+  try{
+    ac=new (window.AudioContext||window.webkitAudioContext)();
+    const src=ac.createMediaStreamSource(stream), an=ac.createAnalyser();
+    an.fftSize=512; src.connect(an);
+    const buf=new Uint8Array(an.fftSize);
+    const tick=()=>{
+      if(!callNow || !callNow.autoTalk) return;
+      an.getByteTimeDomainData(buf);
+      let peak=0; for(let i=0;i<buf.length;i++) peak=Math.max(peak,Math.abs(buf[i]-128));
+      quiet = peak<7 ? quiet+100 : 0;
+      if(quiet>=1200 || Date.now()-last>12000){ cleanup(); done(); return; }
+      raf=setTimeout(tick,100);
+    };
+    raf=setTimeout(tick,100);
+    function cleanup(){ if(raf) clearTimeout(raf); try{ ac&&ac.close(); }catch(e){} }
+    return cleanup;
+  }catch(e){ return ()=>{}; }
+}
+async function callAutoTalk(){
+  if(!callNow || callNow.phase!=='active') return;
+  if(callNow.autoTalk){ callAutoStop(); return; }
+  if(callNow.busy){ $('callSrc').textContent='他还在回上一句，等一下再说'; return; }
+  stopCallVoice();
+  const ok=location.protocol==='https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const mode=asrMode();
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!ok){ $('callSrc').textContent='这里用不了麦克风；点 ⌨️ 打字说一句也行'; return; }
+  if(state.opts.voiceASR===false||mode==='off'||(mode==='api'&&!asrCfg().key)){
+    $('callSrc').textContent='没开语音转写，点 ⌨️ 打字说一句就行'; return;
+  }
+  try{
+    const st=await navigator.mediaDevices.getUserMedia({audio:true});
+    if(!callNow||callNow.phase!=='active'){ st.getTracks().forEach(t=>t.stop()); return; }
+    callNow.autoTalk=true; callNow.autoStream=st; callNow.autoChunks=[];
+    if(mode==='browser') asrLiveStart();
+    else{
+      const types=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg'];
+      const mt=types.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t));
+      const rec=mt?new MediaRecorder(st,{mimeType:mt}):new MediaRecorder(st);
+      rec.ondataavailable=e=>{ if(e.data&&e.data.size&&callNow) callNow.autoChunks.push(e.data); };
+      callNow.autoRec=rec; rec.start();
+    }
+    callNow.autoCleanup=callAutoMonitor(st,()=>callAutoStop());
+    const b=$('callAutoBtn'); if(b){ b.classList.add('rec'); b.textContent='🔴 说完自动停'; }
+    $('callSrc').textContent='在听你说…停一下就自动接话'+(mode==='browser'?'（浏览器听写 · 0 请求）':'（转写会多一次请求）');
+  }catch(e){ $('callSrc').textContent='麦克风没授权，点 ⌨️ 打字说一句也行'; }
+}
+async function callAutoStop(){
+  if(!callNow||!callNow.autoTalk) return;
+  callNow.autoTalk=false;
+  if(callNow.autoCleanup){ try{ callNow.autoCleanup(); }catch(e){} callNow.autoCleanup=null; }
+  const chunks=(callNow.autoChunks||[]).slice(), rec=callNow.autoRec, type=(rec&&rec.mimeType)||'audio/webm';
+  if(rec&&rec.state==='recording'){ try{ rec.stop(); }catch(e){} }
+  if(callNow.autoStream){ try{ callNow.autoStream.getTracks().forEach(t=>t.stop()); }catch(e){} }
+  callNow.autoStream=null; callNow.autoRec=null; callNow.autoChunks=[];
+  const b=$('callAutoBtn'); if(b){ b.classList.remove('rec'); b.textContent='🎙 说一句'; }
+  if(!callNow||callNow.phase!=='active') return;
+  let txt=null;
+  if(asrMode()==='browser'){ $('callSrc').textContent='正在整理浏览器听写…（0 请求）'; txt=await asrLiveFinish(); }
+  else if(chunks.length){ $('callSrc').textContent='正在把你说的话转成文字…（额外一次转写请求）'; txt=await asrTranscribe(new Blob(chunks,{type})); }
+  if(!callNow||callNow.phase!=='active') return;
+  if(txt) callSay(txt,'voice');
+  else $('callSrc').textContent='这次没听清，点「🎙 说一句」重说，或 ⌨️ 打字';
 }
 (function bindCallTalk(){
   const b=document.getElementById('callTalkBtn'); if(!b) return;
@@ -8160,7 +8826,7 @@ function hangupCall(){
   const c=callNow, dur=c.phase==='active'?Math.floor((Date.now()-c.start)/1000):0;
   if(c.tick) clearInterval(c.tick);
   (c.timers||[]).forEach(t=>clearTimeout(t));
-  stopCam(); stopTalk();
+  stopCam(); stopTalk(); stopCallVoice();
   if(c.phase==='active'){
     const r=state.roles.find(x=>x.id===c.rid)||state.roles[0];
     const rec={id:'c_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),
@@ -8174,6 +8840,8 @@ function hangupCall(){
     saveChats();
     if(state.cur===c.rid && activeApp()==='chat') renderChat();
   }
+  // ★ v48：他主动打来、你没接就挂断 → 只留一张轻轻的未接卡，不追问不补打
+  if(c.phase==='incoming' && c.inSrc && c.inSrc!=='callback') missedCallNotice(c.rid,c.video);
   callNow=null;
   el.classList.remove('on'); $('callLogView').classList.remove('on');
   renderCallRecents();
@@ -9101,7 +9769,216 @@ function cheatGrowBack(){
 const FREE_DOCK_DEFAULT = ['chat','photos','music','settings'];
 const FREE_SIZES = [[1,1],[2,1],[2,2]];   // 小卡 / 横卡 / 大卡
 const FREE_ROWS = 10;                       // ★ 每页固定 10 行，刚好一屏，放不下自动去下一页
-const BUILD_TAG = 'v43 · 扫雷与一起养';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
+/* ============================================================
+   ★ 文游 App：独立剧本本 / 独立提示词链 / 本机进度本
+   世界观是入场券，进度与判定本机算；接了 API 才每回合 1 次请求。
+   不读聊天人设、恒定亲密、口癖、相册记忆、连发规则，不进聊天提示词。
+   ============================================================ */
+const STORY_MODES=[['free','自由输入（文字冒险）'],['choices','旁白＋选项（攻略 / IF 分支）'],['mixed','混合（旁白＋选项，也能自己写）']];
+function storyBooks(){ return state.storyScripts||[]; }
+function storyCur(){ if(!state.storyState) return null; return storyBooks().find(x=>x.id===state.storyState.id)||null; }
+function storyToggleAi(on){ state.opts.storyAi=!!on; save(LS.opts,state.opts); storyStatus(state.opts.storyAi?'已开：接了 API 才每回合 1 次请求，失败会明确回退本机模拟':'已关：全程本机模拟，0 请求'); }
+function storyStatus(t){ const e=$('storyStatus'); if(e) e.textContent=t; }
+function storyGoList(){
+  $('storyList').classList.remove('off'); $('storyPlay').classList.add('off'); renderStoryList();
+}
+function renderStory(){
+  renderStoryList();
+  $('storyAiOn').checked=!!state.opts.storyAi;
+  if(state.storyState && storyCur()) storyShowPlay(); else storyGoList();
+}
+function renderStoryList(){
+  const box=$('storyBooks'); if(!box) return;
+  const bs=storyBooks();
+  box.innerHTML = bs.length ? bs.map(b=>`
+    <div class="story-book"><div class="sb-hd"><span>${esc(b.name||'未命名剧本')}</span>
+      <span class="sb-tag">${esc((STORY_MODES.find(m=>m[0]===(b.mode||'mixed'))||STORY_MODES[2])[1].split('（')[0])}</span></div>
+      <div class="sb-desc">${esc((b.world||'（没写世界观，直接用开场开局）').slice(0,160))}</div>
+      <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:5px">
+        <button class="btn mini" onclick="startStory('${esc(b.id)}')">▶ 开始</button>
+        <button class="btn ghost mini" onclick="openStoryForm('${esc(b.id)}')">编辑</button>
+        <button class="btn ghost mini" onclick="deleteStory('${esc(b.id)}')">删除</button>
+        ${state.storyState&&state.storyState.id===b.id?'<span class="hint" style="font-size:10px">· 有进行中的进度</span>':''}</div></div>`).join('')
+    : '<div class="hint">还没有剧本。点「✎ 新建剧本」，或「📖 从世界书生成」把已有的世界书一键变成剧本。</div>';
+  const sel=$('storyWorldPick');
+  if(sel) sel.innerHTML='<option value="">选一套世界书…</option>'+(state.worlds||[]).map(w=>`<option value="${esc(w.id)}">${esc(w.name)}</option>`).join('');
+}
+function openStoryForm(id){
+  const b=id?storyBooks().find(x=>x.id===id):null;
+  state.storyEdit=id||null;
+  $('storyFormTitle').textContent=b?'编辑剧本':'新建剧本';
+  $('sfName').value=b?(b.name||''):'';
+  $('sfWorld').value=b?(b.world||''):'';
+  $('sfRules').value=b?(b.rules||''):'';
+  $('sfView').value=b?(b.view||''):'';
+  $('sfOpen').value=b?(b.open||''):'';
+  $('sfMode').value=b?(b.mode||'mixed'):'mixed';
+  $('sfVars').value=b?((b.vars||[]).join('、')):'';
+  $('storyFormBox').classList.add('on');
+}
+function closeStoryForm(){ $('storyFormBox').classList.remove('on'); }
+function saveStoryForm(){
+  const b={ id: state.storyEdit || ('st_'+Date.now()+Math.floor(Math.random()*1000)),
+    name:($('sfName').value||'').trim()||'未命名剧本',
+    world:($('sfWorld').value||'').trim(), rules:($('sfRules').value||'').trim(),
+    view:($('sfView').value||'').trim(), open:($('sfOpen').value||'').trim(),
+    mode:$('sfMode').value||'mixed',
+    vars:($('sfVars').value||'').split(/[、,，\s]+/).map(x=>x.trim()).filter(Boolean).slice(0,10)};
+  if(!state.storyScripts) state.storyScripts=[];
+  if(state.storyEdit){ const i=state.storyScripts.findIndex(x=>x.id===state.storyEdit); if(i>=0) state.storyScripts[i]=b; }
+  else state.storyScripts.push(b);
+  save(LS.storyscripts,state.storyScripts); closeStoryForm(); renderStoryList();
+  storyStatus('剧本「'+b.name+'」存好了');
+}
+function deleteStory(id){
+  if(!confirm('删掉这个剧本？进行中的进度也会一起清掉。')) return;
+  state.storyScripts=(state.storyScripts||[]).filter(x=>x.id!==id);
+  if(state.storyState&&state.storyState.id===id){ state.storyState=null; save(LS.storystate,null); }
+  save(LS.storyscripts,state.storyScripts); renderStoryList(); storyStatus('删掉了');
+}
+function storyFromWorldPrompt(){
+  const ws=state.worlds||[]; if(!ws.length){ storyStatus('还没有世界书，去「设置 → API 与角色 → 世界书」加一套，或直接新建剧本'); return; }
+  const pick=$('storyWorldPick');
+  const w=(pick&&ws.find(x=>x.id===pick.value))||ws[0];
+  if(pick&&pick.value) pick.value='';
+  const b={id:'st_'+Date.now(),name:(w.name||'世界书')+' · 文游',world:(w.text||w.content||'').slice(0,1200),
+    rules:'',view:(w.myRole?('我扮演：'+w.myRole):''),open:'',mode:'mixed',vars:[]};
+  state.storyScripts.push(b); save(LS.storyscripts,state.storyScripts);
+  renderStoryList(); storyStatus('已从世界书「'+(w.name||'')+'」生成一份剧本，可再编辑规则/视角/开场');
+  openStoryForm(b.id);
+}
+function newStoryState(b){
+  const vars={}; (b.vars||[]).forEach(v=>vars[v]=0);
+  return {id:b.id, turn:0, vars, log:[], choices:[], narr:'', summary:'', checkpoint:null, roll:null};
+}
+function startStory(id){
+  const b=storyBooks().find(x=>x.id===id); if(!b) return;
+  const keep=state.storyState&&state.storyState.id===id&&state.storyState.log.length;
+  if(!keep) state.storyState=newStoryState(b);
+  save(LS.storystate,state.storyState);
+  storyShowPlay();
+  if(!state.storyState.log.length) storyAdvance('',true);
+}
+function storyShowPlay(){
+  $('storyList').classList.add('off'); $('storyPlay').classList.remove('off');
+  storyRenderPlay();
+}
+function storyRenderPlay(){
+  const b=storyCur(), st=state.storyState; if(!b||!st) return;
+  $('storyTitle').textContent=b.name||'未命名剧本';
+  $('storyMeta').textContent='第 '+st.turn+' 回合 · '+(state.opts.storyAi&&state.api.key?'AI 叙事（每回合 1 次请求）':'本机模拟 · 0 请求')+(st.roll?(' · 上次掷点 '+st.roll):'');
+  $('storyVars').innerHTML=Object.keys(st.vars||{}).length
+    ? Object.entries(st.vars).map(([k,v])=>`<span>${esc(k)} ${v}</span>`).join('')
+    : '<span class="hint" style="background:none">没设变量</span>';
+  const stage=$('storyStage');
+  stage.innerHTML=(st.narr?`<span class="s-narr">${esc(st.narr)}</span>`:'<span class="hint">还没开场，点「推进」或自己写一句。</span>')
+    +(st.summary&&st.turn>1?`<span class="s-me">（前情：${esc(st.summary.slice(0,90))}）</span>`:'');
+  $('storyChoices').innerHTML=(st.choices||[]).map((c,i)=>`<button onclick="storyPick(${i})">${String.fromCharCode(65+i)}. ${esc(c)}</button>`).join('');
+}
+/* 独立提示词：稳定前缀（世界观/规则/视角/格式）＋ 本轮补充（回合/变量/摘要/玩家动作） */
+function storyStable(b){
+  return [
+    '【文游主持】你在主持一场文字游戏。只写这一回合的叙事，不解释规则、不提 AI、不跳出剧本、不复述本条指令。',
+    '【世界观】'+(b.world||'自由世界，按开场自然展开。'),
+    '【玩法规则】'+(b.rules||'按世界观自然推进，保持人物一致，不擅自替玩家做决定。'),
+    '【视角】'+(b.view||'第二人称写玩家所见，其余角色由你扮演。'),
+    '【输出格式】先写 2~4 句叙事；'+(b.mode==='free'?'不列选项。':'再另起一行写「选项：」并用 ||| 分隔 2~3 个简短选项，每项不超过 18 字。')
+      +' 需要改变量时，在末尾另起一行写 {{变量:名:+1}}（只能改已列出的变量，可写多条），没有变化就不写。',
+    '【变量清单】'+((b.vars||[]).length?(b.vars||[]).join('、'):'（无）')
+  ].join('\n');
+}
+function storyTurnText(st,input,roll){
+  const vs=Object.entries(st.vars||{}).map(([k,v])=>k+'='+v).join('，')||'无';
+  return [
+    '【当前状态】第 '+(st.turn+1)+' 回合。变量：'+vs+'。'+(roll!=null?('本回合本机掷点结果：'+roll+'（请把它当作判定依据之一）。'):''),
+    st.summary?('【前情摘要】'+st.summary.slice(0,220)):'',
+    input?('【玩家这一回合】'+String(input).slice(0,220)):'【玩家这一回合】开局，请从开场写起。',
+    (st.narr&&input)?'【上一回合叙事】'+st.narr.slice(0,180):''
+  ].filter(Boolean).join('\n');
+}
+async function storyFetch(sys,user){
+  if(!state.api.key) return null;
+  try{
+    const base=(state.api.base||API_DEFAULT.base).replace(/\/+$/,'');
+    const res=await fetch(base+'/chat/completions',{method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+state.api.key},
+      body:JSON.stringify({model:state.api.model||API_DEFAULT.model,
+        messages:[{role:'system',content:sys},{role:'user',content:user}],temperature:0.85})});
+    const data=await res.json();
+    const out=(data.choices&&data.choices[0]&&data.choices[0].message.content||'').trim()||'';
+    usageLog('story',(sys+user).length,data,out);
+    return out||null;
+  }catch(e){ return null; }
+}
+const STORY_LOCAL=[
+ '夜色慢慢压下来，风从半开的窗掠过。你还没想好先说什么，对方已经看过来。',
+ '走廊尽头有盏灯忽明忽暗。你往前走了一步，脚步声比预想中更清楚。',
+ '桌上的杯子还温着。他把话停在半句，像是在等你自己开口。',
+ '雨停了一会儿，街面映着浅浅的光。这一回合，什么都没有被说破。',
+ '翻开的那页纸上只写了一行字。你把它读了第二遍，才发觉语气不太一样。'
+];
+function storyLocalText(b,st,input){
+  const line=STORY_LOCAL[st.turn%STORY_LOCAL.length];
+  const ch=(b.mode==='free')?[]:['继续问下去','先不说话，看看他','换个话题'];
+  return line+(input?('\n（你：'+String(input).slice(0,60)+'）'):'')+(ch.length?('\n选项：'+ch.join(' ||| ')):'');
+}
+function storyParse(out,b){
+  let txt=String(out||'').trim(), vars={};
+  txt=txt.replace(/\{\{变量[:：]([^:：}]+)[:：]([+-]?\d+)\}\}/g,(_,k,v)=>{ vars[String(k).trim()]=parseInt(v,10)||0; return ''; });
+  let choices=[];
+  const ix=txt.search(/(?:^|\n)\s*选项[:：]/);
+  if(ix>=0){
+    const seg=txt.slice(ix).replace(/^\s*\n?\s*选项[:：]\s*/,'');
+    choices=seg.split(/\|\|\|/).map(x=>x.replace(/^\s*[A-Da-d0-9.、)\s]+/,'').trim()).filter(Boolean).slice(0,3);
+    txt=txt.slice(0,ix).trim();
+  }
+  if(b.mode==='free') choices=[];
+  return {narr:txt.slice(0,700)||'（这一回合没有写出叙事，换个说法再推进试试。）', choices, vars};
+}
+async function storyAdvance(input, opening){
+  const b=storyCur(), st=state.storyState; if(!b||!st) return;
+  const text=opening?'':((typeof input==='string'&&input)?input:($('storyInput').value||'').trim());
+  if($('storyInput')) $('storyInput').value='';
+  const sys=storyStable(b), user=storyTurnText(st,text,st.roll);
+  let out=null, src='本机模拟';
+  if(state.opts.storyAi && state.api.key){ out=await storyFetch(sys,user); if(out) src='AI 叙事'; }
+  const parsed=storyParse(out||storyLocalText(b,st,text),b);
+  st.turn++;
+  if(text) st.log.push({t:st.turn,who:'me',text:String(text).slice(0,200)});
+  st.log.push({t:st.turn,who:'narr',text:parsed.narr,src});
+  if(st.log.length>120) st.log=st.log.slice(-120);
+  st.narr=parsed.narr; st.choices=parsed.choices; st.roll=null;
+  Object.entries(parsed.vars).forEach(([k,v])=>{ if(k in st.vars) st.vars[k]+=v; });
+  st.summary=(st.summary+' '+parsed.narr).trim().slice(-240);
+  save(LS.storystate,st); storyRenderPlay();
+  storyStatus(src==='AI 叙事'?'这一回合 1 次请求 · 变量与判定本机算':'本机模拟 · 0 请求（没接 API / 没开开关 / 请求失败，明确回退）');
+}
+function storyPick(i){
+  const st=state.storyState; if(!st||!st.choices[i]) return;
+  storyAdvance(st.choices[i]);
+}
+function storyRoll(){
+  const st=state.storyState; if(!st) return;
+  st.roll=1+Math.floor(Math.random()*20); save(LS.storystate,st);
+  storyStatus('掷出 '+st.roll+'（本机随机，不花请求）；下一回合会把结果交给叙事'); storyRenderPlay();
+}
+function storySaveCheckpoint(){
+  const st=state.storyState; if(!st) return;
+  st.checkpoint=JSON.parse(JSON.stringify({turn:st.turn,vars:st.vars,log:st.log.slice(),narr:st.narr,choices:st.choices,summary:st.summary}));
+  save(LS.storystate,st); storyStatus('第 '+st.turn+' 回合存好了，回档会从这里重来');
+}
+function storyRewind(){
+  const st=state.storyState; if(!st||!st.checkpoint){ storyStatus('还没有存档点，先点「📌 存档」'); return; }
+  Object.assign(st,JSON.parse(JSON.stringify(st.checkpoint))); st.roll=null;
+  save(LS.storystate,st); storyRenderPlay(); storyStatus('回到第 '+st.turn+' 回合');
+}
+function storyShowLog(){
+  const st=state.storyState; if(!st) return;
+  const txt=st.log.map(x=>(x.who==='me'?('【我 · 第'+x.t+'回合】'+x.text):('【第'+x.t+'回合 · '+(x.src||'')+'】'+x.text))).join('\n\n');
+  alert(txt.slice(0,3500)||'还没有日志');
+}
+
+const BUILD_TAG = 'v51 · 念完再落下一句';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
 function freeCardKey(kind,id){ return kind+':'+id; }
 function freeAppList(){ return iconCfg().filter(i=>!(i.app==='weather'&&state.wx.hidden)); }
 function freeWdgList(){ return (state.widgets||[]).slice(0,3).filter(id=>WIDGETS.some(w=>w.id===id)); }

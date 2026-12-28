@@ -554,10 +554,12 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .sticker-item .st-name{font-size:8px;color:var(--ink);opacity:.8;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .sticker-item.pic{font-size:0}
 .sticker-item.pic img{width:100%;height:100%;object-fit:cover}
-.sticker-item .st-del{position:absolute;top:1px;right:2px;background:rgba(0,0,0,.45);color:#fff;border:none;
-  border-radius:50%;width:15px;height:15px;font-size:10px;line-height:1;display:none;cursor:pointer;font-family:inherit}
-.sticker-item:hover .st-del,.sticker-item.long .st-del{display:block}
+.sticker-item .st-del{position:absolute;top:2px;right:2px;background:rgba(0,0,0,.5);color:#fff;border:none;
+  border-radius:50%;width:19px;height:19px;font-size:11px;line-height:1;display:block;cursor:pointer;font-family:inherit;
+  z-index:2;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .bubble.sticker{padding:0;background:transparent!important;box-shadow:none;border-radius:12px;overflow:hidden;max-width:50%;cursor:pointer}
+.chat-img.gone,.sticker-face.gone{display:flex;align-items:center;justify-content:center;
+  background:#f6edf2;color:#a98d9c;font-size:11px;border:1px dashed rgba(160,130,145,.35)}
 .sticker-face{width:104px;height:104px;display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:4px;border-radius:14px;font-size:48px;box-shadow:0 3px 10px rgba(150,110,130,.14)}
 .sticker-face span{font-size:10px;font-weight:700;color:var(--ink);background:rgba(255,255,255,.78);padding:2px 8px;border-radius:9px}
@@ -607,6 +609,9 @@ label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .photo-tag-sel{display:block;width:100%;margin-top:4px;font-size:9px;padding:3px 4px;border:1px solid rgba(160,130,145,.3);
   border-radius:8px;background:rgba(255,255,255,.85);color:var(--ink);cursor:pointer}
 .panel-photo{position:relative}
+.panel-photo .panel-del{position:absolute;top:2px;right:2px;z-index:3;width:19px;height:19px;padding:0;
+  border:none;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:11px;line-height:1;
+  cursor:pointer;font-family:inherit;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .panel-photo .photo-owner-badge{font-size:7px;padding:1px 3px;top:2px;left:2px}
 .panel-photo .p-tag{position:absolute;bottom:2px;left:2px;right:2px;font-size:8px;text-align:center;
   background:rgba(255,255,255,.82);border-radius:6px;color:#a8587a;overflow:hidden;white-space:nowrap}
@@ -1416,6 +1421,51 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
 .grow-line:last-child{border-bottom:none}
 .grow-more{display:block;margin:6px auto 0}
 
+/* 每位男主的声音配置 */
+.tts-role{background:#fff;border:1px solid rgba(160,130,145,.18);border-radius:14px;padding:9px;margin-bottom:8px}
+.tts-role .ttr-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;font-size:12px}
+.tts-role .row .inp{font-size:11px;padding:6px 7px;min-width:0}
+/* ★ 文游 App */
+#storyFormBox{position:absolute;inset:0;z-index:78;display:none;align-items:center;justify-content:center;background:rgba(40,30,50,.48);padding:16px}
+#storyFormBox.on{display:flex}
+.story-form-card{background:#fff;border-radius:20px;padding:16px;width:100%;max-height:86vh;overflow-y:auto;font-size:12px}
+.story-form-card h3{margin:0 0 8px;font-size:15px}
+.story-form-card .label{display:block;font-size:10px;color:var(--sub);margin:8px 0 3px}
+.story-form-card .inp{width:100%;font-size:11px;padding:7px 9px;box-sizing:border-box;resize:vertical}
+/* ★ 文游 App 续 */
+#app-story .off{display:none}
+.story-lead{font-size:11px;line-height:1.75;color:var(--sub);background:rgba(255,255,255,.55);border-radius:14px;padding:10px 12px}
+.story-book{background:#fff;border:1px solid rgba(160,130,145,.18);border-radius:16px;padding:11px;margin-bottom:9px}
+.story-book .sb-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;font-weight:700}
+.story-book .sb-tag{font-size:9px;font-weight:400;color:var(--sub);background:#f5eefc;border-radius:8px;padding:2px 7px}
+.story-book .sb-desc{font-size:11px;color:var(--sub);line-height:1.6;margin-top:5px;max-height:3.2em;overflow:hidden}
+.story-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:13px}
+.story-bar .hint{display:block;font-size:10px}
+.story-vars{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+.story-vars span{font-size:10px;background:#f3ecff;border-radius:9px;padding:3px 8px;color:#6a5580}
+.story-stage{background:rgba(255,255,255,.72);border-radius:16px;padding:13px;font-size:12.5px;line-height:1.9;
+  min-height:150px;max-height:38vh;overflow-y:auto;white-space:pre-wrap}
+.story-stage .s-narr{display:block;margin-bottom:7px}
+.story-stage .s-me{display:block;color:#b06a8a;font-size:11px;margin-bottom:7px}
+.story-choices{display:flex;flex-direction:column;gap:6px;margin:9px 0}
+.story-choices button{text-align:left;font-size:11.5px;border-radius:13px;border:1px solid rgba(160,130,145,.22);
+  background:#fff;padding:9px 11px;cursor:pointer;line-height:1.5}
+.story-choices button:hover{background:#faf2ff}
+.story-inputbar{display:flex;gap:6px;align-items:center;margin-top:6px}
+.story-inputbar .inp{flex:1;min-width:0;font-size:11px}
+.story-ai-tag{font-size:9px;border-radius:8px;padding:2px 7px;background:#e9f7ee;color:#4a8060}
+.story-local-tag{font-size:9px;border-radius:8px;padding:2px 7px;background:#f3f0f0;color:#887c80}
+/* ★ v46 视频通话全屏立绘：只换背景层，通话 UI 原样叠在上面 */
+.call-fullart{position:absolute;inset:0;z-index:1;display:none;background-size:cover;background-position:center 18%;background-repeat:no-repeat}
+.call-fullart::after{content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(28,22,36,.28) 0%,rgba(28,22,36,.05) 34%,rgba(28,22,36,.62) 100%)}
+#callView.videofull .call-bigart{display:none}
+#callView.videofull .call-name{top:38px;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+#callView.videofull .call-timer{top:70px}
+#callView.videofull .call-lines .cl-line{background:rgba(30,24,38,.52);backdrop-filter:blur(5px)}
+#callView.videofull .call-lines .cl-line.me{background:rgba(255,190,215,.34)}
+#callView.videofull .call-glow{opacity:.35}
+#callAutoBtn.rec,#callTalkBtn.rec{background:#f4718b;animation:blink 1s infinite}
 /* ---- 批次7：通话 / 通讯录 / 他的日记 ---- */
 #callView{position:absolute;inset:0;z-index:62;display:none;flex-direction:column;align-items:center;
   background:radial-gradient(circle at 50% 32%,#5a4a62,#2c2333 72%);color:#fff;overflow:hidden}
@@ -1491,6 +1541,13 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
 .call-cam video,.call-cam img{width:100%;height:100%;object-fit:cover;display:block}
 .call-cam-tag{position:absolute;bottom:0;left:0;right:0;font-size:8px;text-align:center;background:rgba(0,0,0,.4);padding:2px 0}
 .call-src{position:absolute;top:52px;left:12px;z-index:4;font-size:9px;opacity:.7;background:rgba(0,0,0,.22);padding:3px 8px;border-radius:9px}
+/* ★ v47 谁先开口：通话界面里的小切换，不挡来电滑动区、不挡字幕与控件 */
+.call-first{position:absolute;z-index:6;top:49px;right:10px;display:flex;align-items:center;gap:3px;
+  background:rgba(30,24,38,.42);border-radius:16px;padding:4px 6px;backdrop-filter:blur(4px)}
+.call-first span{font-size:9px;color:rgba(255,255,255,.75);margin-right:2px}
+.call-first .cf-btn{border:none;background:transparent;color:rgba(255,255,255,.8);font-size:10px;
+  padding:4px 7px;border-radius:12px;cursor:pointer}
+.call-first .cf-btn.on{background:#ffb3cb;color:#5a3040;font-weight:700}
 #callLogView{position:absolute;inset:0;z-index:63;display:none;flex-direction:column;padding:56px 18px 44px;
   background:rgba(60,44,56,.6);backdrop-filter:blur(7px)}
 #callLogView.on{display:flex}
@@ -1616,6 +1673,7 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
             <button class="btn ghost chat-tab" onclick="panelTab('share')">🔗 分享</button>
             <button class="btn ghost chat-tab" onclick="panelCall(false)">📞 语音通话</button>
             <button class="btn ghost chat-tab" onclick="panelCall(true)">📹 视频通话</button>
+            <button class="btn ghost chat-tab" id="manualCallBtns" onclick="closeChatPanel();manualCall(false)">📲 想听他打来</button>
             <button class="btn ghost chat-tab" onclick="pokeRole()">💌 戳一下（让TA主动发）</button>
           </div>
           <!-- ★ 分享卡：只带链接 + 来源 + 你写的一句，不抓正文 -->
@@ -1643,7 +1701,7 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
           </div>
           <!-- ★ 表情包：独立面板与独立存储，不进相册 -->
           <div id="panelSticker" style="display:none;margin-top:8px">
-            <span class="label">点一下发出去 · 长按/右键自定义表情可删除</span>
+            <span class="label">点一下发出去 · 自定义表情点右上角 ✕ 就能删</span>
             <div class="hint" style="margin:2px 0">内置表情带名字，他按名字和语境接话；<b>你上传的本机表情</b>接了 API + 开了识图会真的发给视觉模型看。跟相册完全分开存，不占相册位置。</div>
             <div class="sticker-grid" id="stickerGrid"></div>
             <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px">
@@ -2098,6 +2156,9 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
         <div class="app-title">小金库</div><div class="head-box right"></div>
       </div>
       <div class="app-body">
+        <button class="btn ghost" style="width:100%;margin-bottom:10px" onclick="openApp('bank')">🏦 去小银行（游戏账 · 剧情钱）→</button>
+        <button class="btn ghost mini" style="width:100%;margin-bottom:10px" onclick="moveAllBillsToBank()">⇄ 把小金库剩下的账全部转入小银行</button>
+        <div class="hint" style="margin-bottom:10px">这里只记你手填的真实账；他给的红包、小店外卖结算都自动进小银行，不再混进来。</div>
         <div class="bill-sum"><div style="font-size:11px;color:var(--sub)">当前结余</div><div class="n" id="billSum">¥0.00</div></div>
         <div class="row" style="margin-bottom:8px">
           <button class="btn ghost mini" id="billType" onclick="toggleBillType()">− 支出</button>
@@ -2108,6 +2169,30 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
           <button class="btn" onclick="addBill()">记一笔</button>
         </div>
         <div id="billList"></div>
+      </div>
+    </div>
+
+
+    <!-- ============ v50 小银行（游戏账） ============ -->
+    <div class="layer" id="app-bank">
+      <div class="app-head">
+        <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
+        <div class="app-title">小银行</div><div class="head-box right"></div>
+      </div>
+      <div class="app-body">
+        <button class="btn ghost" style="width:100%;margin-bottom:10px" onclick="openApp('bills')">🪙 去小金库（真实账）→</button>
+        <div class="bill-sum"><div style="font-size:11px;color:var(--sub)">剧情钱结余</div><div class="n" id="bankSum">¥0.00</div></div>
+        <div class="hint" style="margin-bottom:10px">本机模拟 · 不真支付、不联网、不进真实账；红包/转账/礼物/小店外卖结算自动记在这里。</div>
+        <div class="row" style="margin-bottom:8px">
+          <button class="btn ghost mini" id="bankType" onclick="toggleBankType()">＋ 进账</button>
+          <input class="inp" id="bankName" placeholder="名目（比如 他给的零花）" style="flex:1">
+        </div>
+        <div class="row" style="margin-bottom:12px">
+          <input class="inp" id="bankAmt" type="number" placeholder="金额" style="flex:1" onkeydown="if(event.key==='Enter')addBankManual()">
+          <button class="btn" onclick="addBankManual()">记一笔</button>
+          <button class="btn ghost mini" onclick="clearBank()">清空</button>
+        </div>
+        <div id="bankList"></div>
       </div>
     </div>
 
@@ -2293,6 +2378,39 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
     </div>
 
     <!-- ============ 批次8：🎮 小游戏（2048 / 五子棋 / 扫雷 / 一起养，默认 0 请求） ============ -->
+    <div class="layer" id="app-story">
+      <div class="app-head">
+        <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
+        <div class="app-title">文游</div>
+        <div class="head-box right"><button class="back-btn" onclick="storyGoList()">📚 剧本本</button></div>
+      </div>
+      <div class="app-body" id="storyList">
+        <div class="story-lead">写一段世界观、选个玩法，就能开一局。攻略 / 文字冒险 / 解谜 / 多重结局，各自独立成剧本，<b>不进日常聊天、不改人设</b>。</div>
+        <div class="row" style="margin:8px 0;flex-wrap:wrap;gap:6px">
+          <button class="btn mini" onclick="openStoryForm()">✎ 新建剧本</button>
+          <select class="inp" id="storyWorldPick" style="font-size:10px;width:auto;max-width:120px;padding:5px 6px"><option value="">选世界书…</option></select>
+          <button class="btn ghost mini" onclick="storyFromWorldPrompt()">📖 从世界书生成</button>
+          <span class="hint" style="font-size:10px">默认 0 请求 · 只有开了「让 AI 写」且接了 API 才每回合 1 次</span>
+        </div>
+        <div id="storyBooks"></div>
+        <label class="save-check" style="margin-top:10px"><input type="checkbox" id="storyAiOn" onchange="storyToggleAi(this.checked)"> ★ 让 AI 写叙事（关＝本机模拟，0 请求；开＝接了 API 才每回合 1 次请求）</label>
+        <div class="hint" style="margin-top:8px">· 回合、变量、掷点、存档点、日志全部<b>本机算</b>，不占 token、不会算错；AI 只负责写叙事。<br>· 文游有<b>自己一条提示词</b>，不带聊天的人设 / 恒定亲密 / 口癖 / 相册记忆 / 连发规则，所以不会串味。<br>· 跨域 / 失败 / 没接 API → 明确写「本机模拟」回退，不空发请求、不假装有 AI。</div>
+      </div>
+      <div class="app-body off" id="storyPlay">
+        <div class="story-bar"><div><b id="storyTitle"></b><span class="hint" id="storyMeta"></span></div>
+          <div class="row" style="gap:5px"><button class="btn ghost mini" onclick="storySaveCheckpoint()">📌 存档</button>
+            <button class="btn ghost mini" onclick="storyRewind()">↶ 回档</button>
+            <button class="btn ghost mini" onclick="storyShowLog()">📜 日志</button></div></div>
+        <div class="story-vars" id="storyVars"></div>
+        <div class="story-stage" id="storyStage"></div>
+        <div class="story-choices" id="storyChoices"></div>
+        <div class="story-inputbar"><input class="inp" id="storyInput" placeholder="自己写一句动作…" onkeydown="if(event.key==='Enter')storyAdvance()">
+          <button class="btn mini" onclick="storyAdvance()">推进</button>
+          <button class="btn ghost mini" onclick="storyRoll()">🎲 掷点</button></div>
+        <div class="img-status" id="storyStatus" style="margin:6px 0"></div>
+        <div class="hint">· 点选项或自己打字推进；变量与掷点本机判定，结果注入下一轮状态。<br>· 进度、剧本本随存读档走；不进聊天提示词、不进小金库。</div>
+      </div>
+    </div>
     <div class="layer" id="app-games">
       <div class="app-head">
         <div class="head-box"><button class="back-btn" onclick="navBack()">‹ 返回</button></div>
@@ -2390,6 +2508,10 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
           <div class="card">
             <h3>🕘 最近通话 <button class="btn ghost mini" style="float:right" onclick="clearCalls()">清空</button></h3>
             <div id="callRecents"></div>
+          </div>
+          <div class="card" id="manualCallCard" style="padding:10px">
+            <div class="row" style="gap:6px"><button class="btn mini" onclick="manualCall(false)">📲 想听他打来</button><button class="btn ghost mini" onclick="manualCall(true)">📹 让他视频过来</button></div>
+            <span class="hint" style="font-size:9px">纯本机模拟他主动拨来 · 0 请求；接通后按「谁先开口」那档走</span>
           </div>
           <div class="ph-empty">点一条重新拨过去 · 聊天头上的 📞 / 📹 也能打<br>通话记录只存在本机</div>
         </div>
@@ -2732,8 +2854,9 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
             <label class="btn ghost mini" for="worldsJsonFile">📦 批量导入 .json</label>
             <input type="file" id="worldsJsonFile" accept=".txt,.md,.json,.jsonl,.text,.yaml,.yml,text/plain,application/json" class="hidden-file" onchange="importWorldsFile(this)" oncancel="onFileCancel()">
             <button class="btn ghost mini" onclick="exportWorldsFile()">⬇ 导出全部</button>
+            <button class="btn ghost mini" onclick="clearAllRoleWorlds()">↺ 全改回无世界观</button>
           </div>
-          <div class="hint" style="margin:6px 0 2px">每套世界观在「角色管理」里绑给男主；<b>绑定的那套常驻每轮注入</b>，其余只在聊到关键词时补一段背景，互不串味。</div>
+          <div class="hint" style="margin:6px 0 2px">★ <b>无世界观 = 无世界书</b>：不绑任何一套时，system 里一个字的世界观都不加，现代日常靠人设和常识就够，不用专门写。想换舞台才绑定；绑定且勾了「常驻」的那套每轮注入，其余只在聊到关键词时补一段背景，互不串味。</div>
           <div class="img-status" id="worldFileStatus" style="margin-top:6px">任意纯文本（.txt/.md/.text/.yaml 等）直接当设定；.json/.jsonl 支持数组、{"worlds":[...]}、SillyTavern 的 {"entries":{...}}</div>
           <div id="worldForm" style="display:none;margin-top:12px;border-top:1px dashed rgba(160,130,145,.3);padding-top:10px">
             <h3 id="worldFormTitle">新建世界观</h3>
@@ -2757,7 +2880,7 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
               <button class="btn ghost" onclick="$('worldForm').style.display='none'">取消</button>
             </div>
           </div>
-          <div class="hint">★ 每套世界观表单里有「<b>这个世界里他怎么称呼我</b>」选填栏：可以写多个称呼和场合（如"朝会叫陛下；私下叫小满、满満"），<b>留空就一律用全局名字</b>，只对绑定它的角色生效，切世界自动失效；接了 API 才由模型按场合选用。<br>★ 想让「我在每个世界观里身份不同」：在各套世界观的「我在这个世界的身份」里写（随绑定的角色切换）；<b>怎么称呼我、我的偏好、生日这些跨世界不变的</b>放在上面「关于我 · 长期记忆」和「我的生日 & 特殊日子」，全局每轮都带，不会串。<br>世界书只写进提示词，管的是「他懂什么设定」，管不了「发几条回几条、多久回」这类聊天时序（那在下面「聊天小开关」里调）。<br>绑定角色的那套世界观默认常驻、每轮都发给 API；关键词只用来决定「别的世界被提及时要不要补一段背景」，以及给想省字数的条目做按需触发。在下面「角色管理」里给每个角色选一套，聊天顶部显示小标签，切换角色 = 切换世界观。</div>
+          <div class="hint">★ 每套世界观表单里有「<b>这个世界里他怎么称呼我</b>」选填栏：可以写多个称呼和场合（如"朝会叫陛下；私下叫小满、满満"），<b>留空就一律用全局名字</b>，只对绑定它的角色生效，切世界自动失效；接了 API 才由模型按场合选用。<br>★ 想让「我在每个世界观里身份不同」：在各套世界观的「我在这个世界的身份」里写（随绑定的角色切换）；<b>怎么称呼我、我的偏好、生日这些跨世界不变的</b>放在上面「关于我 · 长期记忆」和「我的生日 & 特殊日子」，全局每轮都带，不会串。<br>世界书只写进提示词，管的是「他懂什么设定」，管不了「发几条回几条、多久回」这类聊天时序（那在下面「聊天小开关」里调）。<br>★ 绑定并勾「常驻」的那套才每轮发给 API；<b>没绑定就是干净的无世界观</b>，不会再偷偷落到奶油校园。关键词只用来决定「别的世界被提及时要不要补一段背景」，以及给想省字数的条目做按需触发；没绑定任何一套时，别套世界书一律不注入。在下面「角色管理」里给每个角色选一套，聊天顶部显示小标签，切换角色 = 切换世界观。「↺ 全改回无世界观」只清角色绑定，<b>不删任何世界书</b>。</div>
         </div>
         <div class="card" data-cat="api">
           <h3>关于我 · 长期记忆</h3>
@@ -2800,8 +2923,9 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
           <label class="save-check"><input type="checkbox" id="optTTS" onchange="saveOpts()"> ★ 接了 API 后，<b>把他的文字回复念出来</b>（LLM 照旧写文字，再由 TTS 合成语音气泡；分离架构，聊天人设/连发/缓存都不变）</label>
           <span class="label" style="margin-top:8px">发音方式</span>
           <div class="row"><select class="inp" id="setTtsEngine"><option value="api">API 合成（真实音质，按字符计费）</option><option value="browser">浏览器本机朗读（0 请求 0 Key，免费但偏机械）</option></select></div>
-          <span class="label" style="margin-top:8px">合成模型名 / 音色</span>
-          <div class="row"><input class="inp" id="setTtsModel" placeholder="tts-1"><input class="inp" id="setTtsVoice" placeholder="alloy"></div>
+          <span class="label" style="margin-top:8px">全局默认：合成模型名 / 音色（<b>下面每位男主可单独覆盖</b>）</span>
+          <div class="row"><input class="inp" id="setTtsModel" placeholder="tts-1"><input class="inp" id="setTtsVoice" placeholder="alloy" list="ttsVoicePresets"></div>
+          <datalist id="ttsVoicePresets"><option value="alloy"><option value="echo"><option value="fable"><option value="onyx"><option value="nova"><option value="shimmer"><option value="female"><option value="male"></datalist>
           <span class="label" style="margin-top:8px">连发几条时怎么念</span>
           <div class="row"><select class="inp" id="setTtsBurst"><option value="merge">合成一段（默认，1 次请求）</option><option value="each">逐条念（最多 4 次请求）</option></select></div>
           <span class="label" style="margin-top:8px">合成地址 / Key（<b>留空＝用聊天 API 的地址和 Key</b>）</span>
@@ -2810,7 +2934,51 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
           <div class="row"><input class="inp" id="setTtsPath" placeholder="/audio/speech"></div>
           <div class="row" style="margin-top:6px"><button class="btn mini" onclick="saveTtsCfg()">保存</button><button class="btn ghost mini" onclick="testTts()">🔊 试听一句</button></div>
           <div class="img-status" id="ttsStatus" style="margin:6px 0 4px"></div>
-          <div class="hint">· 推荐 <b>三模型分离</b>：ASR（听）→ 聊天主模型（想）→ TTS（说）。三个都只填各自模型名，地址/Key 留空就共用聊天那套；想用别家再单独填。<br>· 文字气泡照常先落，语音气泡跟在后面、点一下可播，小字是字幕；连发可合成一段或逐条念。<br>· 合成<b>失败/没接 API/关开关</b>就只有文字，不卡死、不假装成功；音频只存本机，导出存档<b>不带</b>合成音频，也不带独立 Key（不勾「带 API 配置导出」）。<br>· TTS 按字符/按次计费，不计 token；用量看板归到「🔊 他的声音」。浏览器跨域被拦时同样只留文字。<br>· <b>不止 OpenAI</b>：凡是提供 OpenAI 兼容 <code style="font-size:10px">/audio/speech</code> 的服务都能用（智谱 GLM-TTS 就是 <code style="font-size:10px">glm-tts</code> + <code style="font-size:10px">female</code>，同路径同格式；很多兼容中转也有）。ElevenLabs、Azure 等是自家格式，路径/请求体不同，需要单独适配。<br>· <b>没有 TTS 服务也能有声音</b>：发音方式选「浏览器本机朗读」，用系统自带音源念，0 请求、0 Key、不花钱，音色由手机系统决定；点语音气泡可重播。<br>· <b>智谱语音同样接不了的情况</b>：聊天主接口若被浏览器跨域（CORS）拦下，同一域名的 <code style="font-size:10px">/audio/speech</code> 也会一样被拦——这是域名级的浏览器限制，与用哪个语音模型无关；这时请改用「浏览器本机朗读」，或换一家放行浏览器直连的兼容服务 / 自己加一层转发。</div>
+          <div class="hint">· 推荐 <b>三模型分离</b>：ASR（听）→ 聊天主模型（想）→ TTS（说）。三个都只填各自模型名，地址/Key 留空就共用聊天那套；想用别家再单独填。<br>· 文字气泡照常先落，语音气泡跟在后面、点一下可播，小字是字幕；连发可合成一段或逐条念。<br>· 合成<b>失败/没接 API/关开关</b>就只有文字，不卡死、不假装成功；音频只存本机，导出存档<b>不带</b>合成音频，也不带独立 Key（不勾「带 API 配置导出」）。<br>· TTS 按字符/按次计费，不计 token；用量看板归到「🔊 他的声音」。浏览器跨域被拦时同样只留文字。<br>· <b>不止 OpenAI</b>：凡是提供 OpenAI 兼容 <code style="font-size:10px">/audio/speech</code> 的服务都能用（智谱 GLM-TTS 就是 <code style="font-size:10px">glm-tts</code> + <code style="font-size:10px">female</code>，同路径同格式；很多兼容中转也有）。ElevenLabs、Azure 等是自家格式，路径/请求体不同，需要单独适配。<br>· <b>没有 TTS 服务也能有声音</b>：发音方式选「浏览器本机朗读」，用系统自带音源念，0 请求、0 Key、不花钱，音色由手机系统决定；点语音气泡可重播。<b>多位男主想各有各的声音</b>去下面「🎚 每个男主的声音」单独配。<br>· <b>智谱语音同样接不了的情况</b>：聊天主接口若被浏览器跨域（CORS）拦下，同一域名的 <code style="font-size:10px">/audio/speech</code> 也会一样被拦——这是域名级的浏览器限制，与用哪个语音模型无关；这时请改用「浏览器本机朗读」，或换一家放行浏览器直连的兼容服务 / 自己加一层转发。</div>
+        </div>
+        <div class="card" data-cat="chat api">
+          <h3>🎚 每个男主的声音 · 不再都是一个嗓子</h3>
+          <div class="hint" style="margin-top:4px">切到谁，他说话就用谁的音色；没单独配的跟随上面全局默认。<b>音色名按你服务商文档填</b>：OpenAI 风格是 alloy / echo / fable / onyx / nova / shimmer，智谱 GLM-TTS 用 female 之类。</div>
+          <div class="row" style="margin-top:8px"><button class="btn ghost mini" onclick="autoTtsVoices()">✦ 一键给每位分一个不同音色</button>
+            <button class="btn ghost mini" onclick="renderTtsRoles()">刷新</button></div>
+          <div id="ttsRoleList" style="margin-top:8px"></div>
+          <div class="img-status" id="ttsRoleStatus" style="margin:6px 0 4px"></div>
+          <div class="hint">· <b>API 合成</b>：真正换嗓音。每行可单独填音色、合成模型、发音方式；切角色自动用对应的，<b>不进聊天提示词、不多发请求</b>，还是那条 LLM→TTS 链路。<br>· <b>浏览器本机朗读</b>：系统音源本质只有一个嗓子，这里按角色分了<b>语速/音高档</b>做可听区分（默认自动分配，也能手动选档），0 请求 0 Key；想听明显不同的嗓音得用 API 合成。<br>· 「试听一句」按这一行的人发 1 次请求（本机朗读为 0 次）；失败只留文字，不卡死。<br>· 单独配置随存读档走；旧存档没有这些字段就全部跟随全局，不影响已有声音。</div>
+        </div>
+        <div class="card" data-cat="chat api">
+          <h3>📞 通话 · 像真的在打电话</h3>
+          <span class="label">他说话怎么自动念出来</span>
+          <div class="row"><select class="inp" id="setCallVoice" onchange="saveCallOpts()">
+            <option value="native">浏览器本机朗读（默认 · 0 请求 0 Key）</option>
+            <option value="tts">跟随「他的声音」（按男主音色，按字符计费）</option>
+            <option value="off">不自动念，只落字幕</option></select></div>
+          <div class="row" style="margin-top:8px"><label class="save-check"><input type="checkbox" id="setCallFull" onchange="saveCallOpts()"> 视频通话默认把立绘铺满全屏（通话里可随时还原）</label></div>
+          <span class="label" style="margin-top:10px">接通后谁先开口（通话页也能临时改这次）</span>
+          <div class="row"><select class="inp" id="setCallFirst" onchange="saveCallOpts()">
+            <option value="role">他先开口（默认 · 3~4 句开场白）</option>
+            <option value="me">我先开口（不播开场白，还省那 1 次请求）</option></select></div>
+          <div class="img-status" id="callOptStatus" style="margin:6px 0 4px"></div>
+          <div style="border-top:1px dashed rgba(160,130,145,.3);margin-top:10px;padding-top:9px">
+            <label class="save-check"><input type="checkbox" id="setCallIn" onchange="saveCallOpts()"> <b>他主动打来</b>（默认语音，像他随手拨的；纯本机判定，0 请求）</label>
+            <div class="row" style="margin-top:7px;flex-wrap:wrap;gap:6px">
+              <select class="inp" id="setCallInRand" style="font-size:10px;width:auto;padding:5px 6px" onchange="saveCallOpts()">
+                <option value="0">不随机打</option><option value="1">随机 1 次/天</option><option value="2">随机 2 次/天</option></select>
+              <select class="inp" id="setCallInWho" style="font-size:10px;width:auto;padding:5px 6px" onchange="saveCallOpts()">
+                <option value="cur">当前这位打来</option><option value="random">随机一位男主</option></select>
+            </div>
+            <label class="save-check" style="margin-top:8px"><input type="checkbox" id="setCallInCtx" onchange="saveCallOpts()"> 聊到「打给我 / 听你声音」时顺势打来（0 请求）</label>
+            <div class="row" style="margin-top:6px;flex-wrap:wrap;gap:6px">
+              <select class="inp" id="setCallInCtxN" style="font-size:10px;width:auto;padding:5px 6px" onchange="saveCallOpts()">
+                <option value="1">语境 1 次/天</option><option value="2">语境 2 次/天</option><option value="3">语境 3 次/天</option></select>
+              <select class="inp" id="setCallInMode" style="font-size:10px;width:auto;padding:5px 6px" onchange="saveCallOpts()">
+                <option value="card">先递一张「他想打给你」</option><option value="ring">直接响铃来电</option></select>
+              <select class="inp" id="setCallInCtxVideo" style="font-size:10px;width:auto;padding:5px 6px" onchange="saveCallOpts()">
+                <option value="auto">说到视频才走视频</option><option value="voice">一律语音</option></select>
+            </div>
+            <label class="save-check" style="margin-top:8px"><input type="checkbox" id="setCallInManual" onchange="saveCallOpts()"> 显示「想听他打」手动按钮（随时让他拨来）</label>
+          </div>
+          <div class="hint" style="margin-top:8px">· <b>只找你在线的时候</b>：亮屏、页面可见、最近有操作、不在安静时段才响；解锁后 8~20 秒或进聊天/电话那一小会儿才判，后台和半夜一律不打、不攒着补打。<br>· 随机来电和主动消息共用「今天联系过没」，刚发过私聊就不再打；两次至少隔 3 小时。语境来电单独 2 次/天，不被这条挡掉。<br>· 没接 / 挂断只留一张锁屏「未接来电」，点一下回拨；<b>不追问、不补打、不阴阳怪气</b>，他不会因为你没接就冷下来。<br>· 接通后完全复用上面的「谁先开口」、自动念、按住说话、⌨️ 打字与按男主分音色；<b>只有接通才可能花请求</b>，不接一分不花。</div>
+          <div class="hint">· 落字幕就开口、你一开口他就停播，不会抢话；默认那档用手机系统音源，<b>不花你的 Key、不产生账单</b>。<br>· 切「跟随他的声音」后，<b>他每说一句各合成一次</b>（开场白 3~4 句就是 3~4 次），按字符计费；想省钱就留默认那档。<br>· 「🎙 说一句」是自动断句：说完停一下就自动接话，<b>按住说话照旧留着</b>；⌨️ 打字、静音、免提、挂断、通话字幕与存回忆全都没动。<br>· <b>谁先开口</b>：默认他先说；选「我先开口」接通后不播开场白，直接等你 🎤 / ⌨️，接了 API 时连写开场白的 1 次请求都省了。他不是冷你，是等你先说，你一开口照旧热、照旧接。<br>· 视频通话全屏时，字幕、时长、控件都叠在立绘上；点「🖼 还原小头像」回到原来的通话界面。</div>
         </div>
         <div class="card" data-cat="chat api">
           <h3>聊天记忆 · 接 API 后能记多少</h3>
@@ -2992,6 +3160,12 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
     <div id="callView">
       <div class="call-glow"></div>
       <div class="call-src" id="callSrc"></div>
+      <!-- ★ v47：接通后谁先开口，来电页/通话页都能临时改这次；设置里那档是默认值 -->
+      <div class="call-first" id="callFirstBar">
+        <span>谁先说</span>
+        <button class="cf-btn" data-first="role" onclick="setCallFirst('role')">他先</button>
+        <button class="cf-btn" data-first="me" onclick="setCallFirst('me')">我先</button>
+      </div>
       <div id="callIncoming" style="display:flex;flex-direction:column;align-items:center;width:100%">
         <div class="call-face" id="callFace"></div>
         <div class="call-name" id="callName"></div>
@@ -3014,6 +3188,7 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
         <div class="call-sub" id="callSub" style="display:none"></div>
         <div class="call-talkbar" id="callTalkBar">
           <button class="tb-btn" id="callTalkBtn">🎤 按住说话</button>
+          <button class="tb-btn" id="callAutoBtn" onclick="callAutoTalk()">🎙 说一句</button>
           <input id="callInput" placeholder="打字说一句…" style="display:none" onkeydown="if(event.key==='Enter')callSendText()">
           <button class="tb-btn" onclick="callToggleType()" id="callTypeBtn">⌨️</button>
           <button class="tb-btn" id="callSendBtn" style="display:none" onclick="callSendText()">发送</button>
@@ -3029,6 +3204,7 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
           <label class="btn ghost mini" for="callCamFile" style="border:none;background:rgba(255,255,255,.14);color:#fff;border-radius:12px;font-size:10px;padding:5px 9px;cursor:pointer">🖼 选张图</label>
           <input type="file" id="callCamFile" accept="image/*" class="hidden-file" onchange="callCamPick(this)" oncancel="onFileCancel()">
           <button onclick="callCamOff()">✕ 不显示</button>
+          <button id="callFullBtn" onclick="callToggleFull()">🖼 全屏立绘</button>
         </div>
         <div class="call-cam" id="callCamBox" style="display:none"><div id="callCamInner"></div><div class="call-cam-tag" id="callCamTag"></div></div>
       </div>
@@ -3046,6 +3222,20 @@ body.theme-elegant .free-card.fc-bare .app-icon{border:var(--icon-border)}
       </div>
     </div>
 
+    <div id="storyFormBox" onclick="if(event.target===this)closeStoryForm()">
+      <div class="story-form-card"><h3 id="storyFormTitle">新建剧本</h3>
+        <span class="label">剧本名</span><input class="inp" id="sfName" placeholder="比如：雨夜·他先开口">
+        <span class="label">世界观 / 设定（可留空）</span><textarea class="inp" id="sfWorld" rows="3" placeholder="写一段世界观，或点「从世界书生成」自动带过来"></textarea>
+        <span class="label">玩法规则（可留空）</span><textarea class="inp" id="sfRules" rows="2" placeholder="比如：好感每回合只能 +1；线索集齐 3 个才进下一章"></textarea>
+        <span class="label">视角 / 谁攻略谁（可留空）</span><input class="inp" id="sfView" placeholder="比如：他攻略我，我全程可自由决定">
+        <span class="label">开场（可留空）</span><input class="inp" id="sfOpen" placeholder="比如：凌晨两点的便利店，他又站在货架旁">
+        <span class="label">输出形态</span><select class="inp" id="sfMode"><option value="free">自由输入（文字冒险）</option><option value="choices">旁白＋选项（攻略/IF 分支）</option><option value="mixed" selected>混合（默认）</option></select>
+        <span class="label">变量（顿号分隔，可留空）</span><input class="inp" id="sfVars" placeholder="好感、体力、线索">
+        <div class="row" style="margin-top:10px"><button class="btn mini" onclick="saveStoryForm()">保存剧本</button>
+          <button class="btn ghost mini" onclick="closeStoryForm()">取消</button></div>
+        <div class="hint" style="margin-top:6px">留空也能开：只填世界观＋开场就是最朴素的接龙。变量和判定本机算，不花模型钱。</div>
+      </div>
+    </div>
     <div class="homebar">
       <button class="nav-btn" onclick="navBack()" title="返回上一层"><span class="nav-back">◁</span></button>
       <button class="nav-btn" onclick="goHome()" title="回到桌面"><span class="nav-home"></span></button>
