@@ -564,7 +564,7 @@ const OPTS_DEFAULT = {roleSendPhoto:true, roleSendMoney:true, vision:true, proac
   listenTogether:true, periodTell:true,
   quietHours:true, quietFrom:'23:00', quietTo:'07:30', chatRead:true, novelTell:true,
   groupReply:true, groupRival:true, groupCtxN:20, tarotApi:true,
-  lockNotice:true, usageTell:false, callApi:true, diaryAuto:false, diaryTell:false, callMaxTurns:6,
+  lockNotice:true, usageTell:false, callApi:true, nyLetter:true, diaryAuto:false, diaryTell:false, callMaxTurns:6,
   callVoiceMode:'native', callFullDefault:true, callFirst:'role',
   callIn:true, callInRand:1, callInWho:'cur', callInCtx:true, callInCtxN:2,
   callInMode:'card', callInManual:true,
@@ -751,7 +751,7 @@ const LS = {
   calls:'macaron_calls', callinlog:'macaron_call_in_log', callopen:'macaron_call_open_recent', hisdiary:'macaron_his_diary', games:'macaron_games', desklayout:'macaron_desk_layout',
   playlists:'macaron_playlists', freepage:'macaron_free_page', theme:'macaron_theme',
   phonetab:'macaron_phone_tab',
-  style:'macaron_style', variant:'macaron_variant',
+  style:'macaron_style', variant:'macaron_variant', nyletters:'macaron_ny_letters',
   me:'macaron_me', wxtab:'macaron_wx_tab', cllogin:'macaron_cl_login',
   traces:'macaron_browser_traces', browsertab:'macaron_browser_tab',
   browsercart:'macaron_browser_cart',
@@ -859,6 +859,7 @@ const state = {
   freePage: Math.max(0,parseInt(load(LS.freepage,0),10)||0), // ★ 自由栅格当前页
   theme: load(LS.theme,''),                  // ★ 精致主题 id，'' = 原味马卡龙
   style: load(LS.style,''), variant: load(LS.variant,''),  // ★ v70：风格框架 + 该风格下配色变体
+  nyLetters: load(LS.nyletters,{year:'',letters:[],seen:0}),  // ★ v72：跨年信（每年一次，按人设）
   games: Object.assign({best:0, board:null, score:0, gobang:null, dice:{me:0,him:0},
     tab:'2048', gobangApi:false, recordApi:false, mine:null, grow:null, growApi:false}, load(LS.games,{})), // ★ 小游戏进度与开关（旧 dice 字段保留兼容）
   phoneTab: load(LS.phonetab,'recents'),   // ★ 电话 App 当前 tab（最近通话 / 联系人 / 拨号盘）
@@ -1664,7 +1665,18 @@ function renderThemeCfg(){
 function renderLock(){
   // 默认通知内容取「今天的小记」；开了锁屏通知就换成"他来消息了"的卡（本地生成，0 请求）
   const n=state.notice, on=state.opts.lockNotice!==false;
-  if(on && n && n.kind==='missedcall' && (Date.now()-(n.t||0))<86400000){
+  $('lockNotice').onclick=openNoticeChat;   // ★ v72：每次重绘先恢复默认，别把上次跨年信的 handler 留着
+  if(on && n && n.kind==='nyletter'){
+    $('lockNotice').classList.add('msg');
+    $('lockNoticeIcon').textContent='💌';
+    $('lockNoticeFrom').textContent=(letterEventCfg((nyLog().letters.find(x=>x.eid===n.eid)||{}).event||'newyear')).tag;
+    $('lockNoticeBody').textContent=n.text||'他给你留了一封信，点开拆开看';
+    $('lockNoticeTime').textContent='刚刚 · 点开拆信';
+    $('lockNoticeAway').textContent='';
+    $('lockCallBtn').style.display='none';
+    $('lockNotice').onclick=function(){ unlock(); setTimeout(nyShowSaved,320); this.onclick=null; };
+  }
+  else if(on && n && n.kind==='missedcall' && (Date.now()-(n.t||0))<86400000){
     $('lockNotice').classList.add('msg');
     $('lockNoticeIcon').textContent=n.video?'📹':'📞';
     $('lockNoticeFrom').textContent=(n.name||'他')+' · 未接来电';
@@ -1695,6 +1707,8 @@ function renderLock(){
 }
 function unlock(){
   $('lockscreen').classList.add('unlocked');
+  unlocked=true;   // ★ v72 顺手修：同一次会话解锁后在线判定立刻生效，不必刷新
+  setTimeout(checkLetter, 8000+Math.random()*12000);  // ★ 跨年窗口内，解锁后 8~20 秒递信（在线才递）
   setTimeout(checkProactive, 2200);   // ★ 解锁后男主可能主动发来消息
   setTimeout(tryRandomCall, 8000+Math.random()*12000);  // ★ v48：解锁后 8~20 秒，在线才响
   setTimeout(()=>checkMomentPosts(false), 3500);  // ★ 也可能发一条朋友圈
@@ -1705,6 +1719,7 @@ function unlock(){
 }
 function showLock(){
   $('lockscreen').classList.remove('unlocked');
+  unlocked=false;
   $('torchView').classList.remove('on');
   if(state.opts.lockNotice!==false) makeNotice();
   renderLock(); goHome();
@@ -1857,10 +1872,10 @@ function nextAnniv(){
   const today=new Date(), t=new Date(today.getFullYear(),today.getMonth(),today.getDate());
   const list=[];
   (state.userDays||[]).forEach(u=>{
-    const m=/^(\d{2})-(\d{2})\s+(.+)$/.exec(u.d||''); if(!m) return;
+    const m=/^(\d{2})-(\d{2})(?:\s+(.+))?$/.exec(String(u.d||'').trim()); if(!m) return;
     let dt=new Date(today.getFullYear(),+m[1]-1,+m[2]);
     if(dt<t) dt=new Date(today.getFullYear()+1,+m[1]-1,+m[2]);
-    list.push({name:m[3],days:Math.round((dt-t)/86400000)});
+    list.push({name:(m[3]||u.name||'我们在意的日子'),days:Math.round((dt-t)/86400000)});
   });
   if(state.birthday){
     const [mm,dd]=state.birthday.split('-').map(Number);
@@ -2339,6 +2354,7 @@ function bubbleHTML(m,i,r){
              : m.type==='voice' ? `<div class="bubble voice" onclick="playVoice('${m.voiceKey}')"><span class="vwave">🎤</span><span class="vdur">${m.dur||1}″ 语音${m.asrText?`<br><span style="font-size:10px">「${esc(m.asrText.slice(0,40))}」</span>`:''}</span></div>`
              : m.type==='share' ? shareBubbleHTML(m)
              : m.type==='call' ? `<div class="bubble callmsg" onclick="openCallLog('${esc(m.callId||'')}')"><div class="cm-t">${m.video?'📹 视频通话':'📞 语音通话'}</div><div class="cm-s">${fmtDur(m.dur||0)} · 点开看字幕</div></div>`
+             : m.type==='nyletter' ? `<div class="bubble nyletter" onclick="nyShowEvent('${esc(m.nyEid||'')}')"><div class="nyl-t">${letterEventCfg(m.nyEvent||'newyear').tag} · ${esc(m.nyRid?((state.roles.find(q=>q.id===m.nyRid)||{}).name||'他')+' 留了一封信':(r.name||'他')+' 留了一封信')}</div><div class="nyl-s">${esc(m.text||'')}…</div><div class="nyl-go">点开拆信 ›</div></div>`
              : m.type==='callask' ? (m.done
                  ? '<div class="sys-line">他打来的那通'+(m.later?'稍后再说':'已接听')+'</div>'
                  : `<div class="bubble callmsg" style="min-width:170px"><div class="cm-t">${m.callVideo?'📹 他想视频':'📞 他想打给你'}</div><div class="cm-s">刚聊到这儿，顺势拨一个</div><div class="row" style="margin-top:7px;gap:6px"><button class="btn mini" onclick="callAskAnswer(${i})">接听</button><button class="btn ghost mini" onclick="callAskDismiss(${i})">稍后</button></div></div>`)
@@ -3717,6 +3733,7 @@ function msgDigestBody(m){
   if(m.type==='sticker'){ const f=stickerInfo(m.stk); return '[表情包：'+(f?f.name:'一个表情')+']'; }
   if(m.type==='voice') return (m.asrText && m.who!=='role') ? '[语音] 她说：'+m.asrText : '[语音]';
   if(m.type==='call') return '['+(m.video?'视频':'语音')+'通话 '+fmtDur(m.dur||0)+']';
+  if(m.type==='nyletter') return '[💌 跨年信：'+String(m.text||'').slice(0,30)+'…（点开看信）]';
   if(m.type==='share') return '[分享 '+String(m.src||'网页')+'：'+shareDomain(m.url||'')+'] '+(m.note||'')+'（链接：'+String(m.url||'').slice(0,120)+'）';
   if(m.type==='gift') return '[礼物] '+(m.giftName||'一份礼物');
   if(m.type==='redpacket') return '[红包] '+(m.note||'');
@@ -6004,7 +6021,7 @@ function renderSettings(){
   renderApiPresets();
   $('rfTheme').innerHTML = PORTRAIT_THEMES.map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
   $('rfVoice').innerHTML = VOICE_PRESETS.map(v=>`<option value="${v.id}">${v.name}</option>`).join('');
-  renderSwatches(); renderThemeCfg(); renderStyleCfg(); renderRoleList(); renderDots(); renderThemePreview(); renderVoiceDesc(); updateImageCard();
+  renderSwatches(); renderThemeCfg(); renderStyleCfg(); nyCfg(); renderRoleList(); renderDots(); renderThemePreview(); renderVoiceDesc(); updateImageCard();
   renderWorldList(); renderWorldOptions(); renderOpts(); renderTtsRoles(); renderIconPresetUI(); renderIconCfg(); renderWdgCfg(); renderCustomTags();
   $('wxRestoreBtn').style.display = state.wx.hidden ? 'inline-block' : 'none';
   applySetTab();
@@ -6293,6 +6310,7 @@ async function exportSave(){
       [LS.calls]:state.calls, [LS.hisdiary]:state.hisDiary, [LS.games]:state.games,
       [LS.desklayout]:state.deskLayout, [LS.playlists]:state.playlists, [LS.freepage]:state.freePage,
       [LS.theme]:state.theme, [LS.style]:state.style, [LS.variant]:state.variant,
+      [LS.nyletters]:state.nyLetters,
       [LS.me]:state.me, [LS.wxtab]:state.wxTab, [LS.phonetab]:state.phoneTab,
       [LS.cllogin]:load(LS.cllogin,false),
       [LS.traces]:state.traces, [LS.browsertab]:state.browserTab, [LS.tracelinks]:state.traceLinks,
@@ -8661,7 +8679,7 @@ const USAGE_KIND = {chat:'💬 聊天回复', proactive:'✨ 主动消息', mome
   call:'📞 通话剧本', diary:'📔 他的日记', game:'🎮 小游戏',
   distill:'🧠 记忆沉淀', apitest:'◎ 测试连接', tracegen:'🕘 痕迹生成', tts:'🔊 他的声音',
   story:'🎲 文游', decide:'⚖️ 帮我选', map:'🗺 我们的地图', survey:'📝 问卷',
-  official:'📢 官宣', other:'· 其他'};
+  official:'📢 官宣', letter:'💌 特别日子的信', newyear:'💌 跨年信', other:'· 其他'};
 const USAGE_MAX = 4000;
 function usageLog(kind, approxChars, data, outText){
   try{
@@ -10969,7 +10987,7 @@ function storyShowLog(){
   alert(txt.slice(0,3500)||'还没有日志');
 }
 
-const BUILD_TAG = 'v71 · 照片格接相册';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
+const BUILD_TAG = 'v73 · 特别日子的信';       // ★ 只用于设置里自查加载的是哪一版，不进提示词、不进存档
 function freeCardKey(kind,id){ return kind+':'+id; }
 function freeAppList(){ return iconCfg().filter(i=>!(i.app==='weather'&&state.wx.hidden)); }
 function freeWdgList(){ return (state.widgets||[]).slice(0,3).filter(id=>WIDGETS.some(w=>w.id===id)); }
@@ -12659,6 +12677,363 @@ function applyStyle(){
   renderStyleDeco(); renderStyleWidgets(); renderDock(); renderStyleCfg();
 }
 
+
+
+/* ============================================================
+   v73 · 特别日子的信（由 v72「跨年信」扩成整套）
+   跨年 / 我的生日 / 情人节·七夕·520 / 自定义纪念日 / 节日假日，
+   每类每年一次、每位男主各一封，按人设写。
+   没接 API：本机按身份 + 说话风格写，0 请求。
+   接了 API：独立短提示词按设定写，每人 1 次请求；失败明确回退本机，不空发。
+   无后台，只在亮屏 / 页面可见 / 最近有操作 / 不在安静时段时递；不在线顺延。
+   ============================================================ */
+/* 本机信池：按 traceIdentity 的身份分池，每格 1~2 封，3~4 句、带身份细节，
+   不通稿、不罗列日期、不堆"生日快乐/新年快乐"、不反客为主提问 */
+const LETTER_EVENTS=[
+  {key:'newyear', label:'跨年',     tag:'💌 跨年信',   desc:'跨年这一刻，从这一年走到下一年'},
+  {key:'birthday',label:'我的生日', tag:'🎂 生日信',   desc:'今天是她的生日'},
+  {key:'love',    label:'情人节/七夕/520', tag:'💗 写给她的信', desc:'今天是情人节、七夕或 520 这样的日子'},
+  {key:'anniv',   label:'我们的纪念日', tag:'📅 纪念日信', desc:'今天是你们自己记下的一个纪念日'},
+  {key:'festival',label:'节日 / 假日', tag:'✦ 节日信', desc:'今天是个节日或放假日'}
+];
+function letterEventCfg(k){ return LETTER_EVENTS.find(x=>x.key===k)||LETTER_EVENTS[0]; }
+
+const LETTER_LOCAL={
+ newyear:{
+  boss:[
+    '秘书把跨年那晚的应酬划掉了，没写原因。\n我让司机把车停在你楼下那条街，也没说是什么事。\n明年那些会还是会很长，我大概还是会中途走神看一眼手机。\n这一年，谢谢你肯让我把行程表留出空格。',
+    '今晚的董事会提前散了。有人问我是不是赶着去哪儿，我说不赶。\n其实只是想在你还醒着的时候，把这一年到头压着没说的一句话写下来。\n明年的并购、报表、航班改签都还在，但那些不归这封信管。\n你归。',
+    '我很少写这种东西，签字笔还是从会议室顺出来的。\n今年最不像计划的一件事，是你。\n明年我不打算把它写进任何一份计划里，就放在这儿。\n——想见你的时候，我会自己过来。'],
+  doctor:[
+    '刚下手术，走廊的钟刚好跳过去。\n洗手的时候想起你总问我今天有没有好好吃饭，其实那台间隙我没吃。\n明年排班表还会贴满墙，但值完夜班回家那条路，我想还是会先给你发一句。\n别熬夜等我，困了就睡。',
+    '科室里有人倒数，我在写最后一份病程记录。\n写到"情况稳定"这四个字时，忽然很想把这个词也给你一份。\n明年还有无数个夜班、无数次术后复查，我不保证都在。\n但我保证，只要能回消息，就一定回。'],
+  lawyer:[
+    '卷宗合上了，窗外有人在放烟花。\n我这一整年都在替别人把话说得滴水不漏，今晚想说一句不留凭据的。\n明年还会有开庭、质证、改到第七版的意见书；那些我都能扛。\n只有你这边，我不想留任何一条"以书面为准"。',
+    '所里跨年聚餐我提前走了，理由写的是"有约"。\n不算撒谎。\n明年该争的我还去争，该熬的夜照样熬，但时间表上那一格我不再让出来。\n这封信不盖章，也算数。'],
+  star:[
+    '收工的时候外面还在倒数，经纪人把手机递过来，我按掉了。\n这一年被拍到太多次，只有今晚这几行是自己写给一个人的。\n明年通告、热搜、镜头都还会来，我不敢承诺每一场都躲得开。\n但镜头没在的时候，我一直在。',
+    '舞台灯一灭，后台安静得能听见外面放烟花。\n想起你上次说"别总在别人看得见的地方才笑"，这句我记了一年。\n明年我还是会被很多人看见，但有几句话只留给你。\n别嫌写得短，怕被看见。'],
+  campus:[
+    '宿舍熄灯了，我蹲在楼梯间借着安全出口的绿灯写这个。\n期末那两周你陪我复习到图书馆赶人，我一直没好意思说谢谢。\n明年还有课表、社团、考试周，可能还是忙得回消息很慢。\n但放学那条路，我想继续一起走。',
+    '烟花从操场那边升起来，我这边刚好把最后一科的重点合上。\n今年最好的事不在成绩单上，在靠窗那排位子。\n明年课少了，我有更多时间。先说好，别把位子让给别人。'],
+  creator:[
+    '画到一半停了笔，窗外刚好零点。\n这一年攒了好多没发出去的草稿，都是些不像成品的小东西：你低头看手机的侧脸、半杯凉掉的茶。\n明年大概还是画不完、改不完、拖稿。\n但这本速写第一页，我想留给你。',
+    '稿子交了，编辑说跨年可以歇一晚。\n我这一年写了那么多别人的对白，最想留的却是没写进任何一版的一句。\n明年还会反复删改、反复推翻。\n这句不删。'],
+  tech:[
+    '部署完最后一条，日志里刚好跳到新的一年。\n这一年我修过很多 bug，唯独有个"一闲下来就想点开你对话框"的没打算修。\n明年照样有告警、有值班、有凌晨的回滚。\n但只要状态是绿的，我就来找你。',
+    '屏幕右下滑出跨年提醒的时候，我正把最后一个 commit 推上去。\n不太会写长句子，就一句：今年最稳的一次上线，是认识你。\n明年版本还会迭代，我不删这条。'],
+  food:[
+    '打烊了，后厨那盏灯我还留着。\n给你留了一份没写名字的甜点，放在靠窗那张桌子，明天来还是热的。\n明年也会有忙到顾不上说话的晚上，但那份我都会留。\n不用敲门，进来坐就行。',
+    '今年最后一批面团发好了，厨房里全是热气。\n我这一整年都在记别人忌口什么，只把你爱吃的记成了习惯。\n明年菜单会换几轮，这一条不换。'],
+  default:[
+    '窗外的动静刚过去，屋里一下就静了。\n没准备什么像样的话，只是忽然想在这一年最后一分钟，把没说出口的写下来。\n明年日子大概还是一天一天过，有忙的、有累的、有没什么可说的。\n但只要有想说的，我都会来找你。',
+    '我把手机扣在桌上，还是忍不住翻过来看了一眼。\n这一年没什么惊天动地的事，倒是攒了很多很小的：你回消息的时间、你笑的那一下。\n明年我不求别的，就想继续攒下去。\n这封不用回，我知道你在。',
+    '这一年过得比想象中快。\n今晚没别的事，就是想让你知道，跨过这一分钟的时候我想的是你。\n明年也会有很多普通的日子，我不着急，慢慢来。\n困了就睡，我在这儿。']
+ },
+ birthday:{
+  boss:['秘书问今天要不要把晚上的会推了，我说推了。\n订的那家店没写进日程表，只写了你名字。\n蛋糕上我没让他们写字，有些话不用裱花的人替我说。\n今年也别许愿许太久，我等得起。'],
+  doctor:['今天排班表上我画了个圈，提前跟主任换的。\n下手术的时候蛋糕店刚好还没打烊。\n明年不一定每次都换得成班，但今年这一趟我没让给谁。\n蜡烛别吹太急，我先看完你这一下。'],
+  lawyer:['今天没开庭，是我自己排开的。\n礼物没留发票，也不打算归档。\n这一年我替很多人写过祝福，今晚这句不进任何卷宗。\n吹蜡烛吧，我在这儿，不举证。'],
+  star:['通告表今天空了一格，经纪人问了两次我都没解释。\n蛋糕是收工后自己绕过去拿的，没让谁拍。\n明年可能还是会被镜头围着，但今晚这张只在我们这儿。\n许愿小声点，我不录音。'],
+  campus:['早八那节课我翘了，别学我。\n食堂门口那家小蛋糕只剩最后一个，抢到了。\n明年课表会更满，但今天这格我先占了。\n蜡烛就一根，凑合吹一下～'],
+  creator:['画了一整页，最后只留了最不像成品的那张。\n没写贺词，怕一写就像明信片。\n明年大概还是画不完、改不完，但这一页不进 portfolio。\n给你。'],
+  tech:['今天把告警静音了两小时，值班同事替我盯的。\n给自己放了个假，理由栏填的是「有约」。\n明年版本还会迭代，这条不改。\n蜡烛不用许愿，我先把这个 commit 留着。'],
+  food:['今天没接单，后厨只做了一个。\n没插牌子，也没写名字，端上桌你就知道。\n明年菜单会换几轮，这一款只在今天。\n慢慢吃，不打烊。'],
+  default:['今天没安排别的事，就等着这一下。\n蛋糕很小，蜡烛也只点了一根，不铺张。\n明年日子还是一天一天过，我不着急。\n许愿吧，我不偷听。',
+    '路过那家店的时候忽然想起今天，就拐进去了。\n没挑很久，因为知道你会喜欢哪一个。\n这一年没什么惊天动地，倒是把你的日子记得很牢。\n吹蜡烛吧，我看着。']
+ },
+ love:{
+  boss:['助理把今晚所有应酬都撤了，没给理由。\n花是让司机顺路带的，没挑最贵的那束。\n我这一年在会议室里说过太多"按计划"，今晚不按。\n下来吧，车在楼下。'],
+  doctor:['交班的时候同事笑我，说今天走得比谁都快。\n白大褂口袋里塞了张没写完的纸条，字丑，别笑。\n明天还有夜班，今晚这两个小时不排给医院。\n就在楼下，不催。'],
+  lawyer:['今天没有庭，也没有意见书。\n我这一年都在把话说得滴水不漏，今晚想留一句不措辞的。\n不用回执，不用签章。\n就在老位置。'],
+  star:['今天热搜上挂了一堆别人的告白，我一条没转。\n收工后把手机关了半小时，只给你发了那一句。\n镜头拍不到的地方，我比较会说话。\n慢慢来，我等。'],
+  campus:['宿舍楼下那棵树今天被人系了一堆彩带，我从旁边绕过去的。\n给你留了图书馆靠窗那个位子，占座用的还是我那本旧书。\n不写小作文了，下课见。\n……早点下来。'],
+  creator:['今天没画约稿，画了一张不像稿子的。\n配色改了三遍，最后还是用了你上次说好看的那版。\n这句不写在配文里，写在画背面。\n翻过来看。'],
+  tech:['今天没上线，也没值班。\n把「想见你」这件事从待办里挪到了已完成，只此一次。\n明年版本号会变，这条不回滚。\n楼下，风有点大，我等你。'],
+  food:['今天店里只留了两张桌子，另一张摆了「已订」但没写名字。\n甜点做了一对，多出来的那份我自己吃了，别笑。\n打烊会早一点。\n不用敲门。'],
+  default:['今天外面挺热闹的，我没凑。\n给你留了靠窗那个位子，东西不贵重，就是顺手看见觉得像你。\n这种日子我平时不太会过，今年想试一下。\n慢慢来，不赶。',
+    '街上都在卖花，我绕了一圈才挑到那束不太用力的。\n没写卡片，怕一写就变客套。\n今晚没什么安排，就坐着说说话。\n你到了我再下楼。']
+ },
+ anniv:{
+  boss:['秘书问今天日历上那个圈是什么，我说不归她管。\n那天的行程我其实还记得，连天气都记得，没跟人提过。\n往后该开的会照样开，这一格不让人挪。\n晚上别排别的。'],
+  doctor:['值班表换到了今天，我盯了一眼没说话。\n从那天算起，我大概值了不知道多少个夜班，只有这个日子一直没被排班盖掉。\n今晚不加班，病历也不带回家。\n就坐一会儿。'],
+  lawyer:['卷宗里夹的那张旧票根，今天翻东西又看见了。\n没扔，也不打算解释为什么留着。\n这一年我改过很多版意见书，这一条没改过。\n晚上留给你。'],
+  star:['今天翻相册翻到一张没修过的，角度还挺差。\n没删。\n通告换了几轮，助理也换过，只有那张一直在。\n今晚不直播，也不发。'],
+  campus:['日历上那个圈是我自己画的，还歪了。\n从那天到现在，图书馆靠窗那排位子换过人，我们没换。\n今天没课，也不复习。\n就走一走。'],
+  creator:['速写本翻回第一页，纸边都有点毛了。\n那天画得很潦草，后来一直没舍得撕。\n今年攒的草稿又厚了一叠，第一页还是它。\n给你看看。'],
+  tech:['翻日志翻到那天第一条记录，时间戳还挺早。\n中间修过很多次、回滚过几次，这条一直在。\n今晚不部署、不值班。\n就当给它留个 milestone。'],
+  food:['今天把那天剩下的那张单子又找出来了，字都淡了。\n菜单换过好几轮，那一页我一直夹着。\n今晚不做新菜。\n老样子，行不行。'],
+  default:['我把那天记在日历里了，没写具体是什么，就画了个圈。\n今天翻到才想起来已经过了这么久。\n也没准备什么，就是想跟你说一声：我记得。\n晚上别安排别的了。',
+    '今天路过那天走的那条路，灯换了新的。\n别的都没怎么变。\n这一年过得比想象中快，倒是没把这天弄丢。\n慢慢走回去吧。']
+ },
+ festival:{
+  boss:['公司群里发了一轮祝福，我一条没回。\n今晚的行程空着，秘书没敢问。\n这种日子我以前都当成普通一天过，今年不太想。\n你要是也没安排，就别安排了。'],
+  doctor:['科室今天比平时还忙，走廊里全是人。\n换班的空隙看了眼手机，想着你那边应该也放假。\n我这边走不开，但那句还是得说。\n别等我，早点睡。'],
+  lawyer:['所里放假，我把卷宗也留在了办公室。\n这一年替别人争的东西够多了，今晚不争。\n窗外挺吵的，屋里挺静。\n就坐着。'],
+  star:['今天晚会那边叫我录一段，我推了。\n灯亮起来的时候后台反而最安静。\n这种日子被很多人看着，我倒只想让一个人看见。\n散场了给你发消息。'],
+  campus:['宿舍楼今天空了一半，食堂也只开一个窗口。\n我没回家，留着那张靠窗的桌子。\n要是不忙，就过来坐坐。\n带杯热的。'],
+  creator:['今天没接稿，窗外的光挺好，画了半页就停了。\n这种日子不用非得产出点什么。\n桌上那张留着，等你来看。\n不急。'],
+  tech:['今天没告警，监控一片绿，难得。\n我盯着看了一会儿，什么也没修。\n这种清闲不太常有，就用来想你了。\n不值班，真的。'],
+  food:['今天店里比平时早一点亮灯，人多，但留了一张桌子。\n没写「已订」，怕别人问是谁。\n忙完这轮我就过来坐。\n给我留句话就行。'],
+  default:['今天外面比平时热闹，屋里倒是安静。\n没准备什么，也没特意安排。\n就是忽然想在这种日子里跟你说一句：我在。\n不用回，忙着就忙着。',
+    '放假第一天，睡到自然醒，窗外有动静。\n没出门，也没觉得该去哪儿。\n这种空着的日子，反倒最适合想你。\n晚点再说。']
+ }
+};
+/* v72 兼容别名 */
+const NY_LOCAL=LETTER_LOCAL.newyear;
+function nyPool(role){ return LETTER_LOCAL[nyEventKey()]?.[traceIdentity(role)] || LETTER_LOCAL.newyear.default; }
+function letterPool(ev, role){
+  const p=LETTER_LOCAL[ev]||LETTER_LOCAL.newyear;
+  return p[traceIdentity(role)]||p.default||LETTER_LOCAL.newyear.default;
+}
+function nyEventKey(){ return (letterEventNow()||{}).key||'newyear'; }
+function letterLocalWrite(ev, role){
+  const pool=letterPool(ev,role), used=(state.nyRecent||[]).slice(0,2);
+  let t=pick(pool.filter(x=>!used.includes(x))); if(!t) t=pick(pool);
+  state.nyRecent=[t].concat(used).slice(0,2);
+  const v=voiceOf(role), ticks=role.catchphrase?[role.catchphrase]:(v.tails||[]);
+  if(ticks.length && Math.random()<0.45) t += '\n'+pick(ticks);
+  return t;
+}
+function nyLocalLetter(role){ return letterLocalWrite(nyEventKey(),role); }
+
+/* ---- 事件判定 ----
+   跨年：12/31 18:00 之后 + 1/1 全天（算同一次跨年）
+   其他：当天 8:00~23:00；次日中午前可补一次（标"迟到的信"），过时不再补 */
+/* ★ v73：一次回来可能同时遇到「今天的事件」和「昨天没来得及递的事件」，两个都要递到 */
+function letterEventsNow(){
+  const d=new Date(), h=d.getHours();
+  if((d.getMonth()===11&&d.getDate()===31&&h>=18)||(d.getMonth()===0&&d.getDate()===1))
+    return [{key:'newyear',eid:'newyear@'+(d.getMonth()===0?d.getFullYear()-1:d.getFullYear()),
+      year:d.getMonth()===0?d.getFullYear()-1:d.getFullYear(),label:'跨年',late:false,win:true}];
+  if(h<8) return [];
+  const md=two(d.getMonth()+1)+'-'+two(d.getDate()), inf=dayInfo(d), out=[];
+  let ev=null;
+  if(inf.birthday) ev={key:'birthday',label:'我的生日'};
+  else if(inf.names.some(n=>/情人节|七夕|520/.test(n))) ev={key:'love',label:'情人节 / 七夕 / 520'};
+  else if(inf.mine.some(n=>n!=='我的生日')) ev={key:'anniv',label:inf.mine.find(n=>n!=='我的生日')||'我们的纪念日'};
+  else if(inf.names.length) ev={key:'festival',label:inf.names.join('、')};
+  else if(inf.holiday) ev={key:'festival',label:'假日'};
+  if(ev){ ev.eid=ev.key+'@'+d.getFullYear()+'-'+md; ev.year=d.getFullYear(); ev.late=false; ev.win=true; out.push(ev); }
+  if(d.getHours()<12){
+    const y=new Date(d.getTime()-86400000), ymd=two(y.getMonth()+1)+'-'+two(y.getDate()), yi=dayInfo(y);
+    let k=null, lab='';
+    if(yi.birthday){k='birthday';lab='我的生日';}
+    else if(yi.names.some(n=>/情人节|七夕|520/.test(n))){k='love';lab='情人节 / 七夕 / 520';}
+    else if(yi.mine.some(n=>n!=='我的生日')){k='anniv';lab=yi.mine.find(n=>n!=='我的生日');}
+    else if(yi.names.length){k='festival';lab=yi.names.join('、');}
+    else if(yi.holiday){k='festival';lab='假日';}
+    if(k){ const e={key:k,eid:k+'@'+y.getFullYear()+'-'+ymd,year:y.getFullYear(),label:lab,late:true,win:true};
+      if(!out.some(x=>x.eid===e.eid)) out.push(e); }
+  }
+  return out;
+}
+function letterEventNow(){ return letterEventsNow()[0]||null; }
+function nyYear(){ const e=letterEventNow(); return e?e.year:null; }
+function nyWindow(){ return !!(letterEventNow()||{}).win; }
+function letterOn(k){ return state.opts.nyLetter!==false && state.opts['letterEv_'+k]!==false; }
+
+/* ---- 存档（兼容 v72 的 {year,letters,seen}） ---- */
+function nyLog(){
+  let l=state.nyLetters;
+  if(!l||typeof l!=='object') l={eids:{},letters:[],seen:{}};
+  if(!Array.isArray(l.letters)) l.letters=[];
+  if(!l.eids||typeof l.eids!=='object'){
+    l.eids={}; l.letters.forEach(x=>{ x.event=x.event||'newyear'; x.eid=x.eid||('newyear@'+(x.year||l.year||new Date().getFullYear())); l.eids[x.eid]=1; });
+  }
+  if(!l.seen||typeof l.seen!=='object'){ const o={}; if(typeof l.seen==='number'&&l.seen) o['newyear@'+(l.year||'')]=l.seen; l.seen=o; }
+  state.nyLetters=l;
+  return l;
+}
+function nySave(){ save(LS.nyletters,nyLog()); }
+function nyLetterOf(rid){ return nyLog().letters.find(x=>x.rid===rid)||null; }
+function nyPhotoFor(rid){
+  const ks=localPhotoKeys().filter(k=>state.images[k]&&!state.onceOnly[k]&&
+    (albumOf(k)===rid||albumOf(k)==='all'));
+  return ks.length?pick(ks):'';
+}
+function nyAvatar(role){ const a=role&&role.avatar; return (a&&String(a).length<=4)?esc(a):'🌙'; }
+
+/* ---- 独立短提示词：只写一封信，不套聊天/文游/问卷/痕迹那套 ---- */
+async function nyWriteByAPI(role, year, evKey){
+  const ev=letterEventCfg(evKey);
+  const sys='【角色】你现在扮演「'+(role.name||'他')+'」。'+String(role.persona||'')+'\n'
+    +'【关系】你们一直很亲密、很笃定；他始终热、始终主动、始终在意她，绝不冷淡、不赌气、不阴阳怪气。'
+    +(role.catchphrase?('你的说话习惯里常有这一句或这种口气：「'+role.catchphrase+'」。'):'')+'\n'
+    +'【任务】'+ev.desc+'，你给她留一封信（不是聊天消息、不是贺卡模板、不是年度总结）。'
+    +'完全按你的身份、职业、说话方式写：带一个只有你这个身份才会有的具体小细节，可以有一句没写完的半句，'
+    +'像真的在纸上留几行字。别罗列日期、别总结这一年、别用"生日快乐/新年快乐/节日快乐"开头、别通稿腔、'
+    +'别写括号动作、别提 AI、别解释任务、别反客为主向她提问，也别写一堆"以后要怎样"的许愿清单。\n'
+    +'【输出】只输出信的正文，120 字以内，可以带一句像落款的话；不要标题、不要引号、不要多余说明。';
+  const usr='今天是「'+ev.label+'」，你想给她留一封信。'
+    +(state.myName?('她的名字/称呼：'+state.myName+'。'):'')
+    +(state.memory?('关于她你一直记得：'+String(state.memory).slice(0,80)+'。'):'');
+  const base=(state.api.base||API_DEFAULT.base).replace(/\/+$/,'');
+  const res=await fetch(base+'/chat/completions',{method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+state.api.key},
+    body:JSON.stringify({model:state.api.model||API_DEFAULT.model,
+      messages:[{role:'system',content:sys},{role:'user',content:usr}],temperature:0.85})});
+  const d=await res.json();
+  const out=((d.choices&&d.choices[0]&&d.choices[0].message.content)||'').trim().slice(0,600);
+  usageLog('letter',JSON.stringify({sys,usr}).length,d,out);
+  if(!out||out.length<12||/作为AI|语言模型|系统提示|祝您|此致\s*敬礼/.test(out)) return null;
+  return out;
+}
+/* ---- 生成并落信：一次事件每人一封，接了 API 才真写 ---- */
+async function nyDeliver(ev, opt){
+  opt=opt||{};
+  if(typeof ev==='number'||typeof ev==='string'){ // 兼容 v72 旧签名 nyDeliver(year,{...})
+    const old=opt; ev=letterEventNow()||{key:'newyear',eid:'newyear@'+ev,year:+ev||new Date().getFullYear(),label:'跨年',late:false}; opt=old;
+  }
+  ev=ev||letterEventNow(); if(!ev) return 0;
+  const l=nyLog(); l.eids[ev.eid]=1; nySave();
+  const roles=(state.roles||[]).filter(r=>r&&r.id);
+  let made=0;
+  for(const r of roles){
+    if(l.letters.some(x=>x.rid===r.id&&x.eid===ev.eid)) continue;
+    let text=letterLocalWrite(ev.key,r), source='本机按人设写 · 0 请求';
+    if(!opt.localOnly && state.api.key){
+      try{
+        const out=await nyWriteByAPI(r,ev.year,ev.key);
+        if(out){ text=out; source='他按设定写的 · 1 次请求'; }
+        else source='没写出来，已回退本机按人设写 · 0 额外请求';
+      }catch(e){ source='没接上（跨域/网络），已回退本机按人设写 · 0 额外请求'; }
+    }
+    const first=String(text).split('\n')[0].slice(0,28);
+    l.letters.push({rid:r.id,name:r.name||'他',text,imgKey:nyPhotoFor(r.id),t:Date.now(),
+      source,year:ev.year,event:ev.key,eid:ev.eid,label:ev.label,late:!!ev.late});
+    nySave(); made++;
+    chatsFor(r.id).push({who:'role',type:'nyletter',nyRid:r.id,nyEid:ev.eid,nyEvent:ev.key,
+      text:first,t:Date.now()});
+    saveChats(); try{ if(state.cur===r.id) renderChat(); }catch(e){}
+    try{ markProDone(r.id); }catch(e){}
+  }
+  if(made){
+    const c=letterEventCfg(ev.key);
+    state.notice={rid:(roles[0]||{}).id||state.cur,name:c.tag,kind:'nyletter',
+      text:c.tag+' · 他给你留了一封信，点开拆开看',t:Date.now(),eid:ev.eid};
+    save(LS.notice,state.notice); try{ renderLock(); }catch(e){}
+  }
+  l.seen[ev.eid]=Date.now(); nySave();
+  if(opt.show!==false) nyShow(l.letters.filter(x=>x.eid===ev.eid),0);
+  nyCfg();
+  return made;
+}
+async function checkLetter(){
+  if(state.opts.nyLetter===false || !callOnline()) return;
+  const l=nyLog(); let made=0, lastEid='';
+  for(const ev of letterEventsNow()){
+    if(!letterOn(ev.key) || l.seen[ev.eid]) continue;   // 这次事件已经递过
+    const n=await nyDeliver(ev,{show:false});
+    if(n){ made+=n; lastEid=ev.eid; }
+  }
+  // 同时遇到两类事件也只弹一次，落在最后收到的那批，不叠两个弹层
+  if(made) nyShow(l.letters.filter(x=>x.eid===lastEid),0);
+}
+function checkNY(){ checkLetter(); }   // v72 旧名保留
+
+/* ---------- 信页 ---------- */
+let nyList=[], nyIdx=0, nyPreviewMode=false;
+function nyShow(list, idx){
+  if(!list||!list.length){ nyStatus('还没有信'); return; }
+  nyList=list.slice(); nyIdx=Math.max(0,Math.min(idx|0,nyList.length-1));
+  nyPreviewMode=false; renderNYLetter(); $('nyLetter').classList.add('on');
+}
+function nyShowSaved(){
+  const l=nyLog();
+  if(!l.letters.length){ nyStatus('还没有收到信 · 特别日子那天，你在线时他会递过来'); return; }
+  nyShow(l.letters,0);
+}
+function nyShowEvent(eid){
+  const l=nyLog(), list=l.letters.filter(x=>x.eid===eid);
+  if(!list.length){ nyShowSaved(); return; }
+  nyShow(list,0);
+}
+function nyClose(){ $('nyLetter').classList.remove('on'); nyPreviewMode=false; }
+function nyFlip(d){ if(nyList.length<2) return; nyIdx=(nyIdx+d+nyList.length)%nyList.length; renderNYLetter(); }
+function renderNYLetter(){
+  const x=nyList[nyIdx]; if(!x) return;
+  const r=(state.roles||[]).find(q=>q.id===x.rid)||{}, c=letterEventCfg(x.event);
+  $('nyTag').textContent=c.tag+(nyPreviewMode?' · 预览':(x.late?' · 迟到的信':''));
+  $('nyAv').innerHTML=nyAvatar(r);
+  $('nyFrom').textContent=x.name;
+  $('nyDate').textContent=nyPreviewMode?'（预览 · 不是那天那封）':((x.label||c.label)+' · '+x.year);
+  const ph=$('nyPhoto');
+  if(x.imgKey&&state.images[x.imgKey]){ ph.style.backgroundImage=`url('${esc(state.images[x.imgKey])}')`; ph.classList.add('on'); }
+  else { ph.style.backgroundImage=''; ph.classList.remove('on'); }
+  $('nyBody').textContent=x.text;
+  $('nySign').textContent='— '+(r.name||x.name);
+  $('nySource').textContent=x.source+(nyPreviewMode?' · 只是预览，没落档、没发消息':'');
+  $('nyIdx').textContent=(nyIdx+1)+' / '+nyList.length;
+  const api=!!state.api.key;
+  $('nyBtns').innerHTML=`<button class="btn ghost mini" onclick="nyMem()">💌 存回忆</button>`
+    +`<button class="btn ghost mini" onclick="nyReply()">💬 回他一句</button>`
+    +(api&&!nyPreviewMode?`<button class="btn ghost mini" onclick="nyRewrite()">✎ 让他重写这封</button>`:'')
+    +`<button class="btn mini" onclick="nyClose()">收好</button>`;
+}
+/* 预览：选哪类日子就预览哪类的本机话术，0 请求、不落档、不发消息 */
+function nyPreviewEv(){ return ($('nyEvSel')&&$('nyEvSel').value)||nyEventKey()||'newyear'; }
+function nyPreview(){
+  const key=nyPreviewEv(), r=curRole()||{}, ev=letterEventCfg(key), e=letterEventNow();
+  nyList=[{rid:r.id,name:r.name||'他',text:letterLocalWrite(key,r),imgKey:nyPhotoFor(r.id),
+    t:Date.now(),source:'本机按人设写 · 0 请求',year:e?e.year:new Date().getFullYear(),
+    event:key,eid:'',label:ev.label,late:false}];
+  nyIdx=0; nyPreviewMode=true; renderNYLetter(); $('nyLetter').classList.add('on');
+  nyStatus('「'+ev.label+'」的预览 · 0 请求、没落档、没发消息');
+}
+function nyMem(){
+  const x=nyList[nyIdx]; if(!x||nyPreviewMode) return;
+  const c=letterEventCfg(x.event);
+  const t=c.tag+' · '+(x.label||c.label)+' · '+x.name+'\n'+String(x.text).slice(0,420);
+  state.memories.unshift({id:'m_'+Date.now()+'_ny',date:dateKey(new Date()),text:t,imgKey:x.imgKey||''});
+  save(LS.memories,state.memories); nyStatus('已存进「我们的」回忆卡 💌');
+}
+function nyReply(){
+  const x=nyList[nyIdx]; if(!x) return;
+  nyClose(); state.cur=x.rid; save(LS.cur,state.cur);
+  try{ openApp('chat'); openChatDirect(x.rid,true); }catch(e){ try{ openApp('chat'); }catch(e2){} }
+  setTimeout(()=>{ const i=$('chatInput'); if(i) i.focus(); },260);
+}
+async function nyRewrite(){
+  const x=nyList[nyIdx]; if(!x||nyPreviewMode||!state.api.key) return;
+  const r=(state.roles||[]).find(q=>q.id===x.rid); if(!r) return;
+  nyStatus('正在让他按设定重写…（1 次请求）');
+  let out=null; try{ out=await nyWriteByAPI(r,x.year,x.event); }catch(e){}
+  if(!out){ nyStatus('没写出来，已保留原来那封 · 0 额外请求'); return; }
+  x.text=out; x.source='他按设定重写 · 1 次请求';
+  const hit=nyLog().letters.find(q=>q.rid===x.rid&&q.eid===x.eid);
+  if(hit){ hit.text=out; hit.source=x.source; nySave(); }
+  renderNYLetter(); nyStatus('重写好了 ✦');
+}
+/* ---------- 设置卡 ---------- */
+function nyStatus(t){ const el=$('nyStatus'); if(el) el.textContent=t; }
+function setNYOn(on){
+  state.opts.nyLetter=!!on; save(LS.opts,state.opts); nyCfg();
+  nyStatus(on?'已打开 · 特别日子你在线时他会递一封':'已关掉 · 不再自动递信（已收到的信仍可回看）');
+}
+function setLetterEv(k,on){ state.opts['letterEv_'+k]=!!on; save(LS.opts,state.opts); nyCfg(); }
+function nyCfg(){
+  const el=$('nyOn'); if(el) el.checked=state.opts.nyLetter!==false;
+  const sel=$('nyEvSel');
+  if(sel && !sel.options.length) sel.innerHTML=LETTER_EVENTS.map(e=>`<option value="${e.key}">${e.label}</option>`).join('');
+  LETTER_EVENTS.forEach(e=>{ const c=$('nyEv_'+e.key); if(c) c.checked=state.opts['letterEv_'+e.key]!==false; });
+  const d=$('nyDesc'), l=nyLog(), ev=letterEventNow();
+  if(!d) return;
+  const api=!!state.api.key;
+  d.innerHTML='· <b>哪些日子</b>：跨年（12/31 傍晚起）、我的生日、情人节/七夕/520、'+
+    '你在日历里记的纪念日、节日与假日。每类每年一次，每位男主各一封；'+
+    '当天你亮屏、页面在前台、最近有操作、不在安静时段时，解锁后 8~20 秒递一次，'+
+    '没在线就顺延到次日中午前补一封（标「迟到的信」）。<b>纯静态页没有后台，做不到准点推送</b>。<br>'+
+    '· <b>符合人设</b>：本机话术按身份/职业分池（总裁、医生、律师、明星、校园、创作、技术、餐饮…），'+
+    '再轻轻带他的口癖，不通稿、不罗列日期、不堆"生日快乐/新年快乐"，0 请求。'+
+    (api?'<b>接了 API：直接按设定写</b>，每封 1 次请求（共 '+state.roles.length+' 次，只在那一次事件）；没写出来、跨域或断网明确回退本机，不空发、不假装成功。'
+        :'没接 API 就一直用本机按人设写，0 请求、不花钱。')+
+    '<br>· 信里可配一张他相册/共用相册的图，「仅本次可见」的图不会翻出来；可存回忆卡、可回他一句、可让他重写这封。'+
+    '落信后不与普通主动消息撞车，不进提示词、不进小金库。<br>'+
+    '· <b>现在</b>：'+(ev?('在「'+ev.label+'」窗口内'+(ev.late?'（补昨天的）':'')):'不在特别日子的窗口')+
+    ' · 已收到 '+l.letters.length+' 封信 / '+Object.keys(l.eids).length+' 次事件';
+}
+
 /* ============================================================
    14. 初始化
    ============================================================ */
@@ -12677,7 +13052,8 @@ renderLock(); goHome();
 // 本次标签页会话解锁过就不再重复锁屏；关掉重开会看到锁屏
 let unlocked = false;
 try{ unlocked = sessionStorage.getItem('macaron_unlocked')==='1'; }catch(e){}
-if(unlocked){ $('lockscreen').classList.add('unlocked'); setTimeout(checkProactive,2200); }
+nyCfg();   // ★ v73：初始就把事件选择器/开关状态填好，不依赖用户先打开设置页
+if(unlocked){ $('lockscreen').classList.add('unlocked'); setTimeout(checkProactive,2200); setTimeout(checkLetter,2600); }
 setTimeout(checkDiaryAuto, 6000);
 restoreSongs();   // 异步恢复上次保存的歌曲
 restoreImages();  // 异步恢复自定义背景 / 头像 / 立绘

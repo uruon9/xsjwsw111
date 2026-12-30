@@ -2111,6 +2111,58 @@ html[data-style="press"] .sw-clip{border-top:4px solid var(--line);border-bottom
 .sp-v i{width:16px;height:16px;border-radius:50%;display:block;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 .sp-now{font-size:10px;color:var(--sub);margin-top:6px;line-height:1.6}
 
+
+/* ============================================================
+   v72 · 跨年信（按人设的一封信，纯本机 / 接了 API 按设定写）
+   独立类名 ny-*，不复用 .card，免得被风格框架整套换掉
+   ============================================================ */
+#nyLetter{position:absolute;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+  padding:22px;background:rgba(60,44,56,.52);backdrop-filter:blur(9px)}
+#nyLetter.on{display:flex}
+.ny-sheet{width:100%;max-width:326px;max-height:calc(100% - 30px);overflow-y:auto;position:relative;
+  background:linear-gradient(170deg,#fffdf8,#fdf4ee 62%,#fbeef0);border-radius:16px;
+  border:1px solid rgba(190,160,150,.35);
+  box-shadow:0 18px 44px rgba(50,32,44,.32),inset 0 0 0 6px rgba(255,255,255,.55);
+  padding:16px 20px 18px;transform:rotate(-.5deg);color:#5b4b52;scrollbar-width:none}
+.ny-sheet::-webkit-scrollbar{display:none}
+.ny-sheet::before{content:'';position:absolute;inset:9px;border:1px dashed rgba(190,160,150,.35);
+  border-radius:10px;pointer-events:none}
+.ny-sheet::after{content:'✦';position:absolute;right:18px;top:14px;font-size:13px;color:#d8a8b6;opacity:.75}
+.ny-top{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;z-index:1}
+.ny-tag{font-size:10px;font-weight:800;letter-spacing:1px;color:#b07c92}
+.ny-x{border:none;background:rgba(255,255,255,.7);color:#a9848f;width:26px;height:26px;border-radius:50%;
+  font-size:13px;cursor:pointer;box-shadow:0 2px 6px rgba(160,120,140,.16)}
+.ny-av{width:52px;height:52px;border-radius:50%;margin:10px auto 6px;display:flex;align-items:center;
+  justify-content:center;font-size:26px;background:radial-gradient(circle at 35% 30%,#fff,#fde2ea);
+  box-shadow:0 3px 10px rgba(180,130,150,.22),inset 0 0 0 2px rgba(255,255,255,.9);position:relative;z-index:1}
+.ny-from{text-align:center;font-size:13px;font-weight:800;letter-spacing:.5px;position:relative;z-index:1}
+.ny-date{text-align:center;font-size:9px;color:#b39aa4;margin-top:3px;letter-spacing:1.5px;position:relative;z-index:1}
+.ny-photo{height:96px;border-radius:8px;margin:11px 0;border:4px solid #fff;background:center/cover no-repeat;
+  box-shadow:0 3px 10px rgba(160,120,140,.18);position:relative;z-index:1;display:none}
+.ny-photo.on{display:block}
+.ny-photo::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 60%,rgba(90,70,80,.12));border-radius:4px}
+.ny-body{font-size:13px;line-height:2.05;white-space:pre-wrap;word-break:break-word;margin:12px 2px 10px;
+  padding:2px 0;position:relative;z-index:1;
+  background:repeating-linear-gradient(180deg,transparent 0 25px,rgba(190,160,150,.13) 25px 26px);
+  background-attachment:local;min-height:78px}
+.ny-sign{text-align:right;font-size:11px;font-weight:700;color:#a9788c;margin:4px 2px 0;position:relative;z-index:1}
+.ny-source{font-size:9px;color:#b8a0aa;text-align:center;margin-top:9px;line-height:1.5;position:relative;z-index:1}
+.ny-nav{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:10px;position:relative;z-index:1}
+.save-check.mini{font-size:10px;display:inline-flex;align-items:center;gap:3px;margin:0;padding:3px 7px;
+  background:rgba(255,255,255,.6);border-radius:8px;white-space:nowrap}
+.ny-nav button{border:none;background:rgba(255,255,255,.72);color:#a9788c;border-radius:9px;
+  padding:4px 9px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit}
+.ny-nav span{font-size:10px;color:#b39aa4}
+.ny-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px;justify-content:center;position:relative;z-index:1}
+.ny-btns .btn{padding:6px 10px;font-size:10px;border-radius:10px}
+.ny-btns .btn.ghost{background:rgba(255,255,255,.86);color:#8f6b7c;box-shadow:0 2px 6px rgba(160,120,140,.14)}
+/* 聊天里那张「信到了」的小卡，点开重看 */
+.bubble.nyletter{cursor:pointer;background:#fffdf8;border:1px dashed rgba(190,160,150,.5);
+  color:#6b505b;white-space:normal;min-width:170px;box-shadow:2px 3px 0 rgba(180,140,155,.12)}
+.bubble.nyletter .nyl-t{font-size:12px;font-weight:800;letter-spacing:.4px}
+.bubble.nyletter .nyl-s{font-size:10px;color:#a98c98;margin-top:4px;line-height:1.6}
+.bubble.nyletter .nyl-go{font-size:9px;color:#c08ea2;margin-top:6px;font-weight:700}
+
 </style>
 </head>
 <body>
@@ -2474,8 +2526,24 @@ html[data-style="press"] .sw-clip{border-top:4px solid var(--line);border-bottom
         <div class="photo-grid" id="albumPickGrid" style="margin-top:10px"></div></div>
     </div>
     <div id="lightbox" onclick="closePhoto()">
-      <div class="lb-photo" id="lbPhoto"></div><div class="lb-cap" id="lbCap"></div>
+      <div class="lb-photo" id="lbPhoto"></div>
+<div class="lb-cap" id="lbCap"></div>
       <button class="btn ghost" onclick="closePhoto()">关闭 ✕</button>
+    </div>
+    <!-- ★ v72：跨年信（每位男主一封，按人设；接了 API 按设定写，没接 0 请求） -->
+    <div id="nyLetter">
+      <div class="ny-sheet">
+        <div class="ny-top"><span class="ny-tag" id="nyTag">💌 跨年信</span><button class="ny-x" onclick="nyClose()">✕</button></div>
+        <div class="ny-av" id="nyAv">🌙</div>
+        <div class="ny-from" id="nyFrom">他</div>
+        <div class="ny-date" id="nyDate"></div>
+        <div class="ny-photo" id="nyPhoto"></div>
+        <div class="ny-body" id="nyBody"></div>
+        <div class="ny-sign" id="nySign"></div>
+        <div class="ny-source" id="nySource"></div>
+        <div class="ny-nav"><button onclick="nyFlip(-1)">‹ 上一封</button><span id="nyIdx"></span><button onclick="nyFlip(1)">下一封 ›</button></div>
+        <div class="ny-btns" id="nyBtns"></div>
+      </div>
     </div>
     <!-- 联系人里点头像：放大看该角色的立绘（自定义图片或 SVG） -->
     <div id="portraitView" onclick="closePortrait()">
@@ -3293,6 +3361,24 @@ html[data-style="press"] .sw-clip{border-top:4px solid var(--line);border-bottom
           <div class="hint">先选<b>风格</b>（背景纹理 / 卡片材质 / 图标容器 / 桌面小组件 / 贴纸 / Dock / 内页皮肤整套换），再选该风格下的<b>配色变体</b>；点一下立刻切、自动保存。「初版清爽」一键回到原味马卡龙（含你勾选的小组件）。<b>纯 CSS/SVG/emoji/渐变，0 请求、不联网</b>；自己传的壁纸与点头像/相册换图照旧优先。</div>
         </div>
         <!-- ★ 桌面外观：图标自定义 + 小组件 -->
+        <div class="card" id="nyCard" data-cat="look">
+          <h3>💌 特别日子的信</h3>
+          <label class="save-check"><input type="checkbox" id="nyOn" onchange="setNYOn(this.checked)"> ★ <b>特别日子让他给我留一封信</b>（每位男主各一封，按他的人设写）</label>
+          <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px" id="nyEvBox">
+            <label class="save-check mini"><input type="checkbox" id="nyEv_newyear" onchange="setLetterEv('newyear',this.checked)"> 跨年</label>
+            <label class="save-check mini"><input type="checkbox" id="nyEv_birthday" onchange="setLetterEv('birthday',this.checked)"> 我的生日</label>
+            <label class="save-check mini"><input type="checkbox" id="nyEv_love" onchange="setLetterEv('love',this.checked)"> 情人/七夕/520</label>
+            <label class="save-check mini"><input type="checkbox" id="nyEv_anniv" onchange="setLetterEv('anniv',this.checked)"> 我们的纪念日</label>
+            <label class="save-check mini"><input type="checkbox" id="nyEv_festival" onchange="setLetterEv('festival',this.checked)"> 节日 / 假日</label>
+          </div>
+          <div class="hint" id="nyDesc"></div>
+          <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:7px;align-items:center">
+            <select class="inp" id="nyEvSel" style="width:auto;max-width:150px;padding:5px 8px;font-size:11px"></select>
+            <button class="btn ghost mini" onclick="nyPreview()">✦ 先预览一封（0 请求）</button>
+            <button class="btn ghost mini" onclick="nyShowSaved()">📖 看收到的信</button>
+          </div>
+          <div class="img-status" id="nyStatus"></div>
+        </div>
         <div class="card" id="deskCard" data-cat="desk">
           <h3>桌面图标 · 可以换</h3>
           <span class="label">整套图标风格预设（选完再逐格自定义，自定义优先）</span>
